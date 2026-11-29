@@ -159,6 +159,17 @@ router.get('/cleanup', async (req, res) => {
           // Hapus entri di daftar teman referrer
           if (referrerId) updates[`referrals/${referrerId}/${uid}`] = null;
 
+          // Hapus deposit non-SUCCESS milik user ini (SUCCESS tetap untuk audit)
+          const userDepositsSnap = await db.ref('deposits')
+            .orderByChild('user_id').equalTo(uid).once('value');
+          if (userDepositsSnap.exists()) {
+            userDepositsSnap.forEach(dep => {
+              if (dep.val()?.status !== 'SUCCESS') {
+                updates[`deposits/${dep.key}`] = null;
+              }
+            });
+          }
+
           await db.ref('/').update(updates);
 
           // Hapus Firebase Auth account
