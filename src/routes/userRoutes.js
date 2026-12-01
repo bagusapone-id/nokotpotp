@@ -10,7 +10,7 @@ const {
 } = require('../services/depositAccessService');
 const isAdminUser = require('../utils/isAdminUser');
 
-const STOCK_COUNTS_CACHE_MS = 2000;
+const STOCK_COUNTS_CACHE_MS = 300000;
 let stockCountsCache = null;
 let stockCountsCacheAt = 0;
 let stockCountsLoad = null;
@@ -45,6 +45,7 @@ async function getAvailableStockCounts() {
 router.get('/stock-summary', authUser, async (req, res) => {
   try {
     const availableCounts = await getAvailableStockCounts();
+    res.set('Cache-Control', 'private, max-age=60');
     return res.status(200).json({ success: true, available_counts: availableCounts });
   } catch (err) {
     console.error('[userRoutes] stock summary error:', err.message);
