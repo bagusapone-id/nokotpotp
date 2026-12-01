@@ -22,7 +22,7 @@ async function getAvailableStockCounts() {
   if (stockCountsLoad) return stockCountsLoad;
 
   stockCountsLoad = (async () => {
-    const snapshot = await db.ref('phone_stocks').once('value');
+    const snapshot = await db.ref('phone_stocks').orderByChild('status').equalTo('AVAILABLE').once('value');
     const counts = {};
     snapshot.forEach(child => {
       const stock = child.val();
@@ -45,7 +45,7 @@ async function getAvailableStockCounts() {
 router.get('/stock-summary', authUser, async (req, res) => {
   try {
     const availableCounts = await getAvailableStockCounts();
-    res.set('Cache-Control', 'private, max-age=60');
+    res.set('Cache-Control', 'private, max-age=300, stale-while-revalidate=600');
     return res.status(200).json({ success: true, available_counts: availableCounts });
   } catch (err) {
     console.error('[userRoutes] stock summary error:', err.message);
