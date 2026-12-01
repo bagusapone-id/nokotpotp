@@ -97,17 +97,12 @@ function showApp() {
 }
 
 function initAdmin() {
-  listenOrders();
-  listenStock();
-  listenCountries();
-  listenNotifications();
-  listenUsers();
-  loadWithdrawals();
+  // Load only the active admin section. Large tables are fetched on demand.
+  showAdminTab("orders");
   if (!withdrawalRefreshTimer) {
     withdrawalRefreshTimer = setInterval(() => {
       if (!adminUser || document.visibilityState === "hidden") return;
       if (currentAdminTab === "orders") loadOrders();
-      if (currentAdminTab === "stock") loadStock();
       if (currentAdminTab === "withdrawals") loadWithdrawals();
       if (currentAdminTab === "notifications") loadEventStatus();
     }, 60000);
@@ -128,10 +123,10 @@ window.showAdminTab = function(tab) {
   const navEl = document.getElementById("nav-"+tab);
   if (navEl) navEl.classList.add("active");
   if (tab === 'orders') loadOrders();
-  if (tab === 'stock') { loadTabs(); loadStock(); }
-  if (tab === 'countries') loadTabs();
+  if (tab === 'stock') { loadTabs(); listenCountries(); loadStock(); }
+  if (tab === 'countries') { loadTabs(); listenCountries(); }
   if (tab === 'users') loadUsers();
-  if (tab === 'notifications') loadEventStatus();
+  if (tab === 'notifications') { loadEventStatus(); listenNotifications(); }
   if (tab === 'withdrawals') loadWithdrawals();
   if (tab === 'audit') loadAdminAuditLogs();
 };
