@@ -95,15 +95,11 @@
     .submit-btn{width:100%;height:42px;border:none;border-radius:9px;background:var(--g-text);color:#0d1117;font:700 .875rem 'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .12s}
     .submit-btn:disabled{opacity:.35;cursor:not-allowed}
 
-    /* Saved accounts */
-    .saved-account{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--s1);cursor:pointer;transition:border-color .12s,background .12s;margin-bottom:7px}
-    .saved-account:last-child{margin-bottom:0}
+    /* Saved accounts — compact chips di dalam form */
+    .saved-account{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--s2);cursor:pointer;transition:border-color .12s,background .12s;margin-bottom:6px}
     .saved-account:hover{border-color:var(--line2)}
     .saved-account.selected{border-color:var(--g-bdr);background:var(--g-dim)}
-    .saved-account-name{font-size:.875rem;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .saved-account-meta{font-size:.6875rem;color:var(--text3);margin-top:2px}
-    .saved-account-delete{background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:4px;flex-shrink:0}
-    .saved-account-delete:hover{color:var(--rose)}
+    .saved-account-name{font-size:.8125rem;font-weight:600;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
     /* History */
     .history-card{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:16px}
@@ -193,39 +189,6 @@
     <div id="withdrawal-message" class="msg" role="status"></div>
 
     <!-- Form -->
-    <!-- Rekening tersimpan -->
-    <div class="section">
-      <div class="section-title"><i class="fa-solid fa-credit-card"></i> Rekening tersimpan</div>
-      <div id="saved-accounts-list"><div class="sk" style="height:52px"></div></div>
-      <button type="button" id="add-account-btn" onclick="toggleAddAccountForm()" class="submit-btn" style="margin-top:10px;background:var(--s1);border:1px solid var(--line);color:var(--text2)">
-        <i class="fa-solid fa-plus" style="font-size:11px"></i> Tambah rekening
-      </button>
-      <div id="add-account-form" style="display:none;margin-top:12px">
-        <div class="form-card" style="display:flex;flex-direction:column;gap:11px">
-          <div>
-            <span class="field-label">Bank / e-wallet</span>
-            <div class="bank-grid" role="group" id="add-bank-grid">
-              <button type="button" class="bank-option" data-bank="dana" aria-pressed="false"><i class="fa-solid fa-mobile-screen-button"></i><span>DANA</span></button>
-              <button type="button" class="bank-option" data-bank="gopay" aria-pressed="false"><i class="fa-solid fa-wallet"></i><span>GoPay</span></button>
-              <button type="button" class="bank-option" data-bank="seabank" aria-pressed="false"><i class="fa-solid fa-building-columns"></i><span>SeaBank</span></button>
-            </div>
-          </div>
-          <div>
-            <span class="field-label">Nomor rekening / e-wallet</span>
-            <input id="add-account-number" class="acc-inp" type="tel" inputmode="numeric" pattern="[0-9]{8,20}" minlength="8" maxlength="20" placeholder="Masukkan nomor" autocomplete="off"/>
-          </div>
-          <div>
-            <span class="field-label">Nama pemilik akun</span>
-            <input id="add-account-name" class="acc-inp" type="text" maxlength="60" placeholder="Nama sesuai akun bank / e-wallet" autocomplete="off"/>
-          </div>
-          <div id="add-account-msg" style="display:none;font-size:.8rem;padding:8px 10px;border-radius:8px"></div>
-          <button type="button" onclick="saveNewAccount()" class="submit-btn">
-            <i class="fa-solid fa-floppy-disk" style="font-size:12px"></i> Simpan rekening
-          </button>
-        </div>
-      </div>
-    </div>
-
     <!-- Form -->
     <div class="section">
       <div class="section-title"><i class="fa-solid fa-arrow-down"></i> Ajukan penarikan</div>
@@ -246,36 +209,42 @@
             </div>
           </div>
 
-          <!-- Bank — hidden, diisi JS dari rekening tersimpan -->
-          <div id="bank-field" style="display:none">
-            <div class="bank-grid" role="group" aria-label="Pilih bank atau e-wallet">
-              <button type="button" class="bank-option" data-bank="dana" aria-pressed="false"><i class="fa-solid fa-mobile-screen-button"></i><span>DANA</span></button>
-              <button type="button" class="bank-option" data-bank="gopay" aria-pressed="false"><i class="fa-solid fa-wallet"></i><span>GoPay</span></button>
-              <button type="button" class="bank-option" data-bank="seabank" aria-pressed="false"><i class="fa-solid fa-building-columns"></i><span>SeaBank</span></button>
+          <!-- Tujuan: pilih rekening tersimpan di dalam form -->
+          <div>
+            <span class="field-label">Tujuan transfer</span>
+            <div id="saved-accounts-list"><div class="sk" style="height:44px"></div></div>
+            <button type="button" id="add-account-btn" onclick="toggleAddAccountForm()" class="btn btn-ghost btn-full" style="height:36px;margin-top:6px;font-size:.75rem">
+              <i class="fa-solid fa-plus" style="font-size:10px"></i> Tambah rekening baru
+            </button>
+            <!-- Form tambah rekening inline -->
+            <div id="add-account-form" style="display:none;margin-top:10px;padding:12px;border:1px dashed var(--line2);border-radius:10px;flex-direction:column;gap:10px">
+              <div class="bank-grid" role="group" id="add-bank-grid" style="margin-bottom:10px">
+                <button type="button" class="bank-option" data-bank="dana" aria-pressed="false"><i class="fa-solid fa-mobile-screen-button"></i><span>DANA</span></button>
+                <button type="button" class="bank-option" data-bank="gopay" aria-pressed="false"><i class="fa-solid fa-wallet"></i><span>GoPay</span></button>
+                <button type="button" class="bank-option" data-bank="seabank" aria-pressed="false"><i class="fa-solid fa-building-columns"></i><span>SeaBank</span></button>
+              </div>
+              <input id="add-account-number" class="acc-inp" type="tel" inputmode="numeric" pattern="[0-9]{8,20}" minlength="8" maxlength="20" placeholder="Nomor rekening / e-wallet" autocomplete="off" style="margin-bottom:8px"/>
+              <input id="add-account-name" class="acc-inp" type="text" maxlength="60" placeholder="Nama pemilik akun" autocomplete="off" style="margin-bottom:8px"/>
+              <div id="add-account-msg" style="display:none;font-size:.75rem;padding:6px 9px;border-radius:7px"></div>
+              <div style="display:flex;gap:7px">
+                <button type="button" onclick="saveNewAccount()" class="btn btn-primary" style="flex:1;height:36px;font-size:.75rem">
+                  <i class="fa-solid fa-floppy-disk" style="font-size:10px"></i> Simpan
+                </button>
+                <button type="button" onclick="toggleAddAccountForm()" class="btn btn-ghost" style="flex:0 0 auto;height:36px;padding:0 12px;font-size:.75rem">Batal</button>
+              </div>
             </div>
           </div>
 
-          <!-- Account — hidden, diisi JS dari rekening tersimpan -->
-          <div id="account-field" style="display:none">
-            <input id="withdrawal-account" class="acc-inp" type="tel" inputmode="numeric" pattern="[0-9]{8,20}" minlength="8" maxlength="20" autocomplete="off"/>
-          </div>
-
-          <!-- Account name — hidden, diisi JS dari rekening tersimpan -->
-          <div id="account-name-field" style="display:none">
-            <input id="withdrawal-account-name" class="acc-inp" type="text" maxlength="60" autocomplete="off"/>
-          </div>
-
-          <!-- Rekening terpilih — tampil setelah user pilih dari daftar tersimpan -->
-          <div id="selected-account-display" style="display:none;padding:11px 13px;border:1px solid var(--g-bdr);border-radius:10px;background:var(--g-dim)">
-            <div style="font-size:.5625rem;font-weight:700;color:var(--g-text);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px">Tujuan transfer</div>
+          <!-- Rekening terpilih -->
+          <div id="selected-account-display" style="display:none;padding:10px 12px;border:1px solid var(--g-bdr);border-radius:9px;background:var(--g-dim)">
             <div id="selected-account-text" style="font-size:.875rem;font-weight:700;color:var(--text)"></div>
             <div id="selected-account-sub" style="font-size:.6875rem;color:var(--text3);margin-top:2px"></div>
-            <button type="button" onclick="clearSelectedAccount()" style="margin-top:8px;background:none;border:none;color:var(--text3);font-size:.6875rem;cursor:pointer;padding:0;text-decoration:underline">Ganti rekening ↑</button>
           </div>
 
-          <!-- Alert jika belum pilih rekening -->
-          <div id="no-account-alert" style="display:none;padding:10px 12px;border:1px solid var(--amber-bdr);border-radius:9px;background:var(--amber-dim);font-size:.8rem;color:var(--amber)">
-            <i class="fa-solid fa-triangle-exclamation" style="margin-right:6px"></i>Pilih rekening tersimpan di atas terlebih dahulu.
+          <!-- Hidden fields — diisi JS dari rekening terpilih -->
+          <div style="display:none">
+            <input id="withdrawal-account" type="hidden"/>
+            <input id="withdrawal-account-name" type="hidden"/>
           </div>
 
           <div class="summary-row">
