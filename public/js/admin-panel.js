@@ -123,8 +123,10 @@ function startAdminOrderRealtime() {
       if (currentAdminTab === "orders") renderOrders();
     };
     const onRemove = snapshot => {
-      delete ordersData[snapshot.key];
-      if (currentAdminTab === "orders") renderOrders();
+      // An order can leave WAITING_OTP because it moved to OTP_REQUESTED,
+      // not because it was completed. Re-read the compact active-order API
+      // so the row is not accidentally removed during that transition.
+      loadOrders();
     };
     query.on("child_added", onUpsert);
     query.on("child_changed", onUpsert);
