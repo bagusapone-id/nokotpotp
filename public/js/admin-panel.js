@@ -134,8 +134,8 @@ window.showAdminTab = function(tab) {
   if (tab === 'stock') { loadTabs(); listenCountries(); loadStock(); }
   if (tab === 'countries') { loadTabs(); listenCountries(); }
   if (tab === 'users') loadUsers();
-  if (tab === 'notifications') { loadEventStatus(); listenNotifications(); }
-  if (tab === 'withdrawals') loadWithdrawals();
+  if (tab === 'notifications') { lastAdminEventRefresh = Date.now(); loadEventStatus(); listenNotifications(); }
+  if (tab === 'withdrawals') { lastAdminWithdrawalRefresh = Date.now(); loadWithdrawals(); }
   if (tab === 'audit') loadAdminAuditLogs();
 };
 
