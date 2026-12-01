@@ -22,6 +22,7 @@
     },
 
     "orders": {
+      ".read": "auth !== null && auth.token.admin === true",
       ".indexOn": ["user_id", "status", "created_at"],
       "$orderId": {
         ".read": "auth !== null && data.child('user_id').val() === auth.uid",
