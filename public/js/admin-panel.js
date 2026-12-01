@@ -4,6 +4,8 @@ let stockData = {}, countriesData = {}, ordersData = {};
 let tabsData = {};
 let countrySearchQueryAdmin = "";
 let withdrawalRefreshTimer = null;
+let lastAdminWithdrawalRefresh = 0;
+let lastAdminEventRefresh = 0;
 let currentAdminTab = "orders";
 let withdrawalsLoadInProgress = false;
 let allWithdrawalsData = [];
@@ -103,8 +105,14 @@ function initAdmin() {
     withdrawalRefreshTimer = setInterval(() => {
       if (!adminUser || document.visibilityState === "hidden") return;
       if (currentAdminTab === "orders") loadOrders();
-      if (currentAdminTab === "withdrawals") loadWithdrawals();
-      if (currentAdminTab === "notifications") loadEventStatus();
+      if (currentAdminTab === "withdrawals" && Date.now() - lastAdminWithdrawalRefresh >= 300000) {
+        lastAdminWithdrawalRefresh = Date.now();
+        loadWithdrawals();
+      }
+      if (currentAdminTab === "notifications" && Date.now() - lastAdminEventRefresh >= 300000) {
+        lastAdminEventRefresh = Date.now();
+        loadEventStatus();
+      }
     }, 60000);
   }
 }
