@@ -618,10 +618,6 @@ async function setupBalanceListener() {
   };
   await refreshBalance();
   if (!balanceRefreshTimer) balanceRefreshTimer = setInterval(refreshBalance, 120000);
-  if (!window.__nokotpBalanceFocusBound) {
-    window.__nokotpBalanceFocusBound = true;
-    window.addEventListener("focus", refreshBalance);
-  }
 }
 
 // ---- Countries + Stock ----
