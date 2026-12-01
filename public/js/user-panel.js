@@ -10,6 +10,7 @@ let timerInterval = null;
 let resendCooldownInterval = null;
 let orderListenerRef = null;
 let balanceListenerRef = null;
+let balanceRefreshTimer = null;
 let connectionListenerRef = null;
 let countriesListenerRef = null;
 let notificationsListenerRef = null;
@@ -514,6 +515,7 @@ function cleanupListeners() {
   depositEventListenerRef = null;
   depositStatusListenerRef = null;
   if (stockRefreshTimer) { clearInterval(stockRefreshTimer); stockRefreshTimer = null; }
+  if (balanceRefreshTimer) { clearInterval(balanceRefreshTimer); balanceRefreshTimer = null; }
   if (activeOrdersRefreshTimer) { clearInterval(activeOrdersRefreshTimer); activeOrdersRefreshTimer = null; }
   if (depositCheckInterval) { clearInterval(depositCheckInterval); depositCheckInterval = null; }
   if (_notifTimer) { clearInterval(_notifTimer); _notifTimer = null; }
@@ -603,13 +605,22 @@ function setupConnectionListener() {
 // ---- Balance ----
 async function setupBalanceListener() {
   if (!currentUser) return;
-  try {
-    const snap = await firebaseDB.ref("users/" + currentUser.uid + "/balance").once("value");
-    document.getElementById("balance-display").textContent = formatRupiah(snap.val() || 0);
-    document.getElementById("balance-stale").classList.add("hidden");
-  } catch (error) {
-    document.getElementById("balance-stale").classList.remove("hidden");
-    console.warn("[balance] one-time read failed:", error.message);
+  const refreshBalance = async () => {
+    if (document.visibilityState === "hidden") return;
+    try {
+      const snap = await firebaseDB.ref("users/" + currentUser.uid + "/balance").once("value");
+      document.getElementById("balance-display").textContent = formatRupiah(snap.val() || 0);
+      document.getElementById("balance-stale").classList.add("hidden");
+    } catch (error) {
+      document.getElementById("balance-stale").classList.remove("hidden");
+      console.warn("[balance] refresh failed:", error.message);
+    }
+  };
+  await refreshBalance();
+  if (!balanceRefreshTimer) balanceRefreshTimer = setInterval(refreshBalance, 120000);
+  if (!window.__nokotpBalanceFocusBound) {
+    window.__nokotpBalanceFocusBound = true;
+    window.addEventListener("focus", refreshBalance);
   }
 }
 
@@ -646,7 +657,7 @@ async function setupCountriesAndStockListener() {
   if (!stockRefreshTimer) {
     stockRefreshTimer = setInterval(() => {
       if (document.visibilityState !== "hidden") loadStockCounts();
-    }, 120000);
+    }, 300000);
   }
 }
 
@@ -812,7 +823,7 @@ function checkForActiveOrder() {
   if (!activeOrdersRefreshTimer) {
     activeOrdersRefreshTimer = setInterval(() => {
       if (document.visibilityState !== "hidden") loadActiveOrders();
-    }, 30000);
+    }, 60000);
   }
 }
 
