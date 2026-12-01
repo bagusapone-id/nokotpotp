@@ -470,16 +470,17 @@ window.clearSelectedAccount = function() {
 };
 
 window.deleteSavedAccount = async function(id) {
-  if (!confirm('Hapus rekening ini?')) return;
+  const acc = savedAccounts.find(a => a.id === id);
+  const label = acc ? acc.bank + ' · ' + maskAccountNumber(acc.account_number) : 'rekening ini';
+  const ok = await Dialog.confirmDanger('Hapus rekening?', 'Rekening <strong style="color:var(--text)">' + escapeHtml(label) + '</strong> akan dihapus permanen.', 'Ya, Hapus');
+  if (!ok) return;
   try {
     const res = await withdrawalFetch('/api/user/bank-accounts/' + encodeURIComponent(id), { method: 'DELETE' });
     await parseWithdrawalResponse(res);
-    if (selectedAccountId === id) {
-      clearSelectedAccount();
-    }
+    if (selectedAccountId === id) clearSelectedAccount();
     await loadSavedAccounts();
   } catch (err) {
-    alert(err.message || 'Gagal menghapus rekening.');
+    await Dialog.alert('error', 'Gagal', err.message || 'Gagal menghapus rekening.');
   }
 };
 
