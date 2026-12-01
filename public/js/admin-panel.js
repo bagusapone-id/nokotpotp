@@ -32,7 +32,13 @@ firebaseAuth.onAuthStateChanged(async (user) => {
 async function verifyAdmin() {
   try {
     const res = await adminFetch("/api/admin/verify");
-    if (res.ok) showApp();
+    if (res.ok) {
+      // authAdmin may have just provisioned the admin custom claim for the
+      // configured ADMIN_SECRET_UID. Force-refresh so RTDB rules recognize it.
+      await adminUser.getIdToken(true);
+      adminToken = await adminUser.getIdToken();
+      showApp();
+    }
     else if (res.status === 401 || res.status === 403) {
       showAccessDenied("Akun ini tidak memiliki hak akses admin.");
     } else {
@@ -146,8 +152,9 @@ function initAdmin() {
   // Load only the active admin section. Large tables are fetched on demand.
   showAdminTab("orders");
 
-  // Only admins with a Firebase custom claim receive direct order updates.
-  // UID-only admin fallback keeps the authenticated API refresh instead.
+  // Admin order communication must be realtime. The verified admin endpoint
+  // provisions the claim for ADMIN_SECRET_UID and verifyAdmin force-refreshes
+  // the token before initAdmin runs. API refresh remains a safety fallback.
   adminUser.getIdTokenResult().then(tokenResult => {
     if (tokenResult.claims && tokenResult.claims.admin === true) {
       startAdminOrderRealtime();
