@@ -76,11 +76,7 @@ async function loadReferralData(user) {
 }
 
 function pollForReferralAccess(user) {
-  // Avoid frequent API/RTDB reads while access is locked.
-  if (referralAccessPollTimer) return;
-  referralAccessPollTimer = setInterval(() => {
-    if (document.visibilityState === 'visible') loadReferralData(user);
-  }, 300000);
+  // No background polling. The focus handler retries when the user returns.
 }
 
 window.addEventListener('focus', () => {
