@@ -1156,7 +1156,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const res  = await adminFetch("/api/admin/notifications", { method:"POST", body:JSON.stringify({ title, message, type }) });
       const data = await safeJson(res);
       if (!res.ok) { errEl.textContent = data.message || "Gagal."; errEl.classList.remove("hidden"); }
-      else { form.reset(); }
+      else { form.reset(); await listenNotifications(); }
     } catch { errEl.textContent = "Koneksi bermasalah."; errEl.classList.remove("hidden"); }
     finally { sb.disabled = false; sb.innerHTML = '<i class="fa-solid fa-bell" style="font-size:12px"></i> Broadcast ke Semua User'; }
   });
@@ -1168,6 +1168,7 @@ window.deleteNotif = async function(id) {
   try {
     const res = await adminFetch("/api/admin/notifications/"+id, { method:"DELETE" });
     if (!res.ok) { const d = await safeJson(res); await Dialog.alert("error","Gagal",d.message||"Gagal hapus."); }
+    else await listenNotifications();
   } catch { await Dialog.alert("error","Koneksi Bermasalah","Periksa koneksi internet."); }
 };
 
