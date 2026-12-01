@@ -39,7 +39,7 @@ router.get('/cleanup', async (req, res) => {
     depositSnapshots.forEach(snapshot => {
       snapshot.forEach(child => {
         const deposit = child.val();
-        if (!deposit || Number(deposit.created_at) >= depositCutoff) return;
+        if (!deposit || !Number.isFinite(Number(deposit.created_at)) || Number(deposit.created_at) >= depositCutoff) return;
         updates[`deposits/${child.key}`] = null;
         result.deposits_deleted++;
       });
@@ -54,7 +54,7 @@ router.get('/cleanup', async (req, res) => {
         const order = child.val();
         // Never remove a terminal order unless the refund is explicitly recorded.
         if (!order || order.is_refunded !== true) return;
-        if (Number(order.created_at) >= orderCutoff) return;
+        if (!Number.isFinite(Number(order.created_at)) || Number(order.created_at) >= orderCutoff) return;
         updates[`orders/${child.key}`] = null;
         result.orders_deleted++;
       });
