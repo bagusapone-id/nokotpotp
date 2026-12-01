@@ -380,6 +380,8 @@ let addBankSelected = '';
 async function loadSavedAccounts() {
   const container = document.getElementById('saved-accounts-list');
   if (!container || !withdrawalUser) return;
+  // Pastikan modal tutup saat load
+  closeAddAccountModal();
   try {
     const res = await withdrawalFetch('/api/user/bank-accounts');
     const data = await parseWithdrawalResponse(res);
@@ -529,7 +531,7 @@ window.saveNewAccount = async function() {
     showMsg('Tersimpan!', false);
     await loadSavedAccounts();
     if (data.id) selectSavedAccount(data.id);
-    setTimeout(() => closeAddAccountModal(), 600);
+    closeAddAccountModal();
   } catch (err) {
     showMsg(err.message || 'Gagal menyimpan rekening.', true);
   }
