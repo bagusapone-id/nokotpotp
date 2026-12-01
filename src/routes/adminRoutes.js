@@ -13,6 +13,20 @@ const {
 } = require('../utils/adminUserIndex');
 
 installAdminAudit(router);
+// Short-lived per-instance read cache: coalesces concurrent admin reads and
+// avoids repeatedly downloading large RTDB collections while an admin tab is open.
+const adminReadCache = new Map();
+async function getAdminReadCache(key, ttlMs, loader) {
+  const now = Date.now();
+  const cached = adminReadCache.get(key);
+  if (cached && cached.expiresAt > now) return cached.promise;
+  const promise = Promise.resolve().then(loader);
+  adminReadCache.set(key, { expiresAt: now + ttlMs, promise });
+  try { return await promise; }
+  catch (error) { if (adminReadCache.get(key)?.promise === promise) adminReadCache.delete(key); throw error; }
+}
+function invalidateAdminReadCache(key) { adminReadCache.delete(key); }
+
 
 router.get('/audit-logs', authAdmin, async (req, res) => {
   try {
@@ -42,27 +56,27 @@ router.get('/verify', authAdmin, (req, res) => {
 
 router.get('/withdrawals', authAdmin, async (req, res) => {
   try {
-    const snapshot = await db.ref('withdrawal_requests').once('value');
-    const withdrawals = [];
-    const cutoff = Date.now() - 5 * 60 * 1000;
-
-    for (const [uid, userRequests] of Object.entries(snapshot.val() || {})) {
-      for (const [withdrawalId, request] of Object.entries(userRequests || {})) {
-        if (!request || typeof request !== 'object') continue;
-        if (request.status === 'PROCESSING' && Number(request.created_at) < cutoff) {
-          const reservationSnap = await db.ref(`users/${uid}/withdrawal_reservations/${withdrawalId}`).once('value');
-          const status = reservationSnap.exists() ? 'PENDING' : 'FAILED';
-          await db.ref(`withdrawal_requests/${uid}/${withdrawalId}`).update({ status });
-          request.status = status;
-        }
-        if (request.status !== 'FAILED') {
-          withdrawals.push({ ...request, user_id: uid, withdrawal_id: withdrawalId });
+    const withdrawals = await getAdminReadCache('withdrawals', 8000, async () => {
+      const snapshot = await db.ref('withdrawal_requests').once('value');
+      const items = [];
+      const cutoff = Date.now() - 5 * 60 * 1000;
+      for (const [uid, userRequests] of Object.entries(snapshot.val() || {})) {
+        for (const [withdrawalId, request] of Object.entries(userRequests || {})) {
+          if (!request || typeof request !== 'object') continue;
+          if (request.status === 'PROCESSING' && Number(request.created_at) < cutoff) {
+            const reservationSnap = await db.ref(`users/${uid}/withdrawal_reservations/${withdrawalId}`).once('value');
+            const status = reservationSnap.exists() ? 'PENDING' : 'FAILED';
+            await db.ref(`withdrawal_requests/${uid}/${withdrawalId}`).update({ status });
+            request.status = status;
+          }
+          if (request.status !== 'FAILED') items.push({ ...request, user_id: uid, withdrawal_id: withdrawalId });
         }
       }
-    }
-
-    withdrawals.sort((a, b) => Number(b.created_at || 0) - Number(a.created_at || 0));
-    return res.status(200).json({ success: true, withdrawals: withdrawals.slice(0, 200) });
+      items.sort((a, b) => Number(b.created_at || 0) - Number(a.created_at || 0));
+      return items.slice(0, 200);
+    });
+    res.set('Cache-Control', 'private, max-age=5');
+    return res.status(200).json({ success: true, withdrawals });
   } catch (err) {
     console.error('[adminRoutes] withdrawal list error:', err.message);
     return res.status(500).json({ error: 'SERVER_ERROR', message: 'Gagal memuat permintaan penarikan.' });
@@ -186,8 +200,12 @@ router.get('/orders', authAdmin, async (req, res) => {
  */
 router.get('/stock', authAdmin, async (req, res) => {
   try {
-    const snapshot = await db.ref('phone_stocks').once('value');
-    return res.status(200).json({ success: true, stock: snapshot.val() || {} });
+    const stock = await getAdminReadCache('stock', 20000, async () => {
+      const snapshot = await db.ref('phone_stocks').once('value');
+      return snapshot.val() || {};
+    });
+    res.set('Cache-Control', 'private, max-age=10');
+    return res.status(200).json({ success: true, stock });
   } catch (err) {
     console.error('[adminRoutes] stock list error:', err.message);
     return res.status(500).json({ error: 'SERVER_ERROR', message: 'Gagal memuat stok.' });
