@@ -804,6 +804,7 @@ window.buyNokos = async function(countryKey, countryName, price) {
       return;
     }
     addActiveOrderCard(data.order_id, data.phone_number, data.expires_at, countryName, undefined, price);
+    setupBalanceListener();
   } catch (err) {
     showError("Koneksi bermasalah. Coba lagi.");
   }
@@ -1176,7 +1177,7 @@ function applyOrderSnapshot(orderId, o) {
   }
 }
 
-// ---- Cancel (dari timeout modal// ---- Cancel (dari timeout modal � ambil order pertama yang ada) ----
+// ---- Cancel ----
 function startTimer() {} // stub � tidak dipakai lagi
 function listenOrder() {} // stub
 
@@ -1206,6 +1207,7 @@ window.cancelOrderById = async function(orderId) {
     }
     removeOrderCard(orderId);
     showSuccessModal("Pesanan dibatalkan. Refund " + formatRupiah(data.refunded_amount) + " dikembalikan ke saldo.");
+    setupBalanceListener();
     renderCountryList();
   } catch {
     showError("Koneksi bermasalah.");
@@ -1622,6 +1624,7 @@ function startDepositStatusCheck(depositId) {
 function finishDepositSuccess(depositId, deposit) {
   if (!currentDeposit || currentDeposit.deposit_id !== depositId) return;
   closeDepositModal();
+  setupBalanceListener();
   showSuccessModal(`Deposit berhasil! +${formatRupiah(deposit.amount)}`);
 }
 
