@@ -31,35 +31,33 @@ router.get('/cleanup', async (req, res) => {
   const result = { deposits_deleted: 0, orders_deleted: 0, users_deleted: 0, errors: [] };
 
   try {
-    const depositSnap = await db.ref('deposits')
-      .orderByChild('created_at')
-      .endAt(depositCutoff)
-      .once('value');
-
     const updates = {};
-    depositSnap.forEach(child => {
-      const deposit = child.val();
-      if (!deposit || deposit.status === 'SUCCESS') return;
-      if (!['PENDING', 'EXPIRED', 'CANCELED', 'CANCELLED', 'FAILED'].includes(deposit.status)) return;
-      if (Number(deposit.created_at) >= depositCutoff) return;
-      updates[`deposits/${child.key}`] = null;
-      result.deposits_deleted++;
+    const depositStatuses = ['PENDING', 'EXPIRED', 'CANCELED', 'CANCELLED', 'FAILED'];
+    const depositSnapshots = await Promise.all(depositStatuses.map(status =>
+      db.ref('deposits').orderByChild('status').equalTo(status).once('value')
+    ));
+    depositSnapshots.forEach(snapshot => {
+      snapshot.forEach(child => {
+        const deposit = child.val();
+        if (!deposit || Number(deposit.created_at) >= depositCutoff) return;
+        updates[`deposits/${child.key}`] = null;
+        result.deposits_deleted++;
+      });
     });
 
-    const orderSnap = await db.ref('orders')
-      .orderByChild('created_at')
-      .endAt(orderCutoff)
-      .once('value');
-
-    orderSnap.forEach(child => {
-      const order = child.val();
-      if (!order) return;
-      if (['WAITING_OTP', 'OTP_REQUESTED', 'COMPLETED'].includes(order.status)) return;
-      const terminal = ['CANCELLED', 'EXPIRED', 'FAILED'].includes(order.status);
-      if (!terminal && order.is_refunded !== true) return;
-      if (Number(order.created_at) >= orderCutoff) return;
-      updates[`orders/${child.key}`] = null;
-      result.orders_deleted++;
+    const terminalOrderStatuses = ['CANCELLED', 'EXPIRED', 'FAILED'];
+    const orderSnapshots = await Promise.all(terminalOrderStatuses.map(status =>
+      db.ref('orders').orderByChild('status').equalTo(status).once('value')
+    ));
+    orderSnapshots.forEach(snapshot => {
+      snapshot.forEach(child => {
+        const order = child.val();
+        // Never remove a terminal order unless the refund is explicitly recorded.
+        if (!order || order.is_refunded !== true) return;
+        if (Number(order.created_at) >= orderCutoff) return;
+        updates[`orders/${child.key}`] = null;
+        result.orders_deleted++;
+      });
     });
 
     if (Object.keys(updates).length) await db.ref('/').update(updates);
