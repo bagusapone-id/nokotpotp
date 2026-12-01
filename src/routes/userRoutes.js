@@ -221,14 +221,10 @@ router.post('/bank-accounts', authUser, async (req, res) => {
   try {
     const snap = await db.ref(`users/${uid}/bank_accounts`).once('value');
     if (snap.exists()) {
-      let isDuplicate = false;
       let bankExists = false;
       snap.forEach(c => {
-        const a = c.val();
-        if (a.bank === VALID_BANKS_BA[bankKey] && a.account_number === accountNumber) isDuplicate = true;
-        if (a.bank === VALID_BANKS_BA[bankKey]) bankExists = true;
+        if (c.val().bank === VALID_BANKS_BA[bankKey]) bankExists = true;
       });
-      if (isDuplicate) return res.status(409).json({ error: 'DUPLICATE', message: 'Rekening ini sudah tersimpan.' });
       if (bankExists) return res.status(409).json({ error: 'BANK_EXISTS', message: `Rekening ${VALID_BANKS_BA[bankKey]} sudah ada. Hapus dulu sebelum menambah yang baru.` });
       if (Object.keys(snap.val() || {}).length >= 3) return res.status(400).json({ error: 'LIMIT_REACHED', message: 'Maksimal 3 rekening (1 per bank).' });
     }
