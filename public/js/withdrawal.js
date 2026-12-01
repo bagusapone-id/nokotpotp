@@ -58,47 +58,14 @@ firebase.auth().onAuthStateChanged(user => {
     return;
   }
   withdrawalUser = user;
-  listenForWithdrawalUpdates(user);
   loadWithdrawalHistory();
 });
 
 function stopWithdrawalListeners() {
-  [userRecordRef, withdrawalRequestsRef].forEach(ref => {
-    if (ref) ref.off();
-  });
-  userRecordRef = null;
-  withdrawalRequestsRef = null;
   if (withdrawalAccessPollTimer) {
     clearInterval(withdrawalAccessPollTimer);
     withdrawalAccessPollTimer = null;
   }
-}
-
-function listenForWithdrawalUpdates(user) {
-  stopWithdrawalListeners();
-  userRecordRef = firebase.database().ref(`users/${user.uid}`);
-  withdrawalRequestsRef = firebase.database().ref(`withdrawal_requests/${user.uid}`);
-
-  userRecordRef.on('value', snapshot => {
-    const account = snapshot.val() || {};
-    currentBalance = Number(
-      account.withdrawable_balance === undefined || account.withdrawable_balance === null
-        ? account.balance || 0
-        : account.withdrawable_balance
-    ) || 0;
-    updateWithdrawalLiveView();
-    syncWithdrawalAccess();
-  }, error => showWithdrawalRealtimeError(error));
-
-  withdrawalRequestsRef.on('value', snapshot => {
-    liveWithdrawalHistory = Object.entries(snapshot.val() || {})
-      .map(([withdrawal_id, request]) => ({ withdrawal_id, ...request }))
-      .filter(request => request.status !== 'FAILED')
-      .sort((a, b) => Number(b.created_at || 0) - Number(a.created_at || 0));
-    updateWithdrawalLiveView();
-    syncWithdrawalAccess();
-  }, error => showWithdrawalRealtimeError(error));
-
 }
 
 function updateWithdrawalLiveView() {
@@ -136,10 +103,18 @@ function syncWithdrawalAccess() {
 }
 
 function startWithdrawalAccessPolling() {
+  // Check again only when the user returns to the page, not every few seconds.
   if (withdrawalAccessPollTimer) return;
-  withdrawalAccessPollTimer = setInterval(() => {
-    if (!withdrawalAccessGranted && document.visibilityState !== 'hidden') loadWithdrawalHistory();
-  }, 5000);
+  const refreshIfNeeded = () => {
+    if (!withdrawalAccessGranted && document.visibilityState === 'visible') loadWithdrawalHistory();
+  };
+  window.addEventListener('focus', refreshIfNeeded);
+  document.addEventListener('visibilitychange', refreshIfNeeded);
+  withdrawalAccessPollTimer = window.setTimeout(() => {
+    window.removeEventListener('focus', refreshIfNeeded);
+    document.removeEventListener('visibilitychange', refreshIfNeeded);
+    withdrawalAccessPollTimer = null;
+  }, 24 * 60 * 60 * 1000);
 }
 
 function showWithdrawalRealtimeError(error) {
