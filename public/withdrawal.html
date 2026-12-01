@@ -274,10 +274,9 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
   <script src="/js/firebase-config.js?v=1796124707"></script>
-  <script src="/js/withdrawal.js?v=1796124707"></script>
 
 <script>
-// ── Dialog System (sama dengan index.html) ──
+// ── Dialog System — harus sebelum withdrawal.js ──
 const Dialog = (() => {
   let _resolve = null;
   const _config = {
@@ -288,7 +287,8 @@ const Dialog = (() => {
   };
   function _close() {
     const o = document.getElementById('wd-dialog-overlay');
-    if (o) { o.style.display='none'; } _resolve = null;
+    if (o) o.style.display = 'none';
+    _resolve = null;
   }
   function _show(type, title, body, buttons) {
     const cfg = _config[type] || _config.confirm;
@@ -327,6 +327,8 @@ const Dialog = (() => {
 })();
 window.Dialog = Dialog;
 </script>
+
+  <script src="/js/withdrawal.js?v=1796124707"></script>
 
 <!-- Dialog overlay -->
 <div id="wd-dialog-overlay" style="display:none;position:fixed;inset:0;z-index:99;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)">

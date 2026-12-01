@@ -16,10 +16,6 @@ let lastAccessAttemptFingerprint = '';
 
 const MINIMUM_BALANCE_TO_WITHDRAW = 15000;
 
-document.querySelectorAll('.bank-option').forEach(button => {
-  button.addEventListener('click', () => selectBank(button.dataset.bank));
-});
-
 document.querySelectorAll('.amount-preset').forEach(button => {
   button.addEventListener('click', () => {
     const amountInput = document.getElementById('withdrawal-amount');
@@ -39,9 +35,6 @@ document.getElementById('withdrawal-amount').addEventListener('input', () => {
 
 function selectBank(bank) {
   selectedBank = bank;
-  document.querySelectorAll('.bank-option').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.bank === bank));
-  });
 }
 
 function showWithdrawalAccess(state, message) {
@@ -130,7 +123,7 @@ document.getElementById('withdrawal-form').addEventListener('submit', async even
   const accountNumber = document.getElementById('withdrawal-account').value.trim();
   const accountName = document.getElementById('withdrawal-account-name').value.trim();
   const button = document.getElementById('withdrawal-submit');
-  if (!selectedAccountId || !bank) {
+  if (!selectedAccountId) {
     showMessage('Pilih rekening tujuan terlebih dahulu.', true);
     const list = document.getElementById('saved-accounts-list');
     if (list) list.scrollIntoView({ behavior: 'smooth', block: 'center' });
