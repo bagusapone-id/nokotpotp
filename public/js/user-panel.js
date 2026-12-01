@@ -10,7 +10,6 @@ let timerInterval = null;
 let resendCooldownInterval = null;
 let orderListenerRef = null;
 let balanceListenerRef = null;
-let balanceRefreshTimer = null;
 let connectionListenerRef = null;
 let countriesListenerRef = null;
 let notificationsListenerRef = null;
@@ -515,7 +514,6 @@ function cleanupListeners() {
   depositEventListenerRef = null;
   depositStatusListenerRef = null;
   if (stockRefreshTimer) { clearInterval(stockRefreshTimer); stockRefreshTimer = null; }
-  if (balanceRefreshTimer) { clearInterval(balanceRefreshTimer); balanceRefreshTimer = null; }
   if (activeOrdersRefreshTimer) { clearInterval(activeOrdersRefreshTimer); activeOrdersRefreshTimer = null; }
   if (depositCheckInterval) { clearInterval(depositCheckInterval); depositCheckInterval = null; }
   if (_notifTimer) { clearInterval(_notifTimer); _notifTimer = null; }
@@ -617,7 +615,12 @@ async function setupBalanceListener() {
     }
   };
   await refreshBalance();
-  if (!balanceRefreshTimer) balanceRefreshTimer = setInterval(refreshBalance, 120000);
+  if (!window.__nokotpBalanceFocusBound) {
+    window.__nokotpBalanceFocusBound = true;
+    window.addEventListener("focus", () => {
+      if (currentUser) refreshBalance();
+    });
+  }
 }
 
 // ---- Countries + Stock ----
@@ -653,7 +656,7 @@ async function setupCountriesAndStockListener() {
   if (!stockRefreshTimer) {
     stockRefreshTimer = setInterval(() => {
       if (document.visibilityState !== "hidden") loadStockCounts();
-    }, 300000);
+    }, 600000);
   }
 }
 
@@ -814,14 +817,17 @@ window.buyNokos = async function(countryKey, countryName, price) {
 // Map: orderId ? { listenerRef, timerInterval, cooldownInterval, autoOtpTimeout }
 const orderStates = {};
 
+function ensureActiveOrdersPolling() {
+  if (activeOrdersRefreshTimer) return;
+  activeOrdersRefreshTimer = setInterval(() => {
+    if (document.visibilityState !== "hidden" && Object.keys(orderStates).length) loadActiveOrders();
+  }, 60000);
+}
+
 function checkForActiveOrder() {
   if (!currentUser) return;
+  // No background requests when there are no active orders.
   loadActiveOrders();
-  if (!activeOrdersRefreshTimer) {
-    activeOrdersRefreshTimer = setInterval(() => {
-      if (document.visibilityState !== "hidden") loadActiveOrders();
-    }, 60000);
-  }
 }
 
 let activeOrdersLoadInProgress = false;
@@ -846,6 +852,12 @@ async function loadActiveOrders() {
     Object.keys(orderStates).forEach(id => {
       if (!activeIds.has(id)) removeOrderCard(id);
     });
+    if (activeIds.size > 0) {
+      ensureActiveOrdersPolling();
+    } else if (activeOrdersRefreshTimer) {
+      clearInterval(activeOrdersRefreshTimer);
+      activeOrdersRefreshTimer = null;
+    }
   } catch (error) {
     showError("Gagal memperbarui order aktif: " + error.message);
   } finally {
@@ -922,6 +934,7 @@ function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initia
   };
 
   startOrderTimer(orderId, expiresAt);
+  ensureActiveOrdersPolling();
   // Order status and OTP are refreshed by the low-frequency API request.
 
   if (initialStatus === "OTP_REQUESTED") {
