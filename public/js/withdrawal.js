@@ -103,19 +103,15 @@ function syncWithdrawalAccess() {
 }
 
 function startWithdrawalAccessPolling() {
-  // Check again only when the user returns to the page, not every few seconds.
-  if (withdrawalAccessPollTimer) return;
-  const refreshIfNeeded = () => {
-    if (!withdrawalAccessGranted && document.visibilityState === 'visible') loadWithdrawalHistory();
-  };
-  window.addEventListener('focus', refreshIfNeeded);
-  document.addEventListener('visibilitychange', refreshIfNeeded);
-  withdrawalAccessPollTimer = window.setTimeout(() => {
-    window.removeEventListener('focus', refreshIfNeeded);
-    document.removeEventListener('visibilitychange', refreshIfNeeded);
-    withdrawalAccessPollTimer = null;
-  }, 24 * 60 * 60 * 1000);
+  // Intentionally no timer. The page refreshes data only on focus/visibility return.
 }
+
+function refreshWithdrawalOnReturn() {
+  if (withdrawalUser && document.visibilityState === 'visible') loadWithdrawalHistory();
+}
+
+window.addEventListener('focus', refreshWithdrawalOnReturn);
+document.addEventListener('visibilitychange', refreshWithdrawalOnReturn);
 
 function showWithdrawalRealtimeError(error) {
   console.error('[withdrawal] realtime listener error:', error.message);
