@@ -404,8 +404,9 @@ function renderSavedAccounts() {
     container.innerHTML = '<div style="font-size:.75rem;color:var(--text3);padding:4px 0 8px">Belum ada rekening. Tambahkan di bawah.</div>';
     return;
   }
-  container.innerHTML = savedAccounts.map(a =>
-    '<div class="saved-account' + (a.id === selectedAccountId ? ' selected' : '') + '" onclick="selectSavedAccount(' + JSON.stringify(a.id) + ')">' +
+  container.innerHTML = savedAccounts.map(a => {
+    const safeId = a.id.replace(/'/g, "\\'");
+    return '<div class="saved-account' + (a.id === selectedAccountId ? ' selected' : '') + '" onclick="selectSavedAccount(\'' + safeId + '\')">' +
       '<div style="min-width:0;flex:1">' +
         '<div class="saved-account-name">' + escapeHtml(a.bank) + ' · ' + escapeHtml(maskAccountNumber(a.account_number)) + '</div>' +
         '<div style="font-size:.625rem;color:var(--text3);margin-top:2px">a/n ' + escapeHtml(a.account_name) + '</div>' +
@@ -413,9 +414,9 @@ function renderSavedAccounts() {
       (a.id === selectedAccountId
         ? '<i class="fa-solid fa-circle-check" style="color:var(--g-text);font-size:15px;flex-shrink:0"></i>'
         : '<i class="fa-regular fa-circle" style="color:var(--text3);font-size:15px;flex-shrink:0"></i>') +
-      '<button class="saved-account-delete" onclick="event.stopPropagation();deleteSavedAccount(' + JSON.stringify(a.id) + ')" title="Hapus rekening"><i class="fa-solid fa-trash-can"></i></button>' +
-    '</div>'
-  ).join('');
+      '<button class="saved-account-delete" onclick="event.stopPropagation();deleteSavedAccount(\'' + safeId + '\')" title="Hapus rekening"><i class="fa-solid fa-trash-can"></i></button>' +
+    '</div>';
+  }).join('');
 }
 
 window.selectSavedAccount = function(id) {

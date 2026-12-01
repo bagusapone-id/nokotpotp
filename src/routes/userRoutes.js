@@ -227,7 +227,7 @@ router.post('/bank-accounts', authUser, async (req, res) => {
         if (a.bank === VALID_BANKS_BA[bankKey] && a.account_number === accountNumber) isDuplicate = true;
       });
       if (isDuplicate) return res.status(409).json({ error: 'DUPLICATE', message: 'Rekening ini sudah tersimpan.' });
-      if (snap.size >= 5) return res.status(400).json({ error: 'LIMIT_REACHED', message: 'Maksimal 5 rekening tersimpan.' });
+      if (Object.keys(snap.val() || {}).length >= 5) return res.status(400).json({ error: 'LIMIT_REACHED', message: 'Maksimal 5 rekening tersimpan.' });
     }
     const ref = db.ref(`users/${uid}/bank_accounts`).push();
     await ref.set({ bank: VALID_BANKS_BA[bankKey], account_number: accountNumber, account_name: accountName, created_at: Date.now() });
