@@ -10,7 +10,7 @@ const {
 } = require('../services/depositAccessService');
 const isAdminUser = require('../utils/isAdminUser');
 
-const STOCK_COUNTS_CACHE_MS = 300000;
+const STOCK_COUNTS_CACHE_MS = 600000;
 let stockCountsCache = null;
 let stockCountsCacheAt = 0;
 let stockCountsLoad = null;
