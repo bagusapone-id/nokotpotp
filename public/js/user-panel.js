@@ -935,7 +935,20 @@ function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initia
 
   startOrderTimer(orderId, expiresAt);
   ensureActiveOrdersPolling();
-  // Order status and OTP are refreshed by the low-frequency API request.
+
+  // Realtime is limited to this user's own active order; Firebase rules enforce ownership.
+  const orderRef = firebaseDB.ref("orders/" + orderId);
+  orderStates[orderId].listenerRef = orderRef;
+  orderRef.on("value", snapshot => {
+    const latestOrder = snapshot.val();
+    if (!latestOrder) {
+      removeOrderCard(orderId);
+      return;
+    }
+    applyOrderSnapshot(orderId, latestOrder);
+  }, error => {
+    console.warn("[orders] realtime update failed:", error.message);
+  });
 
   if (initialStatus === "OTP_REQUESTED") {
     document.getElementById("req-btn-" + orderId).style.display = "none";
