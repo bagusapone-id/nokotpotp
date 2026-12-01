@@ -10,7 +10,6 @@ let claimValidationSequence = 0;
 let claimValidationTimer = null;
 let claimCodeValid = false;
 let referralAccessPollTimer = null;
-let referralListenerRefs = [];
 let referralDataLoaded = false;
 let referralDataLoading = false;
 const referralLiveData = { code: '', earnings: {}, referrals: {}, attribution: null };
@@ -31,8 +30,6 @@ function stopReferralListeners() {
     clearInterval(referralAccessPollTimer);
     referralAccessPollTimer = null;
   }
-  referralListenerRefs.forEach(ref => ref.off());
-  referralListenerRefs = [];
 }
 
 async function loadReferralData(user) {
@@ -65,10 +62,7 @@ async function loadReferralData(user) {
     referralLiveData.attribution = data.can_claim_referral ? null : true;
     showReferralPage();
     renderReferralData();
-    if (!referralDataLoaded) {
-      referralDataLoaded = true;
-      listenForReferralUpdates(user);
-    }
+    referralDataLoaded = true;
     return true;
   } catch (error) {
     showReferralAccessMessage(
@@ -82,31 +76,12 @@ async function loadReferralData(user) {
 }
 
 function pollForReferralAccess(user) {
-  if (referralAccessPollTimer) return;
-  referralAccessPollTimer = setInterval(() => {
-    if (document.visibilityState !== 'hidden') loadReferralData(user);
-  }, 5000);
+  // No background polling. The focus handler retries when the user returns.
 }
 
-function listenForReferralUpdates(user) {
-  stopReferralListeners();
-  const refs = [
-    ['code', firebaseDB.ref(`users/${user.uid}/referral_code`)],
-    ['earnings', firebaseDB.ref(`users/${user.uid}/referral_earnings`)],
-    ['referrals', firebaseDB.ref(`referrals/${user.uid}`)],
-    ['attribution', firebaseDB.ref(`referral_attributions/${user.uid}`)],
-  ];
-
-  refs.forEach(([key, ref]) => {
-    referralListenerRefs.push(ref);
-    ref.on('value', snap => {
-      referralLiveData[key] = snap.val();
-      renderReferralData();
-    }, error => {
-      showReferralAccessMessage(error.message || 'Gagal memperbarui data referral.', 'error');
-    });
-  });
-}
+window.addEventListener('focus', () => {
+  if (referralUser && document.visibilityState === 'visible') loadReferralData(referralUser);
+});
 
 function showReferralPage() {
   document.querySelectorAll('.deposit-required').forEach(link => {

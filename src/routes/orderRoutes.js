@@ -13,6 +13,7 @@ router.get('/active', authUser, async (req, res) => {
     const snapshot = await db.ref('orders')
       .orderByChild('user_id')
       .equalTo(req.user.uid)
+      .limitToLast(20)
       .once('value');
     const orders = {};
     snapshot.forEach(child => {
@@ -24,6 +25,8 @@ router.get('/active', authUser, async (req, res) => {
           country_name: order.country_name,
           status: order.status,
           price: order.price,
+          otp_code: order.otp_code || null,
+          resend_count: Number(order.resend_count || 0),
         };
       }
     });

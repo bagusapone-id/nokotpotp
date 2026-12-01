@@ -11,6 +11,7 @@ let hasSuccessfulDeposit = false;
 let withdrawalAccessGranted = false;
 let withdrawalAccessChecked = false;
 let withdrawalHistoryLoading = false;
+const withdrawalRealtimeRefs = new Map();
 let lastAccessAttemptFingerprint = '';
 
 const MINIMUM_BALANCE_TO_WITHDRAW = 15000;
@@ -58,47 +59,16 @@ firebase.auth().onAuthStateChanged(user => {
     return;
   }
   withdrawalUser = user;
-  listenForWithdrawalUpdates(user);
   loadWithdrawalHistory();
 });
 
 function stopWithdrawalListeners() {
-  [userRecordRef, withdrawalRequestsRef].forEach(ref => {
-    if (ref) ref.off();
-  });
-  userRecordRef = null;
-  withdrawalRequestsRef = null;
   if (withdrawalAccessPollTimer) {
     clearInterval(withdrawalAccessPollTimer);
     withdrawalAccessPollTimer = null;
   }
-}
-
-function listenForWithdrawalUpdates(user) {
-  stopWithdrawalListeners();
-  userRecordRef = firebase.database().ref(`users/${user.uid}`);
-  withdrawalRequestsRef = firebase.database().ref(`withdrawal_requests/${user.uid}`);
-
-  userRecordRef.on('value', snapshot => {
-    const account = snapshot.val() || {};
-    currentBalance = Number(
-      account.withdrawable_balance === undefined || account.withdrawable_balance === null
-        ? account.balance || 0
-        : account.withdrawable_balance
-    ) || 0;
-    updateWithdrawalLiveView();
-    syncWithdrawalAccess();
-  }, error => showWithdrawalRealtimeError(error));
-
-  withdrawalRequestsRef.on('value', snapshot => {
-    liveWithdrawalHistory = Object.entries(snapshot.val() || {})
-      .map(([withdrawal_id, request]) => ({ withdrawal_id, ...request }))
-      .filter(request => request.status !== 'FAILED')
-      .sort((a, b) => Number(b.created_at || 0) - Number(a.created_at || 0));
-    updateWithdrawalLiveView();
-    syncWithdrawalAccess();
-  }, error => showWithdrawalRealtimeError(error));
-
+  withdrawalRealtimeRefs.forEach(ref => ref.off());
+  withdrawalRealtimeRefs.clear();
 }
 
 function updateWithdrawalLiveView() {
@@ -136,11 +106,15 @@ function syncWithdrawalAccess() {
 }
 
 function startWithdrawalAccessPolling() {
-  if (withdrawalAccessPollTimer) return;
-  withdrawalAccessPollTimer = setInterval(() => {
-    if (!withdrawalAccessGranted && document.visibilityState !== 'hidden') loadWithdrawalHistory();
-  }, 5000);
+  // Intentionally no timer. The page refreshes data only on focus/visibility return.
 }
+
+function refreshWithdrawalOnReturn() {
+  if (withdrawalUser && document.visibilityState === 'visible') loadWithdrawalHistory();
+}
+
+window.addEventListener('focus', refreshWithdrawalOnReturn);
+document.addEventListener('visibilitychange', refreshWithdrawalOnReturn);
 
 function showWithdrawalRealtimeError(error) {
   console.error('[withdrawal] realtime listener error:', error.message);
@@ -225,6 +199,7 @@ async function loadWithdrawalHistory() {
     document.getElementById('available-balance').textContent = formatRupiah(currentBalance);
     liveWithdrawalHistory = Array.isArray(data.withdrawals) ? data.withdrawals : [];
     renderHistory(liveWithdrawalHistory);
+    syncWithdrawalRealtime();
   } catch (error) {
     if (['MINIMUM_BALANCE_REQUIRED', 'NO_TRANSACTIONS', 'SUCCESSFUL_DEPOSIT_REQUIRED'].includes(error.code)) {
       withdrawalAccessChecked = true;
@@ -243,6 +218,55 @@ async function loadWithdrawalHistory() {
     withdrawalHistoryLoading = false;
     if (recheckAccess) syncWithdrawalAccess();
   }
+}
+
+function syncWithdrawalRealtime() {
+  if (!withdrawalUser) return;
+
+  const activeStatuses = new Set(['PROCESSING', 'PENDING', 'REJECTING']);
+  const activeIds = new Set(
+    liveWithdrawalHistory
+      .filter(item => activeStatuses.has(item.status))
+      .map(item => item.withdrawal_id)
+      .filter(Boolean)
+  );
+
+  // Detach listeners for requests no longer active on this page.
+  withdrawalRealtimeRefs.forEach((ref, id) => {
+    if (!activeIds.has(id)) {
+      ref.off();
+      withdrawalRealtimeRefs.delete(id);
+    }
+  });
+
+  // Subscribe only to each user's pending withdrawal records, never the whole database.
+  activeIds.forEach(id => {
+    if (withdrawalRealtimeRefs.has(id)) return;
+    const ref = firebase.database().ref(`withdrawal_requests/${withdrawalUser.uid}/${id}`);
+    withdrawalRealtimeRefs.set(id, ref);
+    ref.on('value', snapshot => {
+      if (!snapshot.exists()) return;
+      const updated = snapshot.val();
+      const index = liveWithdrawalHistory.findIndex(item => item.withdrawal_id === id);
+      if (index >= 0) {
+        liveWithdrawalHistory[index] = { withdrawal_id: id, ...updated };
+      } else {
+        liveWithdrawalHistory.unshift({ withdrawal_id: id, ...updated });
+      }
+      renderHistory(liveWithdrawalHistory);
+
+      if (['COMPLETED', 'REJECTED'].includes(updated.status)) {
+        ref.off();
+        withdrawalRealtimeRefs.delete(id);
+        // A rejection may return funds; refresh the balance once after final status.
+        if (updated.status === 'REJECTED') loadWithdrawalHistory();
+      }
+    }, error => {
+      console.warn('[withdrawal] realtime status unavailable:', error.message);
+      ref.off();
+      withdrawalRealtimeRefs.delete(id);
+    });
+  });
 }
 
 async function withdrawalFetch(url, options = {}) {

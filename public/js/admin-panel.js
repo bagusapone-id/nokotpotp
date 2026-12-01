@@ -4,7 +4,11 @@ let stockData = {}, countriesData = {}, ordersData = {};
 let tabsData = {};
 let countrySearchQueryAdmin = "";
 let withdrawalRefreshTimer = null;
+let lastAdminWithdrawalRefresh = 0;
+let lastAdminEventRefresh = 0;
 let currentAdminTab = "orders";
+let adminOrdersRealtimeEnabled = false;
+let adminOrderRealtimeRefs = [];
 let withdrawalsLoadInProgress = false;
 let allWithdrawalsData = [];
 let usersLoadInProgress = false;
@@ -22,7 +26,7 @@ let bulkCancelInProgress = false;
 // ── Auth ──
 firebaseAuth.onAuthStateChanged(async (user) => {
   if (user) { adminUser = user; adminToken = await user.getIdToken(); await verifyAdmin(); }
-  else { adminUser = null; adminToken = null; showLoginScreen(); }
+  else { stopAdminOrderRealtime(); adminUser = null; adminToken = null; showLoginScreen(); }
 });
 
 async function verifyAdmin() {
@@ -96,21 +100,73 @@ function showApp() {
   initAdmin();
 }
 
+function stopAdminOrderRealtime() {
+  adminOrderRealtimeRefs.forEach(ref => ref.off());
+  adminOrderRealtimeRefs = [];
+  adminOrdersRealtimeEnabled = false;
+}
+
+function startAdminOrderRealtime() {
+  stopAdminOrderRealtime();
+
+  const queries = [
+    firebaseDB.ref("orders").orderByChild("status").equalTo("WAITING_OTP").limitToLast(100),
+    firebaseDB.ref("orders").orderByChild("status").equalTo("OTP_REQUESTED").limitToLast(100),
+  ];
+
+  queries.forEach(query => {
+    const onUpsert = snapshot => {
+      if (!snapshot.exists()) return;
+      ordersData[snapshot.key] = snapshot.val();
+      ordersLoaded = true;
+      ordersLoadError = false;
+      if (currentAdminTab === "orders") renderOrders();
+    };
+    const onRemove = snapshot => {
+      // An order can leave WAITING_OTP because it moved to OTP_REQUESTED,
+      // not because it was completed. Re-read the compact active-order API
+      // so the row is not accidentally removed during that transition.
+      loadOrders();
+    };
+    const onError = error => {
+      console.warn("[admin orders] realtime unavailable; falling back to API refresh:", error.message);
+      stopAdminOrderRealtime();
+      if (currentAdminTab === "orders") loadOrders();
+    };
+    query.on("child_added", onUpsert, onError);
+    query.on("child_changed", onUpsert, onError);
+    query.on("child_removed", onRemove, onError);
+    adminOrderRealtimeRefs.push(query);
+  });
+
+  adminOrdersRealtimeEnabled = true;
+}
+
 function initAdmin() {
-  listenOrders();
-  listenStock();
-  listenCountries();
-  listenNotifications();
-  listenUsers();
-  loadWithdrawals();
+  // Load only the active admin section. Large tables are fetched on demand.
+  showAdminTab("orders");
+
+  // Only admins with a Firebase custom claim receive direct order updates.
+  // UID-only admin fallback keeps the authenticated API refresh instead.
+  adminUser.getIdTokenResult().then(tokenResult => {
+    if (tokenResult.claims && tokenResult.claims.admin === true) {
+      startAdminOrderRealtime();
+    }
+  }).catch(error => console.warn("[admin orders] realtime setup failed:", error.message));
+
   if (!withdrawalRefreshTimer) {
     withdrawalRefreshTimer = setInterval(() => {
       if (!adminUser || document.visibilityState === "hidden") return;
-      if (currentAdminTab === "orders") loadOrders();
-      if (currentAdminTab === "stock") loadStock();
-      if (currentAdminTab === "withdrawals") loadWithdrawals();
-      if (currentAdminTab === "notifications") loadEventStatus();
-    }, 5000);
+      if (currentAdminTab === "orders" && !adminOrdersRealtimeEnabled) loadOrders();
+      if (currentAdminTab === "withdrawals" && Date.now() - lastAdminWithdrawalRefresh >= 300000) {
+        lastAdminWithdrawalRefresh = Date.now();
+        loadWithdrawals();
+      }
+      if (currentAdminTab === "notifications" && Date.now() - lastAdminEventRefresh >= 300000) {
+        lastAdminEventRefresh = Date.now();
+        loadEventStatus();
+      }
+    }, 60000);
   }
 }
 
@@ -128,11 +184,11 @@ window.showAdminTab = function(tab) {
   const navEl = document.getElementById("nav-"+tab);
   if (navEl) navEl.classList.add("active");
   if (tab === 'orders') loadOrders();
-  if (tab === 'stock') { loadTabs(); loadStock(); }
-  if (tab === 'countries') loadTabs();
+  if (tab === 'stock') { loadTabs(); listenCountries(); loadStock(); }
+  if (tab === 'countries') { loadTabs(); listenCountries(); }
   if (tab === 'users') loadUsers();
-  if (tab === 'notifications') loadEventStatus();
-  if (tab === 'withdrawals') loadWithdrawals();
+  if (tab === 'notifications') { lastAdminEventRefresh = Date.now(); loadEventStatus(); listenNotifications(); }
+  if (tab === 'withdrawals') { lastAdminWithdrawalRefresh = Date.now(); loadWithdrawals(); }
   if (tab === 'audit') loadAdminAuditLogs();
 };
 
@@ -482,19 +538,22 @@ document.getElementById("stock-form").addEventListener("submit", async (e) => {
       succEl.classList.remove("hidden");
       document.getElementById("stock-numbers").value="";
       document.getElementById("stock-preview-count").textContent="0 nomor";
+      await loadStock();
     }
   } catch { errEl.textContent="Koneksi bermasalah."; errEl.classList.remove("hidden"); }
   finally { sb.disabled=false; sb.innerHTML='<i class="fa-solid fa-floppy-disk" style="font-size:12px"></i> Simpan Stok'; }
 });
 
 // ── Countries ──
-function listenCountries() {
-  firebaseDB.ref("countries").on("value", (snap) => {
+async function listenCountries() {
+  try {
+    const snap = await firebaseDB.ref("countries").once("value");
     countriesData = snap.val() || {};
-    renderCountriesList(); populateCountrySelect();
-  }, error => {
-    document.getElementById("countries-list").textContent = "Gagal memuat negara realtime: " + error.message;
-  });
+    renderCountriesList();
+    populateCountrySelect();
+  } catch (error) {
+    document.getElementById("countries-list").textContent = "Gagal memuat negara: " + error.message;
+  }
 }
 
 window.searchCountriesAdmin = function(query) {
@@ -587,7 +646,7 @@ document.getElementById("country-form").addEventListener("submit", async (e) => 
     const res=await adminFetch("/api/admin/country",{method:"POST",body:JSON.stringify({key,tab,country_name:name,flag,price})});
     const data=await safeJson(res);
     if(!res.ok){errEl.textContent=data.message||"Gagal.";errEl.classList.remove("hidden");}
-    else{succEl.textContent="Negara "+name+" berhasil ditambahkan!";succEl.classList.remove("hidden");e.target.reset();}
+    else{succEl.textContent="Negara "+name+" berhasil ditambahkan!";succEl.classList.remove("hidden");e.target.reset();await listenCountries();}
   } catch{errEl.textContent="Koneksi bermasalah.";errEl.classList.remove("hidden");}
   finally{sb.disabled=false;sb.innerHTML='<i class="fa-solid fa-floppy-disk" style="font-size:12px"></i> Simpan Negara';}
 });
@@ -782,6 +841,8 @@ window.deleteStock = async function(stockId) {
     const data = await safeJson(res);
     if (!res.ok) {
       await Dialog.alert("error","Gagal Hapus",data.message||"Tidak bisa menghapus stok.");
+    } else {
+      await loadStock();
     }
   } catch {
     await Dialog.alert("error","Koneksi Bermasalah","Periksa koneksi internet.");
@@ -815,6 +876,7 @@ window.clearCountryStock = async function(key) {
     let msg = data.deleted + ' stok dihapus.';
     if (data.skipped_locked > 0) msg += ' ' + data.skipped_locked + ' dilewati (sedang terkunci dalam order aktif).';
     await Dialog.alert('success', 'Stok Dihapus', msg);
+    await loadStock();
   } catch {
     await Dialog.alert('error', 'Koneksi Bermasalah', 'Periksa koneksi internet.');
   }
@@ -838,6 +900,7 @@ window.toggleCountryOffline = async function(key, goOffline) {
       const res = await adminFetch('/api/admin/country/'+encodeURIComponent(key)+'/offline', { method:'POST', body:JSON.stringify({ offline:true, reason }) });
       const data = await safeJson(res);
       if (!res.ok) await Dialog.alert('error','Gagal', data.message||'Gagal offline-kan negara.');
+      else await listenCountries();
     } catch { await Dialog.alert('error','Koneksi Bermasalah','Periksa koneksi internet.'); }
   } else {
     const ok = await Dialog.confirm('Online-kan Negara?', 'Negara <strong style="color:#e2e8f0">'+escapeHtml((country.flag||"")+" "+country.country_name)+'</strong> bisa dibeli kembali oleh user.');
@@ -874,6 +937,8 @@ window.deleteCountry = async function(key) {
       await Dialog.alert("error", "Gagal Hapus", data.message || "Tidak bisa menghapus negara.");
     } else {
       await Dialog.alert("success", "Berhasil", "Negara berhasil dihapus.");
+      await listenCountries();
+      await loadStock();
     }
   } catch {
     await Dialog.alert("error", "Koneksi Bermasalah", "Periksa koneksi internet.");
@@ -1097,13 +1162,17 @@ document.addEventListener('DOMContentLoaded', () => {
 // ── Notifications ──
 let notificationsData = {};
 
-function listenNotifications() {
-  firebaseDB.ref("notifications").on("value", (snap) => {
-    notificationsData = snap.val() || {};
+async function listenNotifications() {
+  try {
+    const response = await adminFetch("/api/admin/notifications");
+    const data = await safeJson(response);
+    if (!response.ok) throw new Error(data.message || "Gagal memuat notifikasi.");
+    notificationsData = {};
+    (data.notifications || []).forEach(item => { notificationsData[item.id] = item; });
     renderNotifList();
-  }, error => {
-    document.getElementById("notif-list").textContent = "Gagal memuat notifikasi realtime: " + error.message;
-  });
+  } catch (error) {
+    document.getElementById("notif-list").textContent = "Gagal memuat notifikasi: " + error.message;
+  }
 }
 
 function renderNotifList() {
@@ -1155,7 +1224,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const res  = await adminFetch("/api/admin/notifications", { method:"POST", body:JSON.stringify({ title, message, type }) });
       const data = await safeJson(res);
       if (!res.ok) { errEl.textContent = data.message || "Gagal."; errEl.classList.remove("hidden"); }
-      else { form.reset(); }
+      else { form.reset(); await listenNotifications(); }
     } catch { errEl.textContent = "Koneksi bermasalah."; errEl.classList.remove("hidden"); }
     finally { sb.disabled = false; sb.innerHTML = '<i class="fa-solid fa-bell" style="font-size:12px"></i> Broadcast ke Semua User'; }
   });
@@ -1167,6 +1236,7 @@ window.deleteNotif = async function(id) {
   try {
     const res = await adminFetch("/api/admin/notifications/"+id, { method:"DELETE" });
     if (!res.ok) { const d = await safeJson(res); await Dialog.alert("error","Gagal",d.message||"Gagal hapus."); }
+    else await listenNotifications();
   } catch { await Dialog.alert("error","Koneksi Bermasalah","Periksa koneksi internet."); }
 };
 

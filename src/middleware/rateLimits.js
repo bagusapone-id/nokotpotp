@@ -1,6 +1,6 @@
 'use strict';
 
-const rateLimit = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 
 /**
  * Rate limiter untuk POST /api/register
@@ -12,7 +12,7 @@ const registerLimiter = rateLimit({
   max: 5,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => req.ip,
+  keyGenerator: (req) => ipKeyGenerator(req.ip),
   handler: (req, res) => {
     res.status(429).json({
       error: 'TOO_MANY_REQUESTS',
@@ -32,7 +32,7 @@ const depositCreateLimiter = rateLimit({
   max: 10,
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => (req.user && req.user.uid) || req.ip,
+  keyGenerator: (req) => (req.user && req.user.uid) || ipKeyGenerator(req.ip),
   handler: (req, res) => {
     res.status(429).json({
       error: 'TOO_MANY_REQUESTS',

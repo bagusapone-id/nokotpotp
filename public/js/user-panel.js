@@ -532,19 +532,24 @@ function initApp() {
   setupCountriesAndStockListener();
   setupNotificationsListener();
   checkForActiveOrder();
-  // Realtime ban listener — auto sign-out if banned
+  // Listen only to this user's ban flag; this is a tiny, security-scoped account event.
   if (currentUser) {
     banListenerRef = firebaseDB.ref('users/' + currentUser.uid + '/banned');
-    banListenerRef.on('value', async (snap) => {
+    banListenerRef.on('value', async snap => {
       if (snap.val() === true) {
-        // Ambil reason
-        const reasonSnap = await firebaseDB.ref('users/' + currentUser.uid + '/ban_reason').once('value');
-        const reason = reasonSnap.val() || 'Pelanggaran kebijakan.';
-        // Tampilkan modal banned
-        document.getElementById('banned-reason').textContent = reason;
-        document.getElementById('banned-modal').style.display = 'flex';
+        try {
+          const reasonSnap = await firebaseDB.ref('users/' + currentUser.uid + '/ban_reason').once('value');
+          if (!currentUser || currentUser.uid !== snap.ref.parent.key) return;
+          document.getElementById('banned-reason').textContent = reasonSnap.val() || 'Pelanggaran kebijakan.';
+          document.getElementById('banned-modal').style.display = 'flex';
+        } catch (error) {
+          console.warn('[account] ban reason load failed:', error.message);
+        }
+      } else {
+        const modal = document.getElementById('banned-modal');
+        if (modal) modal.style.display = 'none';
       }
-    });
+    }, error => console.warn('[account] realtime restriction check failed:', error.message));
   }
 }
 
@@ -595,31 +600,38 @@ const ERROR_MAP = {
 
 // ---- Connection ----
 function setupConnectionListener() {
-  connectionListenerRef = firebaseDB.ref(".info/connected");
-  connectionListenerRef.on("value", (snap) => {
-    const banner = document.getElementById("connection-banner");
-    if (snap.val() === false) {
-      banner.classList.remove("hidden");
-    } else {
-      banner.classList.add("hidden");
-    }
-  }, error => {
-    console.error("[connection] listener error:", error.message);
-  });
+  const banner = document.getElementById("connection-banner");
+  const update = () => banner?.classList.toggle("hidden", navigator.onLine);
+  window.addEventListener("online", update);
+  window.addEventListener("offline", update);
+  update();
 }
 
 // ---- Balance ----
-function setupBalanceListener() {
+// ---- Balance ----
+async function setupBalanceListener() {
   if (!currentUser) return;
-  balanceListenerRef = firebaseDB.ref("users/" + currentUser.uid + "/balance");
-  balanceListenerRef.on("value", (snap) => {
-    document.getElementById("balance-display").textContent = formatRupiah(snap.val() || 0);
-    document.getElementById("balance-stale").classList.add("hidden");
-  }, () => {
-    document.getElementById("balance-stale").classList.remove("hidden");
-  });
+  const refreshBalance = async () => {
+    if (document.visibilityState === "hidden") return;
+    try {
+      const snap = await firebaseDB.ref("users/" + currentUser.uid + "/balance").once("value");
+      document.getElementById("balance-display").textContent = formatRupiah(snap.val() || 0);
+      document.getElementById("balance-stale").classList.add("hidden");
+    } catch (error) {
+      document.getElementById("balance-stale").classList.remove("hidden");
+      console.warn("[balance] refresh failed:", error.message);
+    }
+  };
+  await refreshBalance();
+  if (!window.__nokotpBalanceFocusBound) {
+    window.__nokotpBalanceFocusBound = true;
+    window.addEventListener("focus", () => {
+      if (currentUser) refreshBalance();
+    });
+  }
 }
 
+// ---- Countries + Stock ----
 // ---- Countries + Stock ----
 let countriesData = {};
 let tabsData = {};
@@ -629,44 +641,30 @@ let countrySearchQuery = "";
 let stockSummaryLoadInProgress = false;
 let stockSummaryLastError = "";
 
-function setupCountriesAndStockListener() {
-  // Listen to tabs realtime
-  tabsListenerRef = firebaseDB.ref("tabs");
-  tabsListenerRef.on("value", (snap) => {
-    tabsData = snap.val() || {};
-    // If no tabs in DB yet, provide defaults so the UI still works
+async function setupCountriesAndStockListener() {
+  try {
+    const [tabsSnap, countriesSnap] = await Promise.all([
+      firebaseDB.ref("tabs").once("value"),
+      firebaseDB.ref("countries").once("value"),
+    ]);
+    tabsData = tabsSnap.val() || {};
     if (!Object.keys(tabsData).length) {
       tabsData = {
         indo: { name: "Nokos Indo", emoji: "🇮🇩", order: 0 },
         luar: { name: "Nokos Luar", emoji: "🌍", order: 1 },
       };
     }
+    countriesData = countriesSnap.val() || {};
     renderTabButtons();
     renderCountryList();
-  }, error => {
-    // Fallback to defaults on error
-    if (!Object.keys(tabsData).length) {
-      tabsData = {
-        indo: { name: "Nokos Indo", emoji: "🇮🇩", order: 0 },
-        luar: { name: "Nokos Luar", emoji: "🌍", order: 1 },
-      };
-      renderTabButtons();
-    }
-    console.error("[tabs] listener error:", error.message);
-  });
-
-  countriesListenerRef = firebaseDB.ref("countries");
-  countriesListenerRef.on("value", (snap) => {
-    countriesData = snap.val() || {};
-    renderCountryList();
-  }, error => {
-    showError("Gagal memperbarui daftar negara: " + error.message);
-  });
-  loadStockCounts();
+  } catch (error) {
+    showError("Gagal memuat katalog: " + error.message);
+  }
+  await loadStockCounts();
   if (!stockRefreshTimer) {
     stockRefreshTimer = setInterval(() => {
       if (document.visibilityState !== "hidden") loadStockCounts();
-    }, 5000);
+    }, 600000);
   }
 }
 
@@ -817,6 +815,7 @@ window.buyNokos = async function(countryKey, countryName, price) {
       return;
     }
     addActiveOrderCard(data.order_id, data.phone_number, data.expires_at, countryName, undefined, price);
+    setupBalanceListener();
   } catch (err) {
     showError("Koneksi bermasalah. Coba lagi.");
   }
@@ -826,14 +825,17 @@ window.buyNokos = async function(countryKey, countryName, price) {
 // Map: orderId ? { listenerRef, timerInterval, cooldownInterval, autoOtpTimeout }
 const orderStates = {};
 
+function ensureActiveOrdersPolling() {
+  if (activeOrdersRefreshTimer) return;
+  activeOrdersRefreshTimer = setInterval(() => {
+    if (document.visibilityState !== "hidden" && Object.keys(orderStates).length) loadActiveOrders();
+  }, 60000);
+}
+
 function checkForActiveOrder() {
   if (!currentUser) return;
+  // No background requests when there are no active orders.
   loadActiveOrders();
-  if (!activeOrdersRefreshTimer) {
-    activeOrdersRefreshTimer = setInterval(() => {
-      if (document.visibilityState !== "hidden") loadActiveOrders();
-    }, 5000);
-  }
 }
 
 let activeOrdersLoadInProgress = false;
@@ -850,6 +852,7 @@ async function loadActiveOrders() {
       if (["WAITING_OTP", "OTP_REQUESTED"].includes(o.status)) {
         activeIds.add(orderId);
         addActiveOrderCard(orderId, o.phone_number, o.expires_at, o.country_name, o.status, o.price);
+        applyOrderSnapshot(orderId, o);
       } else {
         removeOrderCard(orderId);
       }
@@ -857,6 +860,12 @@ async function loadActiveOrders() {
     Object.keys(orderStates).forEach(id => {
       if (!activeIds.has(id)) removeOrderCard(id);
     });
+    if (activeIds.size > 0) {
+      ensureActiveOrdersPolling();
+    } else if (activeOrdersRefreshTimer) {
+      clearInterval(activeOrdersRefreshTimer);
+      activeOrdersRefreshTimer = null;
+    }
   } catch (error) {
     showError("Gagal memperbarui order aktif: " + error.message);
   } finally {
@@ -933,7 +942,21 @@ function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initia
   };
 
   startOrderTimer(orderId, expiresAt);
-  listenOrderById(orderId);
+  ensureActiveOrdersPolling();
+
+  // Realtime is limited to this user's own active order; Firebase rules enforce ownership.
+  const orderRef = firebaseDB.ref("orders/" + orderId);
+  orderStates[orderId].listenerRef = orderRef;
+  orderRef.on("value", snapshot => {
+    const latestOrder = snapshot.val();
+    if (!latestOrder) {
+      removeOrderCard(orderId);
+      return;
+    }
+    applyOrderSnapshot(orderId, latestOrder);
+  }, error => {
+    console.warn("[orders] realtime update failed:", error.message);
+  });
 
   if (initialStatus === "OTP_REQUESTED") {
     document.getElementById("req-btn-" + orderId).style.display = "none";
@@ -1136,67 +1159,59 @@ function startResendCooldownFor(orderId, seconds, permanent = false) {
 }
 
 // ---- Listen order by ID ----
-function listenOrderById(orderId) {
-  const s = orderStates[orderId];
-  if (!s) return;
-  const ref = firebaseDB.ref("orders/" + orderId);
-  s.listenerRef = ref;
-  ref.on("value", (snap) => {
-    if (!snap.exists()) return;
-    const o = snap.val();
-    const state = orderStates[orderId];
-    if (o.status === "OTP_REQUESTED" && state && !state.otpRequested) {
-      state.otpRequested = true;
-      if (state.autoOtpTimeout) {
-        clearTimeout(state.autoOtpTimeout);
-        state.autoOtpTimeout = null;
-      }
-      const requestButton = document.getElementById("req-btn-" + orderId);
-      const resendButton = document.getElementById("resend-btn-" + orderId);
-      if (requestButton) requestButton.style.display = "none";
-      if (resendButton) {
-        resendButton.style.display = "flex";
-        startResendCooldownFor(orderId, 300);
-      }
+function applyOrderSnapshot(orderId, o) {
+  if (!o) return;
+  const state = orderStates[orderId];
+  if (o.status === "OTP_REQUESTED" && state && !state.otpRequested) {
+    state.otpRequested = true;
+    if (state.autoOtpTimeout) {
+      clearTimeout(state.autoOtpTimeout);
+      state.autoOtpTimeout = null;
     }
-    if (state && Number.isSafeInteger(Number(o.resend_count))) {
-      state.resendCount = Math.max(state.resendCount, Number(o.resend_count));
+    const requestButton = document.getElementById("req-btn-" + orderId);
+    const resendButton = document.getElementById("resend-btn-" + orderId);
+    if (requestButton) requestButton.style.display = "none";
+    if (resendButton) {
+      resendButton.style.display = "flex";
+      startResendCooldownFor(orderId, 300);
     }
-    if (o.otp_code && o.otp_code.length > 0) {
-      const otpEl = document.getElementById("otp-display-" + orderId);
-      const otpVal = document.getElementById("otp-val-" + orderId);
-      if (otpEl) {
-        otpEl.style.background = "var(--green-dim)";
-        otpEl.style.borderColor = "var(--green-bdr)";
-        const otpLabel = otpEl.querySelector('.tl') || otpEl.querySelector('span');
-        if (otpLabel) otpLabel.style.color = "var(--g-text)";
-      }
-      if (otpVal) {
-        otpVal.style.fontFamily = "'Geist Mono',monospace";
-        otpVal.style.fontSize = "1.375rem";
-        otpVal.style.color = "#6ee7b7";
-        otpVal.style.letterSpacing = ".18em";
-        otpVal.style.fontStyle = "normal";
-        otpVal.textContent = o.otp_code;
-      }
-      // Simpan state hasOtp, sembunyikan cancel
-      if (orderStates[orderId]) orderStates[orderId].hasOtp = true;
-      const cancelBtn = document.getElementById("cancel-btn-" + orderId);
-      if (cancelBtn) cancelBtn.style.display = "none";
+  }
+  if (state && Number.isSafeInteger(Number(o.resend_count))) {
+    state.resendCount = Math.max(state.resendCount, Number(o.resend_count));
+  }
+  if (o.otp_code) {
+    const otpEl = document.getElementById("otp-display-" + orderId);
+    const otpVal = document.getElementById("otp-val-" + orderId);
+    if (otpEl) {
+      otpEl.style.background = "var(--green-dim)";
+      otpEl.style.borderColor = "var(--green-bdr)";
+      const otpLabel = otpEl.querySelector('.tl') || otpEl.querySelector('span');
+      if (otpLabel) otpLabel.style.color = "var(--g-text)";
     }
-    if (o.status === "COMPLETED") {
-      removeOrderCard(orderId);
-      showSuccessModal("Nomor " + o.phone_number + " berhasil! Selamat menggunakan WhatsApp baru.");
-      renderCountryList();
+    if (otpVal) {
+      otpVal.style.fontFamily = "'Geist Mono',monospace";
+      otpVal.style.fontSize = "1.375rem";
+      otpVal.style.color = "#6ee7b7";
+      otpVal.style.letterSpacing = ".18em";
+      otpVal.style.fontStyle = "normal";
+      otpVal.textContent = o.otp_code;
     }
-    if (o.status === "EXPIRED" || o.status === "CANCELLED") {
-      removeOrderCard(orderId);
-      renderCountryList();
-    }
-  });
+    if (orderStates[orderId]) orderStates[orderId].hasOtp = true;
+    const cancelBtn = document.getElementById("cancel-btn-" + orderId);
+    if (cancelBtn) cancelBtn.style.display = "none";
+  }
+  if (o.status === "COMPLETED") {
+    removeOrderCard(orderId);
+    showSuccessModal("Nomor " + o.phone_number + " berhasil! Selamat menggunakan WhatsApp baru.");
+    renderCountryList();
+  }
+  if (o.status === "EXPIRED" || o.status === "CANCELLED") {
+    removeOrderCard(orderId);
+    renderCountryList();
+  }
 }
 
-// ---- Cancel (dari timeout modal � ambil order pertama yang ada) ----
+// ---- Cancel ----
 function startTimer() {} // stub � tidak dipakai lagi
 function listenOrder() {} // stub
 
@@ -1226,6 +1241,7 @@ window.cancelOrderById = async function(orderId) {
     }
     removeOrderCard(orderId);
     showSuccessModal("Pesanan dibatalkan. Refund " + formatRupiah(data.refunded_amount) + " dikembalikan ke saldo.");
+    setupBalanceListener();
     renderCountryList();
   } catch {
     showError("Koneksi bermasalah.");
@@ -1290,7 +1306,7 @@ window.openDepositModal = function() {
   const banner = document.getElementById('deposit-event-banner');
   if (banner && !depositEventListenerRef) {
     depositEventListenerRef = firebaseDB.ref('events/deposit_double');
-    depositEventListenerRef.on('value', snap => {
+    depositEventListenerRef.once('value').then(snap => {
       const ev = snap.val();
       window._depositEventActive = ev && ev.active;
       window._depositEventMin = ev ? (ev.min_amount || 25000) : 25000;
@@ -1625,35 +1641,37 @@ function startDepositStatusCheck(depositId) {
   if (depositCheckInterval) clearInterval(depositCheckInterval);
   if (depositStatusListenerRef) depositStatusListenerRef.off();
 
-  // Primary: Firebase realtime — trigger saat webhook Kasera masuk
+  // A single deposit record is observed while its payment modal is open.
+  // Firebase rules restrict this record to its owning user.
   depositStatusListenerRef = firebaseDB.ref('deposits/' + depositId);
-  depositStatusListenerRef.on('value', snap => {
-    const deposit = snap.val();
-    if (deposit && deposit.user_id === currentUser.uid && deposit.status === 'SUCCESS') {
+  depositStatusListenerRef.on('value', snapshot => {
+    const deposit = snapshot.val();
+    if (deposit && deposit.status === 'SUCCESS') {
       finishDepositSuccess(depositId, deposit);
     }
   }, error => {
-    console.error('[deposit] realtime status listener error:', error.message);
-  });
-
-  // Backup: polling ke server setiap 30 detik — hanya jika Firebase listener miss
-  // Kasera rate limit: max 1x/detik per transaksi, jadi jangan poll terlalu sering
-  depositCheckInterval = setInterval(async () => {
-    try {
-      const res = await apiFetch(`/api/deposit/status/${depositId}`);
-      const data = await safeJson(res);
-      if (data.success && data.deposit.status === 'SUCCESS') {
-        finishDepositSuccess(depositId, data.deposit);
+    console.warn('[deposit] realtime status unavailable; enabling API fallback:', error.message);
+    if (depositCheckInterval) clearInterval(depositCheckInterval);
+    const checkStatus = async () => {
+      try {
+        const res = await apiFetch(`/api/deposit/status/${depositId}`);
+        const data = await safeJson(res);
+        if (data.success && data.deposit?.status === 'SUCCESS') {
+          finishDepositSuccess(depositId, data.deposit);
+        }
+      } catch (err) {
+        console.error('[deposit] status fallback error:', err);
       }
-    } catch (err) {
-      console.error('[deposit] status check error:', err);
-    }
-  }, 30000); // 30 detik — backup saja, Firebase listener yang utama
+    };
+    checkStatus();
+    depositCheckInterval = setInterval(checkStatus, 60000);
+  });
 }
 
 function finishDepositSuccess(depositId, deposit) {
   if (!currentDeposit || currentDeposit.deposit_id !== depositId) return;
   closeDepositModal();
+  setupBalanceListener();
   showSuccessModal(`Deposit berhasil! +${formatRupiah(deposit.amount)}`);
 }
 
@@ -1731,30 +1749,25 @@ function updateScrollPadding() {
   if (notifEl) notifEl.style.top = '62px';
 }
 
-function setupNotificationsListener() {
-  notificationsListenerRef = firebaseDB.ref("notifications");
-  notificationsListenerRef.on("value", (snap) => {
-    if (_notifTimer) { clearInterval(_notifTimer); _notifTimer = null; }
+async function setupNotificationsListener() {
+  try {
+    const snap = await firebaseDB.ref("notifications")
+      .orderByChild("created_at")
+      .limitToLast(20)
+      .once("value");
     _notifItems = [];
-    if (snap.exists()) {
-      snap.forEach(c => {
-        const val = c.val();
-        console.log('[notif] item:', c.key, val);
-        _notifItems.push({ id: c.key, ...val });
-      });
-      _notifItems.sort((a, b) => b.created_at - a.created_at);
-    }
-    console.log('[notif] total items:', _notifItems.length, _notifItems.map(n=>n.title));
-    console.log('[notif] raw snap size:', snap.numChildren());
+    snap.forEach(child => _notifItems.push({ id: child.key, ...child.val() }));
+    _notifItems.sort((a, b) => Number(b.created_at || 0) - Number(a.created_at || 0));
     _notifIndex = 0;
     renderNotifCarousel();
+    if (_notifTimer) clearInterval(_notifTimer);
     if (_notifItems.length > 1) {
       _notifTimer = setInterval(() => {
         _notifIndex = (_notifIndex + 1) % _notifItems.length;
         renderNotifCarousel();
       }, 4000);
     }
-  }, error => {
-    showError("Gagal memperbarui notifikasi realtime: " + error.message);
-  });
+  } catch (error) {
+    showError("Gagal memuat notifikasi: " + error.message);
+  }
 }

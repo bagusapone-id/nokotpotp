@@ -165,13 +165,13 @@ router.post('/withdrawals/:uid/:withdrawalId/reject', authAdmin, async (req, res
 
 router.get('/orders', authAdmin, async (req, res) => {
   try {
-    const snapshot = await db.ref('orders').once('value');
+    const [waitingSnap, requestedSnap] = await Promise.all([
+      db.ref('orders').orderByChild('status').equalTo('WAITING_OTP').limitToLast(100).once('value'),
+      db.ref('orders').orderByChild('status').equalTo('OTP_REQUESTED').limitToLast(100).once('value'),
+    ]);
     const orders = {};
-    snapshot.forEach(child => {
-      const order = child.val();
-      if (order && ['WAITING_OTP', 'OTP_REQUESTED'].includes(order.status)) {
-        orders[child.key] = order;
-      }
+    [waitingSnap, requestedSnap].forEach(snapshot => {
+      snapshot.forEach(child => { orders[child.key] = child.val(); });
     });
     return res.status(200).json({ success: true, orders });
   } catch (err) {
