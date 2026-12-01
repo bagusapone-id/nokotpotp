@@ -406,17 +406,24 @@ function renderSavedAccounts() {
   }
   container.innerHTML = savedAccounts.map(a => {
     const safeId = a.id.replace(/'/g, "\\'");
-    return '<div class="saved-account' + (a.id === selectedAccountId ? ' selected' : '') + '" onclick="selectSavedAccount(\'' + safeId + '\')">' +
+    const isSelected = a.id === selectedAccountId;
+    return '<div class="saved-account' + (isSelected ? ' selected' : '') + '" onclick="selectSavedAccount(\'' + safeId + '\')">' +
       '<div style="min-width:0;flex:1">' +
-        '<div class="saved-account-name">' + escapeHtml(a.bank) + ' · ' + escapeHtml(maskAccountNumber(a.account_number)) + '</div>' +
+        '<div class="saved-account-name">' + escapeHtml(a.bank) + ' · ' + escapeHtml(a.account_number) + '</div>' +
         '<div style="font-size:.625rem;color:var(--text3);margin-top:2px">a/n ' + escapeHtml(a.account_name) + '</div>' +
       '</div>' +
-      (a.id === selectedAccountId
-        ? '<i class="fa-solid fa-circle-check" style="color:var(--g-text);font-size:15px;flex-shrink:0"></i>'
-        : '<i class="fa-regular fa-circle" style="color:var(--text3);font-size:15px;flex-shrink:0"></i>') +
+      (isSelected
+        ? '<i class="fa-solid fa-circle-check" style="color:var(--g-text);font-size:15px;flex-shrink:0;margin-right:4px"></i>'
+        : '<i class="fa-regular fa-circle" style="color:var(--text3);font-size:15px;flex-shrink:0;margin-right:4px"></i>') +
       '<button class="saved-account-delete" onclick="event.stopPropagation();deleteSavedAccount(\'' + safeId + '\')" title="Hapus rekening"><i class="fa-solid fa-trash-can"></i></button>' +
     '</div>';
   }).join('');
+
+  // Sembunyikan tombol tambah jika semua bank sudah ada
+  const usedBanks = new Set(savedAccounts.map(a => a.bank));
+  const allBanks = ['DANA', 'GoPay', 'SeaBank'];
+  const addBtn = document.getElementById('add-account-btn');
+  if (addBtn) addBtn.style.display = (savedAccounts.length >= 3 || allBanks.every(b => usedBanks.has(b))) ? 'none' : 'flex';
 }
 
 window.selectSavedAccount = function(id) {
@@ -463,30 +470,42 @@ window.deleteSavedAccount = async function(id) {
   }
 };
 
-window.toggleAddAccountForm = function() {
-  const form = document.getElementById('add-account-form');
-  const btn = document.getElementById('add-account-btn');
-  const isHidden = form.style.display === 'none' || !form.style.display;
-  form.style.display = isHidden ? 'flex' : 'none';
-  btn.style.display = isHidden ? 'none' : 'flex';
-  if (isHidden) {
-    document.querySelectorAll('#add-bank-grid .bank-option').forEach(b => {
-      b.onclick = () => {
-        addBankSelected = b.dataset.bank;
-        document.querySelectorAll('#add-bank-grid .bank-option')
-          .forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-      };
-    });
-    document.getElementById('add-account-number').focus();
-  } else {
-    // Reset form
-    document.getElementById('add-account-number').value = '';
-    document.getElementById('add-account-name').value = '';
-    addBankSelected = '';
-    document.querySelectorAll('#add-bank-grid .bank-option').forEach(b => b.setAttribute('aria-pressed', 'false'));
-    const msg = document.getElementById('add-account-msg');
-    if (msg) msg.style.display = 'none';
+window.openAddAccountModal = function() {
+  // Cek bank yang sudah ada
+  const usedBanks = new Set(savedAccounts.map(a => a.bank));
+  const allBanks = ['DANA', 'GoPay', 'SeaBank'];
+  const available = allBanks.filter(b => !usedBanks.has(b));
+
+  if (savedAccounts.length >= 3 || available.length === 0) {
+    showMessage('Masing-masing bank hanya boleh 1 rekening. Semua bank sudah terdaftar.', true);
+    return;
   }
+
+  // Reset form
+  addBankSelected = '';
+  document.getElementById('add-account-number').value = '';
+  document.getElementById('add-account-name').value = '';
+  const msgEl = document.getElementById('add-account-msg');
+  if (msgEl) msgEl.style.display = 'none';
+
+  // Sembunyikan bank yang sudah ada
+  document.querySelectorAll('#add-bank-grid .bank-option').forEach(b => {
+    const bankName = { dana:'DANA', gopay:'GoPay', seabank:'SeaBank' }[b.dataset.bank];
+    b.style.display = usedBanks.has(bankName) ? 'none' : '';
+    b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => {
+      addBankSelected = b.dataset.bank;
+      document.querySelectorAll('#add-bank-grid .bank-option')
+        .forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    };
+  });
+
+  const modal = document.getElementById('add-account-modal');
+  modal.style.display = 'flex';
+};
+
+window.closeAddAccountModal = function() {
+  document.getElementById('add-account-modal').style.display = 'none';
 };
 
 window.saveNewAccount = async function() {
@@ -512,7 +531,7 @@ window.saveNewAccount = async function() {
     showMsg('Tersimpan!', false);
     await loadSavedAccounts();
     if (data.id) selectSavedAccount(data.id);
-    setTimeout(() => toggleAddAccountForm(), 600);
+    setTimeout(() => closeAddAccountModal(), 600);
   } catch (err) {
     showMsg(err.message || 'Gagal menyimpan rekening.', true);
   }
