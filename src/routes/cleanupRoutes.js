@@ -7,7 +7,7 @@ const { db, auth } = require('../config/firebase');
 // Vercel Cron memanggil endpoint ini dengan header Authorization: Bearer <CRON_SECRET>
 function verifyCron(req) {
   const secret = process.env.CRON_SECRET;
-  if (!secret) return true; // dev mode tanpa secret
+  if (!secret) return false; // Fail closed: cron must never be public without a secret.
   const authHeader = req.headers.authorization || '';
   return authHeader === `Bearer ${secret}`;
 }
@@ -18,7 +18,7 @@ function verifyCron(req) {
  *
  * 1. Deposit PENDING/EXPIRED/CANCELED/FAILED > 48 jam → hapus
  * 2. Order CANCELLED/is_refunded > 1 jam → hapus
- * 3. User tanpa aktivitas > 24 jam → hapus akun + Firebase Auth
+ * 3. User/Auth cleanup is disabled for financial-data safety.
  *
  * User AMAN jika salah satu true:
  *   - Ada deposit SUCCESS
@@ -35,8 +35,6 @@ router.get('/cleanup', async (req, res) => {
   const now = Date.now();
   const DEPOSIT_TTL  = 48 * 60 * 60 * 1000; // 48 jam
   const ORDER_TTL    = 60 * 60 * 1000;       // 1 jam
-  const ACCOUNT_TTL  = 24 * 60 * 60 * 1000; // 24 jam tanpa aktivitas
-  const ADMIN_UID    = process.env.ADMIN_SECRET_UID || '';
 
   const result = {
     deposits_deleted: 0,
@@ -45,30 +43,12 @@ router.get('/cleanup', async (req, res) => {
     errors: [],
   };
 
-  // ── Helper: kumpulkan UID yang punya aktivitas ──────────────────────────
-  async function getActiveUserUids() {
-    const active = new Set();
-
-    // UID yang punya deposit SUCCESS
-    const depSnap = await db.ref('deposits')
-      .orderByChild('status').equalTo('SUCCESS').once('value');
-    if (depSnap.exists()) {
-      depSnap.forEach(c => { if (c.val()?.user_id) active.add(c.val().user_id); });
-    }
-
-    // UID yang punya order COMPLETED
-    const ordSnap = await db.ref('orders')
-      .orderByChild('status').equalTo('COMPLETED').once('value');
-    if (ordSnap.exists()) {
-      ordSnap.forEach(c => { if (c.val()?.user_id) active.add(c.val().user_id); });
-    }
-
-    return active;
-  }
-
   try {
     // ── 1. Deposit cleanup ────────────────────────────────────────────────
-    const depositSnap = await db.ref('deposits').once('value');
+    const depositSnap = await db.ref('deposits')
+      .orderByChild('created_at')
+      .endAt(now - DEPOSIT_TTL)
+      .once('value');
     if (depositSnap.exists()) {
       const updates = {};
       depositSnap.forEach(child => {
@@ -84,7 +64,10 @@ router.get('/cleanup', async (req, res) => {
     }
 
     // ── 2. Order cleanup ──────────────────────────────────────────────────
-    const orderSnap = await db.ref('orders').once('value');
+    const orderSnap = await db.ref('orders')
+      .orderByChild('created_at')
+      .endAt(now - ORDER_TTL)
+      .once('value');
     if (orderSnap.exists()) {
       const updates = {};
       orderSnap.forEach(child => {
@@ -101,17 +84,12 @@ router.get('/cleanup', async (req, res) => {
       if (result.orders_deleted > 0) await db.ref('/').update(updates);
     }
 
-    // ── 3. Inactive user cleanup ──────────────────────────────────────────
-    const usersSnap = await db.ref('users').once('value');
-    if (usersSnap.exists()) {
-      // Ambil atau set baseline timestamp — waktu sistem cleanup pertama kali jalan.
-      // User lama yang tidak punya created_at dianggap "mulai dihitung" dari sini.
-      let baselineSnap = await db.ref('system/cleanup_baseline_at').once('value');
-      let baseline = baselineSnap.val();
-      if (!baseline) {
-        baseline = now;
-        await db.ref('system/cleanup_baseline_at').set(baseline);
-        console.log(`[cleanup] baseline set: ${new Date(baseline).toISOString()}`);
+    // User/Auth deletion is intentionally disabled. Account cleanup can destroy
+    // account access and financial history; perform it only via a separately
+    // reviewed, manually approved maintenance operation.
+    result.users_deleted = 0;
+
+    console.log(`[cleanup] baseline set: ${new Date(baseline).toISOString()}`);
       }
 
       const activeUids = await getActiveUserUids();
