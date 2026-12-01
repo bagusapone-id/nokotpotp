@@ -101,6 +101,7 @@ router.post('/withdrawals/:uid/:withdrawalId/complete', authAdmin, async (req, r
       if (!request) return res.status(404).json({ error: 'NOT_FOUND', message: 'Permintaan penarikan tidak ditemukan.' });
       return res.status(409).json({ error: 'INVALID_STATUS', message: 'Permintaan ini sudah diproses atau tidak dapat diselesaikan.' });
     }
+    invalidateAdminReadCache('withdrawals');
     return res.status(200).json({ success: true, message: 'Penarikan ditandai selesai.' });
   } catch (err) {
     console.error('[adminRoutes] complete withdrawal error:', err.message);
@@ -170,6 +171,7 @@ router.post('/withdrawals/:uid/:withdrawalId/reject', authAdmin, async (req, res
       return res.status(500).json({ error: 'STATUS_UPDATE_FAILED', message: 'Saldo sudah dikembalikan tetapi status belum diperbarui. Coba kembali.' });
     }
 
+    invalidateAdminReadCache('withdrawals');
     return res.status(200).json({ success: true, message: 'Penarikan ditolak dan saldo dikembalikan.' });
   } catch (err) {
     console.error('[adminRoutes] reject withdrawal error:', err.message);
@@ -229,6 +231,7 @@ router.post('/stock', authAdmin, async (req, res) => {
     }
     const newRef = db.ref('phone_stocks').push();
     await newRef.set({ country_key, number: cleanNumber, status: 'AVAILABLE' });
+    invalidateAdminReadCache('stock');
     return res.status(201).json({ success: true, stock_id: newRef.key });
   } catch (err) {
     console.error('[adminRoutes] add stock error:', err.message);
@@ -295,6 +298,7 @@ router.post('/stock/bulk', authAdmin, async (req, res) => {
 
   try {
     await db.ref('/').update(updates);
+    invalidateAdminReadCache('stock');
     return res.status(200).json({ success: true, added, skipped });
   } catch (err) {
     console.error('[adminRoutes] bulk stock error:', err.message);
@@ -340,6 +344,7 @@ router.delete('/stock/country/:countryKey/all', authAdmin, async (req, res) => {
 
     if (deleted > 0) {
       await db.ref('/').update(updates);
+      invalidateAdminReadCache('stock');
     }
 
     return res.status(200).json({ success: true, deleted, skipped_locked: skippedLocked });
@@ -416,6 +421,7 @@ router.delete('/stock/:stockId', authAdmin, async (req, res) => {
       return res.status(403).json({ error: 'LOCKED', message: 'Tidak bisa hapus nomor yang sedang terkunci dalam order aktif.' });
     }
     await db.ref(`phone_stocks/${stockId}`).remove();
+    invalidateAdminReadCache('stock');
     return res.status(200).json({ success: true, message: 'Stok berhasil dihapus.' });
   } catch (err) {
     console.error('[adminRoutes] delete stock error:', err.message);
