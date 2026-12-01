@@ -444,19 +444,12 @@ window.selectSavedAccount = function(id) {
   if (!acc) return;
   selectedAccountId = id;
   renderSavedAccounts();
-  // Isi hidden fields
+  // Isi hidden fields untuk submit
   const bankKey = Object.entries({ dana:'DANA', gopay:'GoPay', seabank:'SeaBank' })
     .find(([,v]) => v === acc.bank)?.[0];
   if (bankKey) selectBank(bankKey);
   document.getElementById('withdrawal-account').value = acc.account_number;
   document.getElementById('withdrawal-account-name').value = acc.account_name;
-  // Tampilkan panel rekening terpilih
-  const disp = document.getElementById('selected-account-display');
-  if (disp) disp.style.display = 'block';
-  const txt = document.getElementById('selected-account-text');
-  const sub = document.getElementById('selected-account-sub');
-  if (txt) txt.textContent = acc.bank + ' · ' + acc.account_number;
-  if (sub) sub.textContent = 'a/n ' + acc.account_name;
 };
 
 window.clearSelectedAccount = function() {
@@ -465,8 +458,6 @@ window.clearSelectedAccount = function() {
   selectBank('');
   document.getElementById('withdrawal-account').value = '';
   document.getElementById('withdrawal-account-name').value = '';
-  const disp = document.getElementById('selected-account-display');
-  if (disp) disp.style.display = 'none';
 };
 
 window.deleteSavedAccount = async function(id) {

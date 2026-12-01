@@ -228,18 +228,14 @@
           <div>
             <span class="field-label">Tujuan transfer</span>
 
-            <!-- Daftar rekening — selalu tampil -->
+            <!-- Daftar rekening -->
             <div id="saved-accounts-list"><div class="sk" style="height:44px"></div></div>
             <button type="button" id="add-account-btn" onclick="openAddAccountModal()" class="btn btn-ghost btn-full" style="height:34px;margin-top:6px;font-size:.75rem">
               <i class="fa-solid fa-plus" style="font-size:10px"></i> Tambah rekening baru
             </button>
           </div>
 
-          <!-- Hidden fields -->
-          <div style="display:none">
-            <input id="withdrawal-account" type="hidden"/>
-            <input id="withdrawal-account-name" type="hidden"/>
-          </div>
+          <!-- Hidden fields — diisi JS, 1 set saja -->
           <div style="display:none">
             <input id="withdrawal-account" type="hidden"/>
             <input id="withdrawal-account-name" type="hidden"/>
