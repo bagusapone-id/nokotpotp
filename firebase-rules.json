@@ -22,7 +22,7 @@
     },
 
     "orders": {
-      ".indexOn": ["user_id"],
+      ".indexOn": ["user_id", "status", "created_at"],
       "$orderId": {
         ".read": "auth !== null && data.child('user_id').val() === auth.uid",
         ".write": "false"
@@ -30,7 +30,7 @@
     },
 
     "deposits": {
-      ".indexOn": ["user_id", "order_id"],
+      ".indexOn": ["user_id", "order_id", "created_at"],
       "$depositId": {
         ".read": "auth !== null && data.child('user_id').val() === auth.uid",
         ".write": "false"
@@ -55,6 +55,7 @@
     },
 
     "phone_stocks": {
+      ".indexOn": ["country_key", "number", "status"],
       ".read": "false",
       ".write": "false"
     },
@@ -79,6 +80,7 @@
     },
 
     "notifications": {
+      ".indexOn": ["created_at"],
       ".read": "auth !== null",
       ".write": "false"
     },
