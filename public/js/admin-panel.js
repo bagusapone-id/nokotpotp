@@ -485,6 +485,7 @@ document.getElementById("stock-form").addEventListener("submit", async (e) => {
       succEl.classList.remove("hidden");
       document.getElementById("stock-numbers").value="";
       document.getElementById("stock-preview-count").textContent="0 nomor";
+      await loadStock();
     }
   } catch { errEl.textContent="Koneksi bermasalah."; errEl.classList.remove("hidden"); }
   finally { sb.disabled=false; sb.innerHTML='<i class="fa-solid fa-floppy-disk" style="font-size:12px"></i> Simpan Stok'; }
@@ -592,7 +593,7 @@ document.getElementById("country-form").addEventListener("submit", async (e) => 
     const res=await adminFetch("/api/admin/country",{method:"POST",body:JSON.stringify({key,tab,country_name:name,flag,price})});
     const data=await safeJson(res);
     if(!res.ok){errEl.textContent=data.message||"Gagal.";errEl.classList.remove("hidden");}
-    else{succEl.textContent="Negara "+name+" berhasil ditambahkan!";succEl.classList.remove("hidden");e.target.reset();}
+    else{succEl.textContent="Negara "+name+" berhasil ditambahkan!";succEl.classList.remove("hidden");e.target.reset();await listenCountries();}
   } catch{errEl.textContent="Koneksi bermasalah.";errEl.classList.remove("hidden");}
   finally{sb.disabled=false;sb.innerHTML='<i class="fa-solid fa-floppy-disk" style="font-size:12px"></i> Simpan Negara';}
 });
@@ -787,6 +788,8 @@ window.deleteStock = async function(stockId) {
     const data = await safeJson(res);
     if (!res.ok) {
       await Dialog.alert("error","Gagal Hapus",data.message||"Tidak bisa menghapus stok.");
+    } else {
+      await loadStock();
     }
   } catch {
     await Dialog.alert("error","Koneksi Bermasalah","Periksa koneksi internet.");
@@ -820,6 +823,7 @@ window.clearCountryStock = async function(key) {
     let msg = data.deleted + ' stok dihapus.';
     if (data.skipped_locked > 0) msg += ' ' + data.skipped_locked + ' dilewati (sedang terkunci dalam order aktif).';
     await Dialog.alert('success', 'Stok Dihapus', msg);
+    await loadStock();
   } catch {
     await Dialog.alert('error', 'Koneksi Bermasalah', 'Periksa koneksi internet.');
   }
@@ -843,6 +847,7 @@ window.toggleCountryOffline = async function(key, goOffline) {
       const res = await adminFetch('/api/admin/country/'+encodeURIComponent(key)+'/offline', { method:'POST', body:JSON.stringify({ offline:true, reason }) });
       const data = await safeJson(res);
       if (!res.ok) await Dialog.alert('error','Gagal', data.message||'Gagal offline-kan negara.');
+      else await listenCountries();
     } catch { await Dialog.alert('error','Koneksi Bermasalah','Periksa koneksi internet.'); }
   } else {
     const ok = await Dialog.confirm('Online-kan Negara?', 'Negara <strong style="color:#e2e8f0">'+escapeHtml((country.flag||"")+" "+country.country_name)+'</strong> bisa dibeli kembali oleh user.');
@@ -879,6 +884,8 @@ window.deleteCountry = async function(key) {
       await Dialog.alert("error", "Gagal Hapus", data.message || "Tidak bisa menghapus negara.");
     } else {
       await Dialog.alert("success", "Berhasil", "Negara berhasil dihapus.");
+      await listenCountries();
+      await loadStock();
     }
   } catch {
     await Dialog.alert("error", "Koneksi Bermasalah", "Periksa koneksi internet.");
