@@ -400,43 +400,43 @@ async function loadSavedAccounts() {
 function renderSavedAccounts() {
   const container = document.getElementById('saved-accounts-list');
   if (!container) return;
-  if (!savedAccounts.length) {
-    container.innerHTML = '<div style="font-size:.75rem;color:var(--text3);padding:4px 0 8px">Belum ada rekening. Tambahkan di bawah.</div>';
-    return;
-  }
-  container.innerHTML = savedAccounts.map(a => {
-    const isSelected = a.id === selectedAccountId;
-    return '<div class="saved-account' + (isSelected ? ' selected' : '') + '" data-account-id="' + escapeHtml(a.id) + '">' +
-      '<div style="min-width:0;flex:1;pointer-events:none">' +
-        '<div class="saved-account-name">' + escapeHtml(a.bank) + ' · ' + escapeHtml(a.account_number) + '</div>' +
-        '<div style="font-size:.625rem;color:var(--text3);margin-top:2px">a/n ' + escapeHtml(a.account_name) + '</div>' +
-      '</div>' +
-      (isSelected
-        ? '<i class="fa-solid fa-circle-check" style="color:var(--g-text);font-size:15px;flex-shrink:0;margin-right:4px;pointer-events:none"></i>'
-        : '<i class="fa-regular fa-circle" style="color:var(--text3);font-size:15px;flex-shrink:0;margin-right:4px;pointer-events:none"></i>') +
-      '<button type="button" data-delete-id="' + escapeHtml(a.id) + '" title="Hapus rekening" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:13px;padding:4px 6px;flex-shrink:0;border-radius:6px;line-height:1;display:flex;align-items:center;width:auto;height:auto;min-width:0"><i class="fa-solid fa-trash-can" style="pointer-events:none"></i></button>' +
-    '</div>';
-  }).join('');
 
-  // Event delegation — satu listener di container
+  if (!savedAccounts.length) {
+    container.innerHTML = '<div style="font-size:.75rem;color:var(--text3);padding:4px 0 8px">Belum ada rekening. Tambahkan rekening dulu.</div>';
+  } else {
+    container.innerHTML = savedAccounts.map(a => {
+      const isSelected = a.id === selectedAccountId;
+      return '<div class="saved-account' + (isSelected ? ' selected' : '') + '" data-account-id="' + escapeHtml(a.id) + '">' +
+        '<div style="min-width:0;flex:1;pointer-events:none">' +
+          '<div class="saved-account-name">' + escapeHtml(a.bank) + ' · ' + escapeHtml(a.account_number) + '</div>' +
+          '<div style="font-size:.625rem;color:var(--text3);margin-top:2px">a/n ' + escapeHtml(a.account_name) + '</div>' +
+        '</div>' +
+        (isSelected
+          ? '<i class="fa-solid fa-circle-check" style="color:var(--g-text);font-size:15px;flex-shrink:0;margin-right:4px;pointer-events:none"></i>'
+          : '<i class="fa-regular fa-circle" style="color:var(--text3);font-size:15px;flex-shrink:0;margin-right:4px;pointer-events:none"></i>') +
+        '<button type="button" data-delete-id="' + escapeHtml(a.id) + '" title="Hapus rekening" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:13px;padding:4px 6px;flex-shrink:0;border-radius:6px;line-height:1;display:flex;align-items:center;width:auto;height:auto;min-width:0"><i class="fa-solid fa-trash-can" style="pointer-events:none"></i></button>' +
+      '</div>';
+    }).join('');
+  }
+
+  // Event delegation
   container.onclick = function(e) {
-    // Hapus
     const delBtn = e.target.closest('[data-delete-id]');
     if (delBtn) {
       e.stopPropagation();
       deleteSavedAccount(delBtn.dataset.deleteId);
       return;
     }
-    // Pilih
     const card = e.target.closest('[data-account-id]');
     if (card) selectSavedAccount(card.dataset.accountId);
   };
 
-  // Sembunyikan tombol tambah jika semua bank sudah ada
+  // Tombol tambah: tampil jika belum semua bank terisi, sembunyikan jika full
   const usedBanks = new Set(savedAccounts.map(a => a.bank));
   const allBanks = ['DANA', 'GoPay', 'SeaBank'];
+  const isFull = savedAccounts.length >= 3 || allBanks.every(b => usedBanks.has(b));
   const addBtn = document.getElementById('add-account-btn');
-  if (addBtn) addBtn.style.display = (savedAccounts.length >= 3 || allBanks.every(b => usedBanks.has(b))) ? 'none' : 'flex';
+  if (addBtn) addBtn.style.display = isFull ? 'none' : '';
 }
 
 window.selectSavedAccount = function(id) {
