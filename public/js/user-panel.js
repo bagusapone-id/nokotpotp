@@ -532,16 +532,24 @@ function initApp() {
   setupCountriesAndStockListener();
   setupNotificationsListener();
   checkForActiveOrder();
-  // Account restriction is checked once per page load to avoid a permanent RTDB listener.
+  // Listen only to this user's ban flag; this is a tiny, security-scoped account event.
   if (currentUser) {
-    firebaseDB.ref('users/' + currentUser.uid + '/banned').once('value')
-      .then(async snap => {
-        if (snap.val() === true) {
+    banListenerRef = firebaseDB.ref('users/' + currentUser.uid + '/banned');
+    banListenerRef.on('value', async snap => {
+      if (snap.val() === true) {
+        try {
           const reasonSnap = await firebaseDB.ref('users/' + currentUser.uid + '/ban_reason').once('value');
+          if (!currentUser || currentUser.uid !== snap.ref.parent.key) return;
           document.getElementById('banned-reason').textContent = reasonSnap.val() || 'Pelanggaran kebijakan.';
           document.getElementById('banned-modal').style.display = 'flex';
+        } catch (error) {
+          console.warn('[account] ban reason load failed:', error.message);
         }
-      }).catch(error => console.warn('[account] restriction check failed:', error.message));
+      } else {
+        const modal = document.getElementById('banned-modal');
+        if (modal) modal.style.display = 'none';
+      }
+    }, error => console.warn('[account] realtime restriction check failed:', error.message));
   }
 }
 
@@ -1631,20 +1639,33 @@ window.copyVA = function() {
 
 function startDepositStatusCheck(depositId) {
   if (depositCheckInterval) clearInterval(depositCheckInterval);
-  // Payment status is checked by the server every 60 seconds; no RTDB listener.
-  const checkStatus = async () => {
-    try {
-      const res = await apiFetch(`/api/deposit/status/${depositId}`);
-      const data = await safeJson(res);
-      if (data.success && data.deposit?.status === 'SUCCESS') {
-        finishDepositSuccess(depositId, data.deposit);
-      }
-    } catch (err) {
-      console.error('[deposit] status check error:', err);
+  if (depositStatusListenerRef) depositStatusListenerRef.off();
+
+  // A single deposit record is observed while its payment modal is open.
+  // Firebase rules restrict this record to its owning user.
+  depositStatusListenerRef = firebaseDB.ref('deposits/' + depositId);
+  depositStatusListenerRef.on('value', snapshot => {
+    const deposit = snapshot.val();
+    if (deposit && deposit.status === 'SUCCESS') {
+      finishDepositSuccess(depositId, deposit);
     }
-  };
-  checkStatus();
-  depositCheckInterval = setInterval(checkStatus, 60000);
+  }, error => {
+    console.warn('[deposit] realtime status unavailable; enabling API fallback:', error.message);
+    if (depositCheckInterval) clearInterval(depositCheckInterval);
+    const checkStatus = async () => {
+      try {
+        const res = await apiFetch(`/api/deposit/status/${depositId}`);
+        const data = await safeJson(res);
+        if (data.success && data.deposit?.status === 'SUCCESS') {
+          finishDepositSuccess(depositId, data.deposit);
+        }
+      } catch (err) {
+        console.error('[deposit] status fallback error:', err);
+      }
+    };
+    checkStatus();
+    depositCheckInterval = setInterval(checkStatus, 60000);
+  });
 }
 
 function finishDepositSuccess(depositId, deposit) {
