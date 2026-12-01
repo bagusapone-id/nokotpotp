@@ -198,7 +198,7 @@ router.get('/bank-accounts', authUser, async (req, res) => {
   try {
     const snap = await db.ref(`users/${uid}/bank_accounts`).once('value');
     const accounts = [];
-    if (snap.exists()) snap.forEach(c => accounts.push({ id: c.key, ...c.val() }));
+    if (snap.exists()) snap.forEach(c => { accounts.push({ id: c.key, ...c.val() }); });
     return res.status(200).json({ success: true, accounts });
   } catch (err) {
     return res.status(500).json({ error: 'SERVER_ERROR', message: err.message });

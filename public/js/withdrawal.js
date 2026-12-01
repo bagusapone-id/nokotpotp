@@ -393,7 +393,6 @@ async function loadSavedAccounts() {
 function renderSavedAccounts() {
   const container = document.getElementById('saved-accounts-list');
   if (!container) return;
-  console.log('[renderSavedAccounts] count:', savedAccounts.length, savedAccounts.map(a => a.bank));
 
   if (!savedAccounts.length) {
     container.innerHTML = '<div style="font-size:.75rem;color:var(--text3);padding:4px 0 8px">Belum ada rekening. Tambahkan rekening dulu.</div>';
