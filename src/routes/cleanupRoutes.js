@@ -15,10 +15,10 @@ function verifyCron(req) {
 /**
  * Daily cleanup:
  * - Remove expired non-success deposits older than 48 hours.
- * - Remove terminal/refunded orders older than 1 hour.
+ * - Remove terminal orders older than 1 hour only when is_refunded === true.
  * - Never delete users, Firebase Auth accounts, successful deposits, or withdrawal records.
  *
- * created_at is indexed in firebase-rules.json so these reads only scan old records.
+ * Status indexes keep cleanup reads focused on stale/non-success records.
  */
 router.get('/cleanup', async (req, res) => {
   if (!verifyCron(req)) {
