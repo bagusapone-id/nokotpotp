@@ -100,7 +100,7 @@
     .saved-account:hover{border-color:var(--line2)}
     .saved-account.selected{border-color:var(--g-bdr);background:var(--g-dim)}
     .saved-account-name{font-size:.8125rem;font-weight:600;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .saved-account-delete{background:none;border:none;cursor:pointer;color:var(--text3);font-size:13px;padding:4px;flex-shrink:0;border-radius:6px;transition:color .12s}
+    .saved-account-delete{all:unset;cursor:pointer;color:var(--text3);font-size:13px;padding:4px 6px;flex-shrink:0;border-radius:6px;transition:color .12s;line-height:1;display:flex;align-items:center}
     .saved-account-delete:hover{color:var(--rose)}
 
     /* History */
@@ -140,6 +140,20 @@
     .fu{animation:fu .18s ease both}
     @keyframes sh{from{background-position:-400px 0}to{background-position:400px 0}}
     .sk{background:linear-gradient(90deg,var(--s1) 25%,var(--s2) 50%,var(--s1) 75%);background-size:800px 100%;animation:sh 1.4s infinite;border-radius:9px}
+
+    /* ── Dialog styles ── */
+    .card{background:var(--s1);border:1px solid var(--line);border-radius:12px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:9px;font-family:'Inter',sans-serif;font-size:.875rem;font-weight:600;cursor:pointer;transition:opacity .12s,transform .1s;-webkit-user-select:none;user-select:none;white-space:nowrap}
+    .btn:active{transform:scale(.97);opacity:.85}
+    .btn:disabled{opacity:.35;pointer-events:none}
+    .btn-full{width:100%}
+    .btn-primary{background:var(--g-text);color:#0d1117;font-weight:700}
+    .btn-ghost{background:var(--s2);border:1px solid var(--line);color:var(--text2)}
+    .btn-rose{background:var(--rose-dim);border:1px solid var(--rose-bdr);color:var(--rose)}
+    .btn-sky{background:var(--sky-dim);border:1px solid var(--sky-bdr);color:var(--sky)}
+    .btn-amber{background:var(--amber-dim);border:1px solid var(--amber-bdr);color:var(--amber)}
+    @keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .fu{animation:fu .18s ease both}
   </style>
 </head>
 <body>
