@@ -405,19 +405,32 @@ function renderSavedAccounts() {
     return;
   }
   container.innerHTML = savedAccounts.map(a => {
-    const safeId = a.id.replace(/'/g, "\\'");
     const isSelected = a.id === selectedAccountId;
-    return '<div class="saved-account' + (isSelected ? ' selected' : '') + '" onclick="selectSavedAccount(\'' + safeId + '\')">' +
-      '<div style="min-width:0;flex:1">' +
+    return '<div class="saved-account' + (isSelected ? ' selected' : '') + '" data-account-id="' + escapeHtml(a.id) + '">' +
+      '<div style="min-width:0;flex:1;pointer-events:none">' +
         '<div class="saved-account-name">' + escapeHtml(a.bank) + ' · ' + escapeHtml(a.account_number) + '</div>' +
         '<div style="font-size:.625rem;color:var(--text3);margin-top:2px">a/n ' + escapeHtml(a.account_name) + '</div>' +
       '</div>' +
       (isSelected
-        ? '<i class="fa-solid fa-circle-check" style="color:var(--g-text);font-size:15px;flex-shrink:0;margin-right:4px"></i>'
-        : '<i class="fa-regular fa-circle" style="color:var(--text3);font-size:15px;flex-shrink:0;margin-right:4px"></i>') +
-      '<button class="saved-account-delete" onclick="event.stopPropagation();deleteSavedAccount(\'' + safeId + '\')" title="Hapus rekening"><i class="fa-solid fa-trash-can"></i></button>' +
+        ? '<i class="fa-solid fa-circle-check" style="color:var(--g-text);font-size:15px;flex-shrink:0;margin-right:4px;pointer-events:none"></i>'
+        : '<i class="fa-regular fa-circle" style="color:var(--text3);font-size:15px;flex-shrink:0;margin-right:4px;pointer-events:none"></i>') +
+      '<button class="saved-account-delete" data-delete-id="' + escapeHtml(a.id) + '" title="Hapus rekening"><i class="fa-solid fa-trash-can" style="pointer-events:none"></i></button>' +
     '</div>';
   }).join('');
+
+  // Event delegation — satu listener di container
+  container.onclick = function(e) {
+    // Hapus
+    const delBtn = e.target.closest('[data-delete-id]');
+    if (delBtn) {
+      e.stopPropagation();
+      deleteSavedAccount(delBtn.dataset.deleteId);
+      return;
+    }
+    // Pilih
+    const card = e.target.closest('[data-account-id]');
+    if (card) selectSavedAccount(card.dataset.accountId);
+  };
 
   // Sembunyikan tombol tambah jika semua bank sudah ada
   const usedBanks = new Set(savedAccounts.map(a => a.bank));
