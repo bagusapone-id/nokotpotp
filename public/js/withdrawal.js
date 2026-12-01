@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 let withdrawalUser = null;
 let currentBalance = 0;
@@ -414,7 +414,7 @@ function renderSavedAccounts() {
       (isSelected
         ? '<i class="fa-solid fa-circle-check" style="color:var(--g-text);font-size:15px;flex-shrink:0;margin-right:4px;pointer-events:none"></i>'
         : '<i class="fa-regular fa-circle" style="color:var(--text3);font-size:15px;flex-shrink:0;margin-right:4px;pointer-events:none"></i>') +
-      '<button class="saved-account-delete" data-delete-id="' + escapeHtml(a.id) + '" title="Hapus rekening"><i class="fa-solid fa-trash-can" style="pointer-events:none"></i></button>' +
+      '<button data-delete-id="' + escapeHtml(a.id) + '" title="Hapus rekening" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:13px;padding:4px 6px;flex-shrink:0;border-radius:6px;line-height:1;display:flex;align-items:center;width:auto;height:auto;min-width:0"><i class="fa-solid fa-trash-can" style="pointer-events:none"></i></button>' +
     '</div>';
   }).join('');
 
