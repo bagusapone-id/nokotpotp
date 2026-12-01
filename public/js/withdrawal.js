@@ -130,8 +130,9 @@ document.getElementById('withdrawal-form').addEventListener('submit', async even
   const accountNumber = document.getElementById('withdrawal-account').value.trim();
   const accountName = document.getElementById('withdrawal-account-name').value.trim();
   const button = document.getElementById('withdrawal-submit');
-  if (!bank) {
-    showMessage('Pilih bank atau e-wallet tujuan.', true);
+  if (!selectedAccountId || !bank) {
+    document.getElementById('no-account-alert').style.display = 'block';
+    document.getElementById('saved-accounts-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
   if (!Number.isSafeInteger(amount) || amount < 1000) {
@@ -419,7 +420,7 @@ window.selectSavedAccount = function(id) {
   if (!acc) return;
   selectedAccountId = id;
   renderSavedAccounts();
-  // Auto-fill form withdrawal
+  // Auto-fill hidden fields
   const bankKey = Object.entries({ dana:'DANA', gopay:'GoPay', seabank:'SeaBank' })
     .find(([,v]) => v === acc.bank)?.[0];
   if (bankKey) selectBank(bankKey);
@@ -427,9 +428,28 @@ window.selectSavedAccount = function(id) {
   const nameInput = document.getElementById('withdrawal-account-name');
   if (numInput) numInput.value = acc.account_number;
   if (nameInput) nameInput.value = acc.account_name;
+  // Tampilkan panel rekening terpilih, sembunyikan alert
+  document.getElementById('selected-account-display').style.display = 'block';
+  document.getElementById('no-account-alert').style.display = 'none';
+  document.getElementById('selected-account-text').textContent = acc.bank + ' · ' + maskAccountNumber(acc.account_number);
+  document.getElementById('selected-account-sub').textContent = 'a/n ' + acc.account_name;
   // Scroll ke form
   const form = document.getElementById('withdrawal-form');
   if (form) setTimeout(() => form.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+};
+
+window.clearSelectedAccount = function() {
+  selectedAccountId = null;
+  renderSavedAccounts();
+  selectBank('');
+  const numInput = document.getElementById('withdrawal-account');
+  const nameInput = document.getElementById('withdrawal-account-name');
+  if (numInput) numInput.value = '';
+  if (nameInput) nameInput.value = '';
+  document.getElementById('selected-account-display').style.display = 'none';
+  // Scroll ke daftar rekening
+  const list = document.getElementById('saved-accounts-list');
+  if (list) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 window.deleteSavedAccount = async function(id) {
@@ -438,12 +458,7 @@ window.deleteSavedAccount = async function(id) {
     const res = await withdrawalFetch('/api/user/bank-accounts/' + encodeURIComponent(id), { method: 'DELETE' });
     await parseWithdrawalResponse(res);
     if (selectedAccountId === id) {
-      selectedAccountId = null;
-      selectBank('');
-      const numInput = document.getElementById('withdrawal-account');
-      const nameInput = document.getElementById('withdrawal-account-name');
-      if (numInput) numInput.value = '';
-      if (nameInput) nameInput.value = '';
+      clearSelectedAccount();
     }
     await loadSavedAccounts();
   } catch (err) {

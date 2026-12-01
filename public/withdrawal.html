@@ -246,34 +246,36 @@
             </div>
           </div>
 
-          <!-- Bank -->
-          <div>
-            <span class="field-label">Tujuan transfer</span>
+          <!-- Bank — hidden, diisi JS dari rekening tersimpan -->
+          <div id="bank-field" style="display:none">
             <div class="bank-grid" role="group" aria-label="Pilih bank atau e-wallet">
-              <button type="button" class="bank-option" data-bank="dana" aria-pressed="false">
-                <i class="fa-solid fa-mobile-screen-button"></i><span>DANA</span>
-              </button>
-              <button type="button" class="bank-option" data-bank="gopay" aria-pressed="false">
-                <i class="fa-solid fa-wallet"></i><span>GoPay</span>
-              </button>
-              <button type="button" class="bank-option" data-bank="seabank" aria-pressed="false">
-                <i class="fa-solid fa-building-columns"></i><span>SeaBank</span>
-              </button>
+              <button type="button" class="bank-option" data-bank="dana" aria-pressed="false"><i class="fa-solid fa-mobile-screen-button"></i><span>DANA</span></button>
+              <button type="button" class="bank-option" data-bank="gopay" aria-pressed="false"><i class="fa-solid fa-wallet"></i><span>GoPay</span></button>
+              <button type="button" class="bank-option" data-bank="seabank" aria-pressed="false"><i class="fa-solid fa-building-columns"></i><span>SeaBank</span></button>
             </div>
           </div>
 
-          <!-- Account -->
-          <div>
-            <span class="field-label">Nomor rekening / e-wallet</span>
-            <input id="withdrawal-account" class="acc-inp" type="tel" inputmode="numeric" pattern="[0-9]{8,20}" minlength="8" maxlength="20" placeholder="Masukkan nomor tujuan" autocomplete="off" required/>
-            <p class="field-hint">Pastikan nomor tujuan sudah benar sebelum dikirim.</p>
+          <!-- Account — hidden, diisi JS dari rekening tersimpan -->
+          <div id="account-field" style="display:none">
+            <input id="withdrawal-account" class="acc-inp" type="tel" inputmode="numeric" pattern="[0-9]{8,20}" minlength="8" maxlength="20" autocomplete="off" required/>
           </div>
 
-          <!-- Account name -->
-          <div>
-            <span class="field-label">Nama pemilik akun</span>
-            <input id="withdrawal-account-name" class="acc-inp" type="text" maxlength="60" placeholder="Nama sesuai akun bank / e-wallet" autocomplete="off" required/>
-            <p class="field-hint">Harus sesuai dengan nama terdaftar di bank atau e-wallet tujuan.</p>
+          <!-- Account name — hidden, diisi JS dari rekening tersimpan -->
+          <div id="account-name-field" style="display:none">
+            <input id="withdrawal-account-name" class="acc-inp" type="text" maxlength="60" autocomplete="off" required/>
+          </div>
+
+          <!-- Rekening terpilih — tampil setelah user pilih dari daftar tersimpan -->
+          <div id="selected-account-display" style="display:none;padding:11px 13px;border:1px solid var(--g-bdr);border-radius:10px;background:var(--g-dim)">
+            <div style="font-size:.5625rem;font-weight:700;color:var(--g-text);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px">Tujuan transfer</div>
+            <div id="selected-account-text" style="font-size:.875rem;font-weight:700;color:var(--text)"></div>
+            <div id="selected-account-sub" style="font-size:.6875rem;color:var(--text3);margin-top:2px"></div>
+            <button type="button" onclick="clearSelectedAccount()" style="margin-top:8px;background:none;border:none;color:var(--text3);font-size:.6875rem;cursor:pointer;padding:0;text-decoration:underline">Ganti rekening ↑</button>
+          </div>
+
+          <!-- Alert jika belum pilih rekening -->
+          <div id="no-account-alert" style="display:none;padding:10px 12px;border:1px solid var(--amber-bdr);border-radius:9px;background:var(--amber-dim);font-size:.8rem;color:var(--amber)">
+            <i class="fa-solid fa-triangle-exclamation" style="margin-right:6px"></i>Pilih rekening tersimpan di atas terlebih dahulu.
           </div>
 
           <div class="summary-row">
