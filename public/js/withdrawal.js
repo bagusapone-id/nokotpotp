@@ -200,6 +200,7 @@ async function loadWithdrawalHistory() {
     liveWithdrawalHistory = Array.isArray(data.withdrawals) ? data.withdrawals : [];
     renderHistory(liveWithdrawalHistory);
     syncWithdrawalRealtime();
+    loadSavedAccounts();
   } catch (error) {
     if (['MINIMUM_BALANCE_REQUIRED', 'NO_TRANSACTIONS', 'SUCCESSFUL_DEPOSIT_REQUIRED'].includes(error.code)) {
       withdrawalAccessChecked = true;
@@ -375,3 +376,130 @@ function formatDate(timestamp) {
   const date = new Date(Number(timestamp));
   return Number.isNaN(date.getTime()) ? '-' : date.toLocaleString('id-ID');
 }
+
+// ── Rekening tersimpan ───────────────────────────────────────────────────────
+let savedAccounts = [];
+let selectedAccountId = null;
+let addBankSelected = '';
+
+async function loadSavedAccounts() {
+  const container = document.getElementById('saved-accounts-list');
+  if (!container || !withdrawalUser) return;
+  try {
+    const res = await withdrawalFetch('/api/user/bank-accounts');
+    const data = await parseWithdrawalResponse(res);
+    savedAccounts = data.accounts || [];
+    renderSavedAccounts();
+  } catch {
+    container.innerHTML = '<div style="font-size:.75rem;color:var(--text3);padding:8px 0">Gagal memuat rekening.</div>';
+  }
+}
+
+function renderSavedAccounts() {
+  const container = document.getElementById('saved-accounts-list');
+  if (!container) return;
+  if (!savedAccounts.length) {
+    container.innerHTML = '<div style="font-size:.75rem;color:var(--text3);padding:8px 0">Belum ada rekening tersimpan. Tambah rekening di bawah.</div>';
+    return;
+  }
+  container.innerHTML = savedAccounts.map(a =>
+    '<div class="saved-account' + (a.id === selectedAccountId ? ' selected' : '') + '" onclick="selectSavedAccount(' + JSON.stringify(a.id) + ')">' +
+      '<div style="min-width:0;flex:1">' +
+        '<div class="saved-account-name">' + escapeHtml(a.bank) + ' · ' + escapeHtml(maskAccountNumber(a.account_number)) + '</div>' +
+        '<div class="saved-account-meta">a/n ' + escapeHtml(a.account_name) + '</div>' +
+      '</div>' +
+      (a.id === selectedAccountId ? '<i class="fa-solid fa-circle-check" style="color:var(--g-text);font-size:16px;flex-shrink:0"></i>' : '') +
+      '<button class="saved-account-delete" onclick="event.stopPropagation();deleteSavedAccount(' + JSON.stringify(a.id) + ')" title="Hapus"><i class="fa-solid fa-trash-can"></i></button>' +
+    '</div>'
+  ).join('');
+}
+
+window.selectSavedAccount = function(id) {
+  const acc = savedAccounts.find(a => a.id === id);
+  if (!acc) return;
+  selectedAccountId = id;
+  renderSavedAccounts();
+  // Auto-fill form withdrawal
+  const bankKey = Object.entries({ dana:'DANA', gopay:'GoPay', seabank:'SeaBank' })
+    .find(([,v]) => v === acc.bank)?.[0];
+  if (bankKey) selectBank(bankKey);
+  const numInput = document.getElementById('withdrawal-account');
+  const nameInput = document.getElementById('withdrawal-account-name');
+  if (numInput) numInput.value = acc.account_number;
+  if (nameInput) nameInput.value = acc.account_name;
+  // Scroll ke form
+  const form = document.getElementById('withdrawal-form');
+  if (form) setTimeout(() => form.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+};
+
+window.deleteSavedAccount = async function(id) {
+  if (!confirm('Hapus rekening ini?')) return;
+  try {
+    const res = await withdrawalFetch('/api/user/bank-accounts/' + encodeURIComponent(id), { method: 'DELETE' });
+    await parseWithdrawalResponse(res);
+    if (selectedAccountId === id) {
+      selectedAccountId = null;
+      selectBank('');
+      const numInput = document.getElementById('withdrawal-account');
+      const nameInput = document.getElementById('withdrawal-account-name');
+      if (numInput) numInput.value = '';
+      if (nameInput) nameInput.value = '';
+    }
+    await loadSavedAccounts();
+  } catch (err) {
+    alert(err.message || 'Gagal menghapus rekening.');
+  }
+};
+
+window.toggleAddAccountForm = function() {
+  const form = document.getElementById('add-account-form');
+  const btn = document.getElementById('add-account-btn');
+  const isOpen = form.style.display !== 'none';
+  form.style.display = isOpen ? 'none' : 'block';
+  btn.innerHTML = isOpen
+    ? '<i class="fa-solid fa-plus" style="font-size:11px"></i> Tambah rekening'
+    : '<i class="fa-solid fa-xmark" style="font-size:11px"></i> Batal';
+  if (!isOpen) {
+    // Pasang handler bank option di form tambah
+    document.querySelectorAll('#add-bank-grid .bank-option').forEach(b => {
+      b.onclick = () => {
+        addBankSelected = b.dataset.bank;
+        document.querySelectorAll('#add-bank-grid .bank-option')
+          .forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      };
+    });
+  }
+};
+
+window.saveNewAccount = async function() {
+  const number = document.getElementById('add-account-number').value.trim();
+  const name   = document.getElementById('add-account-name').value.trim();
+  const msgEl  = document.getElementById('add-account-msg');
+  const showMsg = (txt, isErr) => {
+    msgEl.textContent = txt;
+    msgEl.style.display = 'block';
+    msgEl.style.cssText += ';background:' + (isErr ? 'var(--rose-dim)' : 'var(--g-dim)') +
+      ';border:1px solid ' + (isErr ? 'var(--rose-bdr)' : 'var(--g-bdr)') +
+      ';color:' + (isErr ? 'var(--rose)' : 'var(--g-text)');
+  };
+  if (!addBankSelected) return showMsg('Pilih bank atau e-wallet.', true);
+  if (!/^[0-9]{8,20}$/.test(number)) return showMsg('Nomor rekening harus 8–20 digit.', true);
+  if (!name || name.length < 2) return showMsg('Nama pemilik harus diisi.', true);
+  try {
+    const res = await withdrawalFetch('/api/user/bank-accounts', {
+      method: 'POST',
+      body: JSON.stringify({ bank: addBankSelected, account_number: number, account_name: name }),
+    });
+    const data = await parseWithdrawalResponse(res);
+    showMsg('Rekening berhasil disimpan!', false);
+    document.getElementById('add-account-number').value = '';
+    document.getElementById('add-account-name').value = '';
+    addBankSelected = '';
+    document.querySelectorAll('#add-bank-grid .bank-option').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    setTimeout(toggleAddAccountForm, 800);
+    await loadSavedAccounts();
+    if (data.id) selectSavedAccount(data.id);
+  } catch (err) {
+    showMsg(err.message || 'Gagal menyimpan rekening.', true);
+  }
+};

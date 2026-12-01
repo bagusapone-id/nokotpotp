@@ -190,4 +190,64 @@ router.post('/appeal', async (req, res) => {
   }
 });
 
+// ── Bank Accounts ────────────────────────────────────────────────────────────
+const VALID_BANKS_BA = { dana: 'DANA', gopay: 'GoPay', seabank: 'SeaBank' };
+
+router.get('/bank-accounts', authUser, async (req, res) => {
+  const uid = req.user.uid;
+  try {
+    const snap = await db.ref(`users/${uid}/bank_accounts`).once('value');
+    const accounts = [];
+    if (snap.exists()) snap.forEach(c => accounts.push({ id: c.key, ...c.val() }));
+    return res.status(200).json({ success: true, accounts });
+  } catch (err) {
+    return res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
+  }
+});
+
+router.post('/bank-accounts', authUser, async (req, res) => {
+  const uid = req.user.uid;
+  const bankKey = typeof req.body.bank === 'string' ? req.body.bank.trim().toLowerCase() : '';
+  const accountNumber = typeof req.body.account_number === 'string' ? req.body.account_number.trim() : '';
+  const accountName = typeof req.body.account_name === 'string' ? req.body.account_name.trim() : '';
+
+  if (!VALID_BANKS_BA[bankKey])
+    return res.status(400).json({ error: 'INVALID_BANK', message: 'Pilih DANA, GoPay, atau SeaBank.' });
+  if (!/^[0-9]{8,20}$/.test(accountNumber))
+    return res.status(400).json({ error: 'INVALID_ACCOUNT_NUMBER', message: 'Nomor rekening harus 8–20 digit.' });
+  if (!accountName || accountName.length < 2 || accountName.length > 60)
+    return res.status(400).json({ error: 'INVALID_ACCOUNT_NAME', message: 'Nama pemilik akun harus diisi (2–60 karakter).' });
+
+  try {
+    const snap = await db.ref(`users/${uid}/bank_accounts`).once('value');
+    if (snap.exists()) {
+      let isDuplicate = false;
+      snap.forEach(c => {
+        const a = c.val();
+        if (a.bank === VALID_BANKS_BA[bankKey] && a.account_number === accountNumber) isDuplicate = true;
+      });
+      if (isDuplicate) return res.status(409).json({ error: 'DUPLICATE', message: 'Rekening ini sudah tersimpan.' });
+      if (snap.size >= 5) return res.status(400).json({ error: 'LIMIT_REACHED', message: 'Maksimal 5 rekening tersimpan.' });
+    }
+    const ref = db.ref(`users/${uid}/bank_accounts`).push();
+    await ref.set({ bank: VALID_BANKS_BA[bankKey], account_number: accountNumber, account_name: accountName, created_at: Date.now() });
+    return res.status(201).json({ success: true, id: ref.key });
+  } catch (err) {
+    return res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
+  }
+});
+
+router.delete('/bank-accounts/:id', authUser, async (req, res) => {
+  const uid = req.user.uid;
+  const { id } = req.params;
+  try {
+    const snap = await db.ref(`users/${uid}/bank_accounts/${id}`).once('value');
+    if (!snap.exists()) return res.status(404).json({ error: 'NOT_FOUND', message: 'Rekening tidak ditemukan.' });
+    await db.ref(`users/${uid}/bank_accounts/${id}`).remove();
+    return res.status(200).json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
+  }
+});
+
 module.exports = router;
