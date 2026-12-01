@@ -110,7 +110,7 @@ function initAdmin() {
       if (currentAdminTab === "stock") loadStock();
       if (currentAdminTab === "withdrawals") loadWithdrawals();
       if (currentAdminTab === "notifications") loadEventStatus();
-    }, 5000);
+    }, 60000);
   }
 }
 
@@ -488,13 +488,15 @@ document.getElementById("stock-form").addEventListener("submit", async (e) => {
 });
 
 // ── Countries ──
-function listenCountries() {
-  firebaseDB.ref("countries").on("value", (snap) => {
+async function listenCountries() {
+  try {
+    const snap = await firebaseDB.ref("countries").once("value");
     countriesData = snap.val() || {};
-    renderCountriesList(); populateCountrySelect();
-  }, error => {
-    document.getElementById("countries-list").textContent = "Gagal memuat negara realtime: " + error.message;
-  });
+    renderCountriesList();
+    populateCountrySelect();
+  } catch (error) {
+    document.getElementById("countries-list").textContent = "Gagal memuat negara: " + error.message;
+  }
 }
 
 window.searchCountriesAdmin = function(query) {
@@ -1097,13 +1099,17 @@ document.addEventListener('DOMContentLoaded', () => {
 // ── Notifications ──
 let notificationsData = {};
 
-function listenNotifications() {
-  firebaseDB.ref("notifications").on("value", (snap) => {
-    notificationsData = snap.val() || {};
+async function listenNotifications() {
+  try {
+    const response = await adminFetch("/api/admin/notifications");
+    const data = await safeJson(response);
+    if (!response.ok) throw new Error(data.message || "Gagal memuat notifikasi.");
+    notificationsData = {};
+    (data.notifications || []).forEach(item => { notificationsData[item.id] = item; });
     renderNotifList();
-  }, error => {
-    document.getElementById("notif-list").textContent = "Gagal memuat notifikasi realtime: " + error.message;
-  });
+  } catch (error) {
+    document.getElementById("notif-list").textContent = "Gagal memuat notifikasi: " + error.message;
+  }
 }
 
 function renderNotifList() {
