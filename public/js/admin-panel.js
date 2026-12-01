@@ -7,6 +7,8 @@ let withdrawalRefreshTimer = null;
 let lastAdminWithdrawalRefresh = 0;
 let lastAdminEventRefresh = 0;
 let currentAdminTab = "orders";
+let adminOrdersRealtimeEnabled = false;
+let adminOrderRealtimeRefs = [];
 let withdrawalsLoadInProgress = false;
 let allWithdrawalsData = [];
 let usersLoadInProgress = false;
@@ -24,7 +26,7 @@ let bulkCancelInProgress = false;
 // ── Auth ──
 firebaseAuth.onAuthStateChanged(async (user) => {
   if (user) { adminUser = user; adminToken = await user.getIdToken(); await verifyAdmin(); }
-  else { adminUser = null; adminToken = null; showLoginScreen(); }
+  else { stopAdminOrderRealtime(); adminUser = null; adminToken = null; showLoginScreen(); }
 });
 
 async function verifyAdmin() {
@@ -98,13 +100,57 @@ function showApp() {
   initAdmin();
 }
 
+function stopAdminOrderRealtime() {
+  adminOrderRealtimeRefs.forEach(ref => ref.off());
+  adminOrderRealtimeRefs = [];
+  adminOrdersRealtimeEnabled = false;
+}
+
+function startAdminOrderRealtime() {
+  stopAdminOrderRealtime();
+
+  const queries = [
+    firebaseDB.ref("orders").orderByChild("status").equalTo("WAITING_OTP").limitToLast(100),
+    firebaseDB.ref("orders").orderByChild("status").equalTo("OTP_REQUESTED").limitToLast(100),
+  ];
+
+  queries.forEach(query => {
+    const onUpsert = snapshot => {
+      if (!snapshot.exists()) return;
+      ordersData[snapshot.key] = snapshot.val();
+      ordersLoaded = true;
+      ordersLoadError = false;
+      if (currentAdminTab === "orders") renderOrders();
+    };
+    const onRemove = snapshot => {
+      delete ordersData[snapshot.key];
+      if (currentAdminTab === "orders") renderOrders();
+    };
+    query.on("child_added", onUpsert);
+    query.on("child_changed", onUpsert);
+    query.on("child_removed", onRemove);
+    adminOrderRealtimeRefs.push(query);
+  });
+
+  adminOrdersRealtimeEnabled = true;
+}
+
 function initAdmin() {
   // Load only the active admin section. Large tables are fetched on demand.
   showAdminTab("orders");
+
+  // Only admins with a Firebase custom claim receive direct order updates.
+  // UID-only admin fallback keeps the authenticated API refresh instead.
+  adminUser.getIdTokenResult().then(tokenResult => {
+    if (tokenResult.claims && tokenResult.claims.admin === true) {
+      startAdminOrderRealtime();
+    }
+  }).catch(error => console.warn("[admin orders] realtime setup failed:", error.message));
+
   if (!withdrawalRefreshTimer) {
     withdrawalRefreshTimer = setInterval(() => {
       if (!adminUser || document.visibilityState === "hidden") return;
-      if (currentAdminTab === "orders") loadOrders();
+      if (currentAdminTab === "orders" && !adminOrdersRealtimeEnabled) loadOrders();
       if (currentAdminTab === "withdrawals" && Date.now() - lastAdminWithdrawalRefresh >= 300000) {
         lastAdminWithdrawalRefresh = Date.now();
         loadWithdrawals();
