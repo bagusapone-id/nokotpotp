@@ -128,9 +128,14 @@ function startAdminOrderRealtime() {
       // so the row is not accidentally removed during that transition.
       loadOrders();
     };
-    query.on("child_added", onUpsert);
-    query.on("child_changed", onUpsert);
-    query.on("child_removed", onRemove);
+    const onError = error => {
+      console.warn("[admin orders] realtime unavailable; falling back to API refresh:", error.message);
+      stopAdminOrderRealtime();
+      if (currentAdminTab === "orders") loadOrders();
+    };
+    query.on("child_added", onUpsert, onError);
+    query.on("child_changed", onUpsert, onError);
+    query.on("child_removed", onRemove, onError);
     adminOrderRealtimeRefs.push(query);
   });
 
