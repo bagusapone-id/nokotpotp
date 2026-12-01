@@ -30,7 +30,7 @@
     },
 
     "deposits": {
-      ".indexOn": ["user_id", "order_id", "created_at"],
+      ".indexOn": ["user_id", "order_id", "created_at", "status"],
       "$depositId": {
         ".read": "auth !== null && data.child('user_id').val() === auth.uid",
         ".write": "false"
