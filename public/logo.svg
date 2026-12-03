@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="logo-title logo-description">
+  <title id="logo-title">Ratu Nokos</title>
+  <desc id="logo-description">Monogram R Ratu Nokos.</desc>
+  <!-- Stem kiri -->
+  <path d="M34 37 L34 91" fill="none" stroke="#f472b6" stroke-linecap="square" stroke-linejoin="miter" stroke-width="12"/>
+  <!-- Bowl atas (R) -->
+  <path d="M34 37 L34 37 Q72 37 72 55 Q72 73 34 73" fill="none" stroke="#f472b6" stroke-linecap="square" stroke-linejoin="miter" stroke-width="12"/>
+  <!-- Leg kanan bawah -->
+  <path d="M46 73 L91 91" fill="none" stroke="#f472b6" stroke-linecap="square" stroke-linejoin="miter" stroke-width="12"/>
+</svg>

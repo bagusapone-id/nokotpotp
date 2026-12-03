@@ -1,0 +1,380 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="robots" content="noindex, nofollow"/>
+  <title>Tarik Saldo - Ratu Nokos</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <style>
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html{font-size:15px}
+    body{margin:0;background:#06090f;color:#e6edf3;font-family:'Outfit',sans-serif;min-height:100dvh;-webkit-font-smoothing:antialiased}
+    button,input{font-family:inherit}
+    ::-webkit-scrollbar{width:0}
+
+    :root{
+      --bg:#06090f;--s1:#0d1117;--s2:#161b22;--s3:#21262d;
+      --line:#30363d;--line2:#484f58;
+      --g:#ec4899;--g-dim:rgba(236,72,153,.12);--g-bdr:rgba(236,72,153,.28);--g-text:#ec4899;
+      --sky:#58a6ff;--sky-dim:rgba(88,166,255,.1);--sky-bdr:rgba(88,166,255,.25);
+      --amber:#d29922;--amber-dim:rgba(210,153,34,.1);--amber-bdr:rgba(210,153,34,.28);
+      --rose:#f85149;--rose-dim:rgba(248,81,73,.1);--rose-bdr:rgba(248,81,73,.25);
+      --text:#e6edf3;--text2:#848d97;--text3:#484f58;
+      --mono:'Outfit',sans-serif;
+    }
+
+    .page{width:min(100%,400px);margin:0 auto;padding:66px 0 100px}
+
+    /* Topbar */
+    .topbar{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(100%,400px);z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+    .topbar-left{display:flex;align-items:center;gap:10px}
+    .back-btn{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--s1);display:flex;align-items:center;justify-content:center;color:var(--text2);text-decoration:none;font-size:13px;flex-shrink:0}
+    .topbar-title{font-size:.9375rem;font-weight:700;color:var(--text)}
+    .page-chip{padding:4px 10px;border:1px solid var(--line2);border-radius:20px;font-size:.5625rem;font-weight:700;letter-spacing:.1em;color:var(--text3);text-transform:uppercase}
+
+    /* Hero balance */
+    .balance-hero{padding:8px 18px 20px}
+    .bal-label{font-size:.5625rem;font-weight:700;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+    .bal-amount{font-family:var(--mono);font-size:2rem;font-weight:700;color:var(--text);letter-spacing:-.05em;line-height:1}
+    .bal-amount span{color:var(--g-text)}
+    .bal-meta{margin-top:8px;display:flex;align-items:center;gap:8px}
+    .bal-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:20px;background:var(--g-dim);border:1px solid var(--g-bdr);color:var(--g-text);font-size:.6875rem;font-weight:700}
+
+    /* Divider */
+    .h-line{height:1px;background:var(--line);margin:0 0 18px}
+
+    /* Section */
+    .section{padding:0 18px;margin-bottom:20px}
+    .section-title{font-size:.75rem;font-weight:700;color:var(--text2);letter-spacing:.04em;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+    .section-title i{color:var(--g-text);font-size:11px}
+
+    /* Alert / message */
+    .msg{display:none;padding:10px 12px;border-radius:9px;font-size:.8125rem;line-height:1.5;margin:0 18px 14px}
+    .msg.error{background:var(--rose-dim);border:1px solid var(--rose-bdr);color:#ffa198}
+    .msg.ok{background:var(--g-dim);border:1px solid var(--g-bdr);color:var(--g-text)}
+
+    /* Form card */
+    .form-card{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:16px}
+
+    /* Amount field */
+    .field-label{font-size:.6875rem;font-weight:700;color:var(--text2);letter-spacing:.04em;margin-bottom:7px;display:block}
+    .amount-row{display:flex;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:9px;transition:border-color .15s}
+    .amount-row:focus-within{border-color:var(--g-bdr)}
+    .amount-currency{padding:0 10px 0 12px;font-family:var(--mono);font-size:.875rem;font-weight:700;color:var(--g-text);flex-shrink:0;user-select:none}
+    .amount-inp{flex:1;height:46px;border:none;background:transparent;color:var(--text);font-family:var(--mono);font-size:1.1rem;font-weight:700;outline:none;padding:0 12px 0 0;min-width:0}
+    .amount-inp::placeholder{color:var(--text3);font-size:.875rem}
+    .preset-row{display:flex;gap:6px;margin-top:8px}
+    .preset-btn{flex:1;height:30px;border:1px solid var(--line);border-radius:7px;background:var(--s2);color:var(--text2);font-size:.6875rem;font-weight:700;cursor:pointer;transition:all .12s}
+    .preset-btn.active{border-color:var(--g-bdr);background:var(--g-dim);color:var(--g-text)}
+
+    /* Bank grid */
+    .bank-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:5px}
+    .bank-option{padding:10px 6px;border:1px solid var(--line);border-radius:10px;background:var(--s2);color:var(--text2);cursor:pointer;text-align:center;transition:all .12s}
+    .bank-option i{display:block;margin-bottom:6px;font-size:.9375rem}
+    .bank-option span{font-size:.6875rem;font-weight:700}
+    .bank-option[aria-pressed="true"]{border-color:var(--g-bdr);background:var(--g-dim);color:var(--g-text)}
+
+    /* Account input */
+    .acc-inp{width:100%;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:9px;outline:0;background:var(--s2);color:var(--text);font-size:.875rem;transition:border-color .15s}
+    .acc-inp:focus{border-color:var(--g-bdr)}
+    .acc-inp::placeholder{color:var(--text3)}
+    .field-hint{margin:5px 0 0;color:var(--text3);font-size:.6875rem}
+
+    /* Summary row */
+    .summary-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);margin-top:10px;font-size:.75rem;color:var(--text2)}
+    .summary-row strong{color:var(--g-text);font-weight:700}
+
+    /* Submit */
+    .submit-btn{width:100%;height:42px;border:none;border-radius:9px;background:var(--g-text);color:#0d1117;font:700 .875rem 'Outfit',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .12s}
+    .submit-btn:disabled{opacity:.35;cursor:not-allowed}
+
+    /* Saved accounts — compact chips di dalam form */
+    .saved-account{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--s2);cursor:pointer;transition:border-color .12s,background .12s;margin-bottom:6px}
+    .saved-account:hover{border-color:var(--line2)}
+    .saved-account.selected{border-color:var(--g-bdr);background:var(--g-dim)}
+    .saved-account-name{font-size:.8125rem;font-weight:600;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .saved-account-delete{all:unset;cursor:pointer;color:var(--text3);font-size:13px;padding:4px 6px;flex-shrink:0;border-radius:6px;transition:color .12s;line-height:1;display:flex;align-items:center}
+    .saved-account-delete:hover{color:var(--rose)}
+
+    /* History */
+    .history-card{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:16px}
+    .history-item{padding:12px 0;border-bottom:1px solid var(--line)}
+    .history-item:last-child{border-bottom:0;padding-bottom:0}
+    .history-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .history-amount{color:var(--text);font-family:var(--mono);font-size:.875rem;font-weight:700}
+    .history-status{padding:3px 8px;border-radius:20px;font-size:.625rem;font-weight:800;white-space:nowrap}
+    .status-pending,.status-processing,.status-rejecting{background:var(--amber-dim);border:1px solid var(--amber-bdr);color:var(--amber)}
+    .status-completed{background:var(--g-dim);border:1px solid var(--g-bdr);color:var(--g-text)}
+    .status-rejected{background:var(--rose-dim);border:1px solid var(--rose-bdr);color:var(--rose)}
+    .history-meta{margin-top:4px;color:var(--text3);font-size:.6875rem}
+    .empty-state{padding:20px 8px;text-align:center;color:var(--text3);font-size:.75rem}
+    .empty-state i{display:block;margin-bottom:7px;font-size:1.25rem}
+
+    /* Access gate */
+    .access-state{width:min(100%,400px);min-height:100dvh;margin:0 auto;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+    .access-card{width:100%;padding:22px 18px;border:1px solid var(--line);border-radius:14px;background:var(--s1)}
+    .access-icon{width:46px;height:46px;margin:0 auto 13px;display:grid;place-items:center;border:1px solid var(--g-bdr);border-radius:13px;background:var(--g-dim);color:var(--g-text);font-size:19px}
+    .access-card h1{margin:0 0 7px;font-size:1rem;color:var(--text)}
+    .access-card p{margin:0;color:var(--text2);font-size:.8125rem;line-height:1.6}
+    .access-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:16px;padding:0 16px;border-radius:9px;background:var(--g-text);color:#0d1117;text-decoration:none;font-size:.8125rem;font-weight:700;gap:7px}
+
+    /* Bottom nav pill — sama dengan index */
+    .bottom-nav{position:fixed;z-index:20;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,400px);padding:10px 20px max(16px,env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 55%,transparent);pointer-events:none}
+    .nav-pill{display:flex;background:var(--s1);border:1px solid var(--line);border-radius:30px;overflow:hidden;pointer-events:all}
+    .bottom-nav a{flex:1;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text3);text-decoration:none;font-size:.5rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;transition:color .15s,background .15s;border-radius:30px}
+    .bottom-nav a i{font-size:17px}
+    .bottom-nav a.active{background:var(--s2);color:var(--text)}
+    .bottom-nav a.active i{color:var(--g-text)}
+
+    #withdrawal-loading[hidden],#withdrawal-locked[hidden],#withdrawal-page[hidden],#withdrawal-nav[hidden]{display:none!important}
+
+    @keyframes sp{0%,100%{opacity:.2;transform:scale(.75)}50%{opacity:1;transform:scale(1)}}
+    @keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .fu{animation:fu .18s ease both}
+    @keyframes sh{from{background-position:-400px 0}to{background-position:400px 0}}
+    .sk{background:linear-gradient(90deg,var(--s1) 25%,var(--s2) 50%,var(--s1) 75%);background-size:800px 100%;animation:sh 1.4s infinite;border-radius:9px}
+
+    /* ── Dialog styles ── */
+    .card{background:var(--s1);border:1px solid var(--line);border-radius:12px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:9px;font-family:inherit;font-size:.875rem;font-weight:600;cursor:pointer;transition:opacity .12s,transform .1s;-webkit-user-select:none;user-select:none;white-space:nowrap}
+    .btn:active{transform:scale(.97);opacity:.85}
+    .btn:disabled{opacity:.35;pointer-events:none}
+    .btn-full{width:100%}
+    .btn-primary{background:var(--g-text);color:#0d1117;font-weight:700}
+    .btn-ghost{background:var(--s2);border:1px solid var(--line);color:var(--text2)}
+    .btn-rose{background:var(--rose-dim);border:1px solid var(--rose-bdr);color:var(--rose)}
+    .btn-sky{background:var(--sky-dim);border:1px solid var(--sky-bdr);color:var(--sky)}
+    .btn-amber{background:var(--amber-dim);border:1px solid var(--amber-bdr);color:var(--amber)}
+    @keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .fu{animation:fu .18s ease both}
+  </style>
+</head>
+<body>
+
+  <!-- Loading -->
+  <div id="withdrawal-loading" class="access-state" data-page-loader role="status" aria-live="polite">
+    <div style="display:flex;align-items:center;gap:10px">
+      <img src="/logo.svg" alt="" width="34" height="34"/>
+      <span style="font-size:1rem;font-weight:800;color:var(--text);letter-spacing:-.02em">Ratu Nokos</span>
+    </div>
+    <div style="display:flex;gap:5px">
+      <span style="width:5px;height:5px;border-radius:50%;background:var(--g-text);animation:sp .9s ease-in-out infinite"></span>
+      <span style="width:5px;height:5px;border-radius:50%;background:var(--g-text);animation:sp .9s ease-in-out .18s infinite"></span>
+      <span style="width:5px;height:5px;border-radius:50%;background:var(--g-text);animation:sp .9s ease-in-out .36s infinite"></span>
+    </div>
+  </div>
+
+  <!-- Locked -->
+  <main id="withdrawal-locked" class="access-state" hidden>
+    <div class="access-card">
+      <div class="access-icon"><i class="fa-solid fa-lock"></i></div>
+      <h1>Tarik saldo belum tersedia</h1>
+      <p id="withdrawal-locked-message">Saldo utama harus minimal Rp 15.000 dan minimal penarikan Rp 1.000. Saldo komisi undang teman bisa di tarik.</p>
+      <a href="/" class="access-link"><i class="fa-solid fa-arrow-left" style="font-size:11px"></i> Kembali ke beranda</a>
+    </div>
+  </main>
+
+  <!-- Main page -->
+  <main id="withdrawal-page" class="page" hidden>
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <a href="/" class="back-btn" aria-label="Kembali"><i class="fa-solid fa-arrow-left"></i></a>
+        <span class="topbar-title">Tarik Saldo</span>
+      </div>
+      <span class="page-chip">Wallet</span>
+    </div>
+
+    <!-- Hero balance -->
+    <div class="balance-hero">
+      <div class="bal-label">Saldo tersedia</div>
+      <div id="available-balance" class="bal-amount"><span>Rp</span> —</div>
+      <div class="bal-meta">
+        <span class="bal-pill"><i class="fa-solid fa-bolt" style="font-size:9px"></i> Gratis biaya admin</span>
+        <span style="font-size:.6875rem;color:var(--text3)">Min. Rp 1.000</span>
+      </div>
+    </div>
+
+    <div class="h-line"></div>
+
+    <!-- Message -->
+    <div id="withdrawal-message" class="msg" role="status"></div>
+
+    <!-- Form -->
+    <div class="section">
+      <div class="section-title"><i class="fa-solid fa-arrow-down"></i> Ajukan penarikan</div>
+      <div class="form-card">
+        <form id="withdrawal-form" style="display:flex;flex-direction:column;gap:14px">
+
+          <!-- Amount -->
+          <div>
+            <span class="field-label">Nominal pencairan</span>
+            <div class="amount-row">
+              <span class="amount-currency">Rp</span>
+              <input id="withdrawal-amount" class="amount-inp" type="number" min="1000" step="1" inputmode="numeric" placeholder="0" required/>
+            </div>
+            <div class="preset-row">
+              <button type="button" class="preset-btn amount-preset" data-amount="1000">1 rb</button>
+              <button type="button" class="preset-btn amount-preset" data-amount="25000">25 rb</button>
+              <button type="button" class="preset-btn amount-preset" data-amount="50000">50 rb</button>
+            </div>
+          </div>
+
+          <!-- Tujuan transfer -->
+          <div>
+            <span class="field-label">Tujuan transfer</span>
+
+            <!-- Daftar rekening -->
+            <div id="saved-accounts-list" style="display:flex;flex-direction:column;gap:7px"></div>
+            <button type="button" id="add-account-btn" onclick="openAddAccountModal()" class="btn btn-ghost btn-full" style="height:34px;margin-top:6px;font-size:.75rem">
+              <i class="fa-solid fa-plus" style="font-size:10px"></i> Tambah rekening baru
+            </button>
+          </div>
+
+          <!-- Hidden fields — diisi JS, 1 set saja -->
+          <div style="display:none">
+            <input id="withdrawal-account" type="hidden"/>
+            <input id="withdrawal-account-name" type="hidden"/>
+          </div>
+
+          <div class="summary-row">
+            <span>Biaya admin</span>
+            <strong>Rp 0</strong>
+          </div>
+
+          <button id="withdrawal-submit" class="submit-btn" type="submit">
+            <i class="fa-solid fa-paper-plane" style="font-size:12px"></i> Kirim Permintaan
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="section">
+      <div class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> Aktivitas penarikan</div>
+      <div class="history-card">
+        <div id="withdrawal-history"><div class="sk" style="height:52px"></div></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bottom nav -->
+  <nav id="withdrawal-nav" class="bottom-nav" aria-label="Navigasi utama" hidden>
+    <div class="nav-pill">
+      <a href="/"><i class="fa-solid fa-house"></i><span>Beranda</span></a>
+      <a href="/withdrawal" class="active" aria-current="page"><i class="fa-solid fa-wallet"></i><span>Tarik</span></a>
+      <a href="/referral"><i class="fa-solid fa-user-group"></i><span>Referral</span></a>
+    </div>
+  </nav>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <script src="/js/firebase-config.js?v=1796124707"></script>
+
+<script>
+// ── Dialog System — harus sebelum withdrawal.js ──
+const Dialog = (() => {
+  let _resolve = null;
+  const _config = {
+    confirm: { icon:'fa-solid fa-circle-question',     bg:'var(--sky-dim)',   bdr:'var(--sky-bdr)',   color:'var(--sky)' },
+    warn:    { icon:'fa-solid fa-triangle-exclamation', bg:'var(--amber-dim)', bdr:'var(--amber-bdr)', color:'var(--amber)' },
+    success: { icon:'fa-solid fa-circle-check',         bg:'var(--g-dim)',     bdr:'var(--g-bdr)',     color:'var(--g-text)' },
+    error:   { icon:'fa-solid fa-circle-exclamation',   bg:'var(--rose-dim)',  bdr:'var(--rose-bdr)',  color:'var(--rose)' },
+  };
+  function _close() {
+    const o = document.getElementById('wd-dialog-overlay');
+    if (o) o.style.display = 'none';
+    _resolve = null;
+  }
+  function _show(type, title, body, buttons) {
+    const cfg = _config[type] || _config.confirm;
+    const wrap = document.getElementById('wd-dialog-icon');
+    wrap.style.background = cfg.bg; wrap.style.border = '1px solid ' + cfg.bdr;
+    wrap.innerHTML = '<i class="' + cfg.icon + '" style="color:' + cfg.color + ';font-size:17px"></i>';
+    document.getElementById('wd-dialog-title').textContent = title;
+    document.getElementById('wd-dialog-body').innerHTML = body;
+    const btnsEl = document.getElementById('wd-dialog-btns');
+    btnsEl.innerHTML = '';
+    buttons.forEach(b => {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-full ' + b.cls;
+      btn.style.height = '42px'; btn.style.fontSize = '.875rem';
+      btn.innerHTML = b.label;
+      btn.onclick = () => { const r = _resolve; _close(); if (r) r(b.value); };
+      btnsEl.appendChild(btn);
+    });
+    const o = document.getElementById('wd-dialog-overlay');
+    o.style.display = 'flex';
+    return new Promise(r => { _resolve = r; });
+  }
+  return {
+    confirm: (title, body) => _show('confirm', title, body, [
+      { label:'Ya, Lanjutkan', cls:'btn-primary', value:true },
+      { label:'Batal', cls:'btn-ghost', value:false },
+    ]),
+    confirmDanger: (title, body, okLabel='Ya') => _show('warn', title, body, [
+      { label:okLabel, cls:'btn-rose', value:true },
+      { label:'Batal', cls:'btn-ghost', value:false },
+    ]),
+    alert: (type, title, body) => _show(type, title, body, [
+      { label:'OK', cls:'btn-ghost', value:true },
+    ]),
+  };
+})();
+window.Dialog = Dialog;
+</script>
+
+  <script src="/js/page-loading.js?v=1"></script>
+  <script src="/js/withdrawal.js?v=1796124707"></script>
+
+<!-- Dialog overlay -->
+<div id="wd-dialog-overlay" style="display:none;position:fixed;inset:0;z-index:99;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)">
+  <div class="card fu" style="width:min(100%,400px);border-radius:16px 16px 0 0;border-bottom:none;padding:20px 20px 28px">
+    <div style="width:30px;height:3px;border-radius:3px;background:var(--line2);margin:0 auto 16px"></div>
+    <div id="wd-dialog-icon" style="margin:0 auto 11px;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center"></div>
+    <div id="wd-dialog-title" style="font-size:.9375rem;font-weight:700;color:var(--text);text-align:center;margin-bottom:5px"></div>
+    <div id="wd-dialog-body" style="font-size:.8125rem;color:var(--text2);text-align:center;margin-bottom:18px;line-height:1.6"></div>
+    <div id="wd-dialog-btns" style="display:flex;flex-direction:column;gap:7px"></div>
+  </div>
+</div>
+
+<!-- Modal tambah rekening -->
+<div id="add-account-modal" style="display:none;position:fixed;inset:0;z-index:60;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)" onclick="if(event.target===this)closeAddAccountModal()">
+  <div style="width:min(100%,400px);background:var(--s1);border-radius:16px 16px 0 0;padding:20px 20px 32px;border-top:1px solid var(--line)">
+    <div style="width:30px;height:3px;border-radius:3px;background:var(--line2);margin:0 auto 18px"></div>
+    <div style="font-size:.9375rem;font-weight:700;color:var(--text);margin-bottom:16px">Tambah rekening</div>
+    <div style="display:flex;flex-direction:column;gap:11px">
+      <div>
+        <span class="field-label">Bank / e-wallet</span>
+        <div class="bank-grid" role="group" id="add-bank-grid">
+          <button type="button" class="bank-option" data-bank="dana" aria-pressed="false"><i class="fa-solid fa-mobile-screen-button"></i><span>DANA</span></button>
+          <button type="button" class="bank-option" data-bank="gopay" aria-pressed="false"><i class="fa-solid fa-wallet"></i><span>GoPay</span></button>
+          <button type="button" class="bank-option" data-bank="seabank" aria-pressed="false"><i class="fa-solid fa-building-columns"></i><span>SeaBank</span></button>
+        </div>
+      </div>
+      <div>
+        <span class="field-label">Nomor rekening / e-wallet</span>
+        <input id="add-account-number" class="acc-inp" type="tel" inputmode="numeric" pattern="[0-9]{8,20}" minlength="8" maxlength="20" placeholder="Masukkan nomor" autocomplete="off"/>
+      </div>
+      <div>
+        <span class="field-label">Nama pemilik akun</span>
+        <input id="add-account-name" class="acc-inp" type="text" maxlength="60" placeholder="Nama sesuai akun bank / e-wallet" autocomplete="off"/>
+      </div>
+      <div id="add-account-msg" style="display:none;font-size:.8rem;padding:8px 10px;border-radius:8px"></div>
+      <button type="button" onclick="saveNewAccount()" class="submit-btn">
+        <i class="fa-solid fa-floppy-disk" style="font-size:12px"></i> Simpan rekening
+      </button>
+      <button type="button" onclick="closeAddAccountModal()" class="submit-btn" style="background:var(--s2);border:1px solid var(--line);color:var(--text2)">Batal</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
