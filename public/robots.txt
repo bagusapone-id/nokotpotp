@@ -2,5 +2,19 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api
+Disallow: /login
+Disallow: /register
+Disallow: /daftar
+Disallow: /beranda
+Disallow: /riwayat
+Disallow: /profil
+Disallow: /referral
+Disallow: /withdrawal
+Disallow: /deposit
+Disallow: /dashboard
+Disallow: /auth/callback
+Disallow: /__/auth/handler
+Disallow: /exam.html
+Disallow: /dynamicui.html
 
-Sitemap: https://nokosotp.neru.web.id/sitemap.xml
+Sitemap: https://ratunokos.site/sitemap.xml

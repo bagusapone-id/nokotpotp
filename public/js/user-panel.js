@@ -226,7 +226,7 @@ window.showAuthTab = function(tab) {
   const regForm   = document.getElementById("register-form");
   const loginBtn  = document.getElementById("tab-login-btn");
   const regBtn    = document.getElementById("tab-register-btn");
-  const authPath = tab === "login" ? "/login" : "/daftar";
+  const authPath = tab === "login" ? "/login" : "/register";
   if (window.location.pathname !== authPath) {
     window.history.replaceState(null, "", authPath + window.location.search + window.location.hash);
   }
@@ -453,7 +453,7 @@ function showLoginScreen() {
     document.getElementById("reg-referral-code").value = referralCodeFromLink.trim().toUpperCase();
   }
   window.validateReferralCodeInput();
-  showAuthTab(window.location.pathname === "/daftar" || referralCodeFromLink ? "register" : "login");
+  showAuthTab(window.location.pathname === "/daftar" || window.location.pathname === "/register" || referralCodeFromLink ? "register" : "login");
   const ls = document.getElementById("login-screen");
   ls.classList.remove("hidden");
   ls.style.display = "flex";
@@ -472,7 +472,7 @@ function showApp() {
       currentPath === "/" && window.location.hash === "#profile" ? "profile" : "shop");
   const canonicalPath = USER_SECTION_PATHS[initialSection];
   if (window.location.pathname !== canonicalPath || window.location.hash) {
-    const search = currentPath === "/login" || currentPath === "/daftar"
+    const search = currentPath === "/login" || currentPath === "/daftar" || currentPath === "/register"
       ? ""
       : window.location.search;
     window.history.replaceState(null, "", canonicalPath + search);
