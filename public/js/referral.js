@@ -84,9 +84,6 @@ window.addEventListener('focus', () => {
 });
 
 function showReferralPage() {
-  document.querySelectorAll('.deposit-required').forEach(link => {
-    link.hidden = false;
-  });
   document.getElementById('referral-loading').hidden = true;
   document.getElementById('referral-locked').hidden = true;
   document.getElementById('referral-page').hidden = false;
@@ -125,7 +122,7 @@ function renderReferralData() {
 function showReferralAccessMessage(message, state) {
   document.getElementById('referral-loading').hidden = true;
   document.getElementById('referral-page').hidden = true;
-  document.getElementById('referral-nav').hidden = true;
+  document.getElementById('referral-nav').hidden = false;
   document.getElementById('referral-locked').hidden = false;
   const icon = document.getElementById('referral-access-icon');
   icon.classList.toggle('is-error', state === 'error');

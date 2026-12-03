@@ -176,7 +176,7 @@
     <div class="access-card">
       <div class="access-icon"><i class="fa-solid fa-lock"></i></div>
       <h1>Tarik saldo belum tersedia</h1>
-      <p id="withdrawal-locked-message">Saldo utama harus minimal Rp 15.000 dan minimal penarikan Rp 1.000. Saldo komisi undang teman bisa di tarik.</p>
+      <p id="withdrawal-locked-message">Fitur ini tersedia setelah minimal satu deposit berhasil dibayar.</p>
       <a href="/" class="access-link"><i class="fa-solid fa-arrow-left" style="font-size:11px"></i> Kembali ke beranda</a>
     </div>
   </main>
@@ -199,7 +199,7 @@
       <div id="available-balance" class="bal-amount"><span>Rp</span> —</div>
       <div class="bal-meta">
         <span class="bal-pill"><i class="fa-solid fa-bolt" style="font-size:9px"></i> Gratis biaya admin</span>
-        <span style="font-size:.6875rem;color:var(--text3)">Min. Rp 1.000</span>
+        <span style="font-size:.6875rem;color:var(--text3)">Min. Rp 15.000</span>
       </div>
     </div>
 
@@ -219,10 +219,10 @@
             <span class="field-label">Nominal pencairan</span>
             <div class="amount-row">
               <span class="amount-currency">Rp</span>
-              <input id="withdrawal-amount" class="amount-inp" type="number" min="1000" step="1" inputmode="numeric" placeholder="0" required/>
+              <input id="withdrawal-amount" class="amount-inp" type="number" min="15000" step="1" inputmode="numeric" placeholder="0" required/>
             </div>
             <div class="preset-row">
-              <button type="button" class="preset-btn amount-preset" data-amount="1000">1 rb</button>
+              <button type="button" class="preset-btn amount-preset" data-amount="15000">15 rb</button>
               <button type="button" class="preset-btn amount-preset" data-amount="25000">25 rb</button>
               <button type="button" class="preset-btn amount-preset" data-amount="50000">50 rb</button>
             </div>
@@ -270,9 +270,11 @@
   <!-- Bottom nav -->
   <nav id="withdrawal-nav" class="bottom-nav" aria-label="Navigasi utama" hidden>
     <div class="nav-pill">
-      <a href="/"><i class="fa-solid fa-house"></i><span>Beranda</span></a>
+      <a href="/beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a>
+      <a href="/riwayat"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat</span></a>
       <a href="/withdrawal" class="active" aria-current="page"><i class="fa-solid fa-wallet"></i><span>Tarik</span></a>
       <a href="/referral"><i class="fa-solid fa-user-group"></i><span>Referral</span></a>
+      <a href="/profil"><i class="fa-solid fa-user"></i><span>Profil</span></a>
     </div>
   </nav>
 

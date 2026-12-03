@@ -13,16 +13,14 @@ const {
 } = require('../services/depositAccessService');
 const isAdminUser = require('../utils/isAdminUser');
 
-const MIN_WITHDRAWAL = 1000;
-const MINIMUM_BALANCE_TO_WITHDRAW = 15000;
-const MINIMUM_BALANCE_MESSAGE = 'Saldo utama harus minimal Rp 15.000 dan minimal penarikan Rp 1.000. Saldo komisi undang teman bisa di tarik.';
+const MIN_WITHDRAWAL = 15000;
 const BANKS = {
   dana: 'DANA',
   gopay: 'GoPay',
   seabank: 'SeaBank',
 };
 
-async function getWithdrawalAccessDenial(uid, withdrawableBalance, user) {
+async function getWithdrawalAccessDenial(uid, user) {
   if (isAdminUser(user)) return null;
   if (!(await hasSuccessfulDeposit(uid))) {
     return {
@@ -30,12 +28,7 @@ async function getWithdrawalAccessDenial(uid, withdrawableBalance, user) {
       message: SUCCESSFUL_DEPOSIT_REQUIRED_MESSAGE,
     };
   }
-  if (withdrawableBalance >= MINIMUM_BALANCE_TO_WITHDRAW) return null;
-  return {
-    error: 'MINIMUM_BALANCE_REQUIRED',
-    message: MINIMUM_BALANCE_MESSAGE,
-    minimum_balance: MINIMUM_BALANCE_TO_WITHDRAW,
-  };
+  return null;
 }
 
 router.get('/', authUser, async (req, res) => {
@@ -51,11 +44,8 @@ router.get('/', authUser, async (req, res) => {
       .filter(request => request.status !== 'FAILED')
       .sort((a, b) => Number(b.created_at || 0) - Number(a.created_at || 0));
 
-    const accessDenial = await getWithdrawalAccessDenial(uid, balance, req.user);
-    if (accessDenial &&
-        !(withdrawals.length && accessDenial.error === 'MINIMUM_BALANCE_REQUIRED')) {
-      return res.status(403).json(accessDenial);
-    }
+    const accessDenial = await getWithdrawalAccessDenial(uid, req.user);
+    if (accessDenial) return res.status(403).json(accessDenial);
 
     return res.status(200).json({
       success: true,
@@ -81,7 +71,7 @@ router.post('/', authUser, async (req, res) => {
   if (!Number.isSafeInteger(amount) || amount < MIN_WITHDRAWAL) {
     return res.status(400).json({
       error: 'INVALID_AMOUNT',
-      message: 'Minimal penarikan adalah Rp 1.000.',
+      message: 'Minimal penarikan adalah Rp 15.000.',
     });
   }
   if (!BANKS[bankKey]) {
@@ -123,12 +113,10 @@ router.post('/', authUser, async (req, res) => {
     if (!accountSnap.exists()) {
       return res.status(404).json({ error: 'USER_NOT_FOUND', message: 'Akun tidak ditemukan.' });
     }
-    const accountBalance = getBalanceBuckets(accountSnap.val()).withdrawableBalance;
-    const accessDenial = await getWithdrawalAccessDenial(uid, accountBalance, req.user);
+    const accessDenial = await getWithdrawalAccessDenial(uid, req.user);
     if (accessDenial) return res.status(403).json(accessDenial);
 
     await createWithdrawalRequest(uid, withdrawalId, request);
-    const isAdmin = isAdminUser(req.user);
     const result = await userRef.transaction(user => {
       if (user === null) return null;
       if (typeof user !== 'object') return;
@@ -139,8 +127,7 @@ router.post('/', authUser, async (req, res) => {
       if (user.withdrawal_reservations[withdrawalId]) return user;
 
       const balanceBuckets = getBalanceBuckets(user);
-      if ((!isAdmin && balanceBuckets.withdrawableBalance < MINIMUM_BALANCE_TO_WITHDRAW) ||
-          balanceBuckets.withdrawableBalance < amount) return;
+      if (balanceBuckets.withdrawableBalance < amount) return;
 
       user.balance = balanceBuckets.balance - amount;
       user.withdrawable_balance = balanceBuckets.withdrawableBalance - amount;
@@ -157,10 +144,6 @@ router.post('/', authUser, async (req, res) => {
         return res.status(404).json({ error: 'USER_NOT_FOUND', message: 'Akun tidak ditemukan.' });
       }
       const availableBalance = getBalanceBuckets(userSnap.val()).withdrawableBalance;
-      if (!isAdmin && availableBalance < MINIMUM_BALANCE_TO_WITHDRAW) {
-        const accessDenial = await getWithdrawalAccessDenial(uid, availableBalance, req.user);
-        return res.status(403).json(accessDenial);
-      }
       if (availableBalance < amount) {
         return res.status(400).json({ error: 'INSUFFICIENT_BALANCE', message: 'Saldo tidak mencukupi.' });
       }

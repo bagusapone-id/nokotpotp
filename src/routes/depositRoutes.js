@@ -77,10 +77,10 @@ router.post('/create', authUser, depositCreateLimiter, async (req, res) => {
     });
   }
   try {
-    if (typeof payment_method !== 'string' || !Number.isSafeInteger(quoted_total)) {
+    if (payment_method !== 'qris' || !Number.isSafeInteger(quoted_total)) {
       return res.status(400).json({
         error: 'INVALID_METHOD',
-        message: 'Pilih metode pembayaran yang tersedia.',
+        message: 'Saat ini hanya pembayaran QRIS yang tersedia.',
       });
     }
     const availableMethods = await kaseraPay.getEligiblePaymentMethods(amount);

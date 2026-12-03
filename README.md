@@ -41,9 +41,9 @@ Tambahkan Environment Variables berikut di **Vercel Project Settings → Environ
 
 Atur URL webhook Kasera Pay ke `https://<domain-kamu>/api/deposit/webhook`. Hapus variabel gateway lama dari `.env` dan Vercel; semua pembayaran baru dan pengecekan status sekarang menggunakan Kasera Pay.
 
-Checkout mengambil metode dan batas nominal langsung dari API Kasera, lalu hanya menawarkan QRIS, Virtual Account bank, dan DANA/OVO/ShopeePay/i.saku. E-wallet saat ini berstatus direncanakan di dokumentasi Kasera, jadi baru muncul jika sudah diaktifkan dan dikembalikan oleh API akun.
+Checkout mengambil tarif dan batas nominal QRIS langsung dari API Kasera. Pembayaran deposit hanya tersedia melalui QRIS.
 
-Schema API publik belum mencantumkan field `fee_bearer` pada create transaksi; opsi **Terima utuh** dijelaskan pada formulir permintaan pembayaran Kasera. Karena itu, aplikasi mengambil tarif per metode dari API lalu menambahkan biaya ke total yang dibebankan ke pembeli. Pembeli memilih satu metode sebelum create; server mengirim total tersebut sebagai `amount` dan memverifikasi `net` response sama persis dengan nominal deposit yang dikreditkan.
+Schema API publik belum mencantumkan field `fee_bearer` pada create transaksi; opsi **Terima utuh** dijelaskan pada formulir permintaan pembayaran Kasera. Karena itu, aplikasi mengambil tarif QRIS dari API lalu menambahkan biaya ke total yang dibebankan ke pembeli. Server mengirim total tersebut sebagai `amount` dan memverifikasi `net` response sama persis dengan nominal deposit yang dikreditkan.
 
 Deposit di atas Rp 1.000.000 memerlukan email/nomor telepon pada akun serta tanggal pemenuhan yang ditampilkan sebelum pembayaran. Akun Kasera Pay yang belum menyelesaikan verifikasi juga memiliki batas awal transaksi kumulatif Rp 1.000.000.
 
@@ -66,7 +66,9 @@ npm start
 
 Server berjalan di `http://localhost:3000`
 
-- **User Panel:** `http://localhost:3000`
+- **User Panel / Beranda:** `http://localhost:3000/beranda`
+- **Riwayat:** `http://localhost:3000/riwayat`
+- **Profil:** `http://localhost:3000/profil`
 - **Login:** `http://localhost:3000/login`
 - **Daftar:** `http://localhost:3000/daftar`
 - **Admin Panel:** `http://localhost:3000/admin.html`
@@ -74,7 +76,7 @@ Server berjalan di `http://localhost:3000`
 - **Tarik Saldo:** `http://localhost:3000/withdrawal`
 - **Health Check:** `http://localhost:3000/healthz`
 
-Penarikan minimum Rp 1.000, tanpa biaya, ke DANA, GoPay, atau SeaBank. Fitur dapat diakses jika saldo yang bisa ditarik minimal Rp 15.000. Bonus deposit pertama dapat dipakai membeli layanan tetapi tidak dapat ditarik; bonus dipakai lebih dahulu sebelum saldo deposit. Komisi referral, refund, dan saldo tambahan admin tetap bisa ditarik. Saldo yang sudah ada sebelum pemisahan ini tetap dianggap sebagai saldo utama. Saldo dicadangkan saat permintaan diajukan dan dikembalikan jika admin menolak. Setelah mengubah Firebase Database Rules, salin rules terbaru dari `node set-db-rules.js` ke Firebase Console; penulisan data akun dan permintaan penarikan hanya dilakukan server.
+Penarikan minimum Rp 15.000, tanpa biaya, ke DANA, GoPay, atau SeaBank. Akses penarikan tersedia setelah minimal satu deposit berhasil dibayar, dan saldo harus mencukupi nominal yang diminta. Bonus deposit pertama dapat dipakai membeli layanan tetapi tidak dapat ditarik; bonus dipakai lebih dahulu sebelum saldo deposit. Komisi referral, refund, dan saldo tambahan admin tetap bisa ditarik. Saldo yang sudah ada sebelum pemisahan ini tetap dianggap sebagai saldo utama. Saldo dicadangkan saat permintaan diajukan dan dikembalikan jika admin menolak. Setelah mengubah Firebase Database Rules, salin rules terbaru dari `node set-db-rules.js` ke Firebase Console; penulisan data akun dan permintaan penarikan hanya dilakukan server.
 
 Untuk membuat kode referral unik bagi semua akun yang sudah ada, jalankan sekali setelah konfigurasi `.env` terisi:
 
@@ -174,4 +176,4 @@ Lalu tambah stok nomor dari **Admin Panel ? Tambah Stok**.
 - ?? **Auto-Refund** � Cancel order = saldo kembali 100%
 - ? **Expiry Guardian** � Cron terproteksi memproses order kedaluwarsa dalam batch berindeks
 - **Referral** � Kode undangan unik berformat `RATUXXXXX`; pengundang mendapat komisi 50% tanpa batas jumlah deposit sukses. Akun yang terlanjur mendaftar tanpa kode dapat mengaitkannya sekali dari halaman Undang Teman.
-- **Tarik Saldo** � Permintaan manual DANA, GoPay, dan SeaBank; biaya gratis, minimum penarikan Rp 1.000 dan saldo yang bisa ditarik minimal Rp 15.000 untuk akses. Bonus deposit pertama (1x untuk deposit sukses pertama: Rp 10.000 sampai Rp 24.999 mendapat 50%, Rp 25.000 ke atas mendapat 100%; deposit sukses di bawah Rp 10.000 tidak mendapat bonus; bonus tetap berlaku untuk deposit berikutnya minimal Rp 10.000) tidak dapat ditarik. Permintaan tampil di dashboard admin dan dikirim melalui Telegram.
+- **Tarik Saldo** - Permintaan manual DANA, GoPay, dan SeaBank; biaya gratis, minimum penarikan Rp 15.000 dan akses setelah deposit berhasil dibayar. Saldo harus mencukupi nominal yang diminta. Bonus deposit pertama (1x untuk deposit sukses pertama: Rp 10.000 sampai Rp 24.999 mendapat 50%, Rp 25.000 ke atas mendapat 100%; deposit sukses di bawah Rp 10.000 tidak mendapat bonus; bonus tetap berlaku untuk deposit berikutnya minimal Rp 10.000) tidak dapat ditarik. Permintaan tampil di dashboard admin dan dikirim melalui Telegram.

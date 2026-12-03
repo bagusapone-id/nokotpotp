@@ -13,8 +13,7 @@ let withdrawalAccessChecked = false;
 let withdrawalHistoryLoading = false;
 const withdrawalRealtimeRefs = new Map();
 let lastAccessAttemptFingerprint = '';
-
-const MINIMUM_BALANCE_TO_WITHDRAW = 15000;
+const MINIMUM_WITHDRAWAL = 15000;
 
 document.querySelectorAll('.amount-preset').forEach(button => {
   button.addEventListener('click', () => {
@@ -41,7 +40,7 @@ function showWithdrawalAccess(state, message) {
   document.getElementById('withdrawal-loading').hidden = state !== 'loading';
   document.getElementById('withdrawal-locked').hidden = state !== 'locked';
   document.getElementById('withdrawal-page').hidden = state !== 'available';
-  document.getElementById('withdrawal-nav').hidden = state !== 'available';
+  document.getElementById('withdrawal-nav').hidden = state === 'loading';
   if (message) document.getElementById('withdrawal-locked-message').textContent = message;
 }
 
@@ -77,17 +76,13 @@ function syncWithdrawalAccess() {
     currentBalance,
     liveWithdrawalHistory.length,
   ].join(':');
-  const allowed = hasSuccessfulDeposit && (
-    currentBalance >= MINIMUM_BALANCE_TO_WITHDRAW || liveWithdrawalHistory.length > 0
-  );
+  const allowed = hasSuccessfulDeposit;
   if (!allowed) {
     withdrawalAccessGranted = false;
     startWithdrawalAccessPolling();
     showWithdrawalAccess(
       'locked',
-      hasSuccessfulDeposit
-        ? `Saldo utama harus minimal Rp ${MINIMUM_BALANCE_TO_WITHDRAW.toLocaleString('id-ID')} dan minimal penarikan Rp 1.000. Saldo komisi undang teman bisa di tarik.`
-        : 'Fitur ini tersedia setelah minimal satu deposit berapa pun berhasil dibayar.'
+      'Fitur ini tersedia setelah minimal satu deposit berhasil dibayar.'
     );
     return;
   }
@@ -129,8 +124,8 @@ document.getElementById('withdrawal-form').addEventListener('submit', async even
     if (list) list.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
-  if (!Number.isSafeInteger(amount) || amount < 1000) {
-    showMessage('Minimal penarikan adalah Rp 1.000.', true);
+  if (!Number.isSafeInteger(amount) || amount < MINIMUM_WITHDRAWAL) {
+    showMessage('Minimal penarikan adalah Rp 15.000.', true);
     return;
   }
   if (amount > currentBalance) {
@@ -161,7 +156,7 @@ document.getElementById('withdrawal-form').addEventListener('submit', async even
     document.querySelectorAll('.amount-preset').forEach(preset => preset.classList.remove('active'));
     await loadWithdrawalHistory();
   } catch (error) {
-    if (['MINIMUM_BALANCE_REQUIRED', 'NO_TRANSACTIONS', 'SUCCESSFUL_DEPOSIT_REQUIRED'].includes(error.code)) {
+    if (['NO_TRANSACTIONS', 'SUCCESSFUL_DEPOSIT_REQUIRED'].includes(error.code)) {
       showMessage(error.message, true);
       return;
     }
@@ -197,7 +192,7 @@ async function loadWithdrawalHistory() {
     syncWithdrawalRealtime();
     loadSavedAccounts();
   } catch (error) {
-    if (['MINIMUM_BALANCE_REQUIRED', 'NO_TRANSACTIONS', 'SUCCESSFUL_DEPOSIT_REQUIRED'].includes(error.code)) {
+    if (['NO_TRANSACTIONS', 'SUCCESSFUL_DEPOSIT_REQUIRED'].includes(error.code)) {
       withdrawalAccessChecked = true;
       withdrawalAccessGranted = false;
       hasSuccessfulDeposit = error.code !== 'SUCCESSFUL_DEPOSIT_REQUIRED';

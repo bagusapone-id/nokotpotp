@@ -21,7 +21,7 @@ app.post('/api/deposit/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get(['/login', '/daftar'], (req, res) => {
+app.get(['/login', '/daftar', '/beranda', '/riwayat', '/profil'], (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 

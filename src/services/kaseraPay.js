@@ -103,19 +103,8 @@ async function getEligiblePaymentMethods(amount) {
 
   return response.data
     .map(method => {
-      if (!method || typeof method.code !== 'string' ||
+      if (!method || method.code !== 'qris' || method.type !== 'qr' ||
           !Array.isArray(method.required_customer_fields)) return false;
-      const requiredFields = method.required_customer_fields;
-      const isQris = method.code === 'qris' && method.type === 'qr';
-      const isBank = /^va_[a-z0-9_]+$/.test(method.code) &&
-        method.type === 'payment_code' &&
-        requiredFields.includes('customer.name');
-      const isEwallet = method.type === 'redirect' &&
-        requiredFields.includes('customer.phone') &&
-        !requiredFields.includes('customer.name') &&
-        !requiredFields.includes('customer.email') &&
-        !requiredFields.includes('customer.address');
-      if (!isQris && !isBank && !isEwallet) return false;
       if (!Number.isSafeInteger(method.min_amount) ||
           !Number.isSafeInteger(method.max_amount)) return false;
       const totalAmount = calculateGrossAmount(amount, method.fee || {});

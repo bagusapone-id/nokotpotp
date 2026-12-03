@@ -20,6 +20,11 @@ let depositStatusListenerRef = null;
 let historyLoadPromise = null;
 let profileLoadPromise = null;
 let sectionTransitionId = 0;
+const USER_SECTION_PATHS = {
+  shop: "/beranda",
+  history: "/riwayat",
+  profile: "/profil",
+};
 const referralCodeFromLink = new URLSearchParams(window.location.search).get("ref");
 let referralValidationStatus = "empty";
 let referralValidationSequence = 0;
@@ -461,15 +466,28 @@ function showApp() {
   window.showPageLoader?.();
   document.getElementById("login-screen").classList.add("hidden");
   document.getElementById("app-screen").classList.remove("hidden");
-  if (window.location.pathname === "/login" || window.location.pathname === "/daftar") {
-    window.history.replaceState(null, "", "/");
+  const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
+  const initialSection = getUserSectionFromPath(currentPath) ||
+    (currentPath === "/" && window.location.hash === "#history" ? "history" :
+      currentPath === "/" && window.location.hash === "#profile" ? "profile" : "shop");
+  const canonicalPath = USER_SECTION_PATHS[initialSection];
+  if (window.location.pathname !== canonicalPath || window.location.hash) {
+    const search = currentPath === "/login" || currentPath === "/daftar"
+      ? ""
+      : window.location.search;
+    window.history.replaceState(null, "", canonicalPath + search);
   }
   initApp();
+  if (initialSection !== "shop") switchUserSection(initialSection, false);
   openFeaturePromoModal();
   window.setTimeout(() => window.hidePageLoader?.(), 300);
 }
 
 function openFeaturePromoModal() {
+  const promoSeenKey = `ratuFeaturePromoSeen:${currentUser.uid}`;
+  if (sessionStorage.getItem(promoSeenKey) === "true") return;
+  sessionStorage.setItem(promoSeenKey, "true");
+
   const modal = document.getElementById("feature-promo-modal");
   modal.classList.remove("hidden");
   modal.setAttribute("aria-hidden", "false");
@@ -478,6 +496,7 @@ function openFeaturePromoModal() {
 
 window.closeFeaturePromoModal = function() {
   const modal = document.getElementById("feature-promo-modal");
+  if (modal.classList.contains("hidden")) return;
   modal.classList.add("hidden");
   modal.setAttribute("aria-hidden", "true");
   // Delay 400ms sebelum buka modal kedua biar tidak kaget
@@ -695,12 +714,27 @@ function renderHistoryList(container, items, type) {
     const details = [item.deposit_id, method, totalLabel, formatHistoryTimestamp(item.created_at)]
       .filter(Boolean)
       .join(" · ");
-    container.appendChild(createHistoryEntry(
+    const entry = createHistoryEntry(
       "Deposit",
       details,
       formatRupiah(item.amount),
       status
-    ));
+    );
+    if (String(item.status || "").toUpperCase() === "PENDING" && item.deposit_id) {
+      const resumeButton = document.createElement("button");
+      resumeButton.type = "button";
+      resumeButton.className = "btn btn-primary btn-full";
+      resumeButton.style.cssText = "height:36px;margin-top:9px;font-size:.75rem";
+      const icon = document.createElement("i");
+      icon.className = "fa-solid fa-arrow-right";
+      icon.style.fontSize = "11px";
+      resumeButton.append(icon, document.createTextNode(" Lanjutkan pembayaran"));
+      resumeButton.addEventListener("click", () => {
+        window.resumeDepositPayment(item.deposit_id, resumeButton);
+      });
+      entry.appendChild(resumeButton);
+    }
+    container.appendChild(entry);
   });
 }
 
@@ -774,13 +808,22 @@ function loadUserProfile() {
   return profileLoadPromise;
 }
 
-function switchUserSection(section) {
+function getUserSectionFromPath(pathname) {
+  return Object.keys(USER_SECTION_PATHS)
+    .find(section => USER_SECTION_PATHS[section] === pathname);
+}
+
+function switchUserSection(section, updateUrl = true) {
   const sections = {
     shop: document.getElementById("shop-section"),
     history: document.getElementById("history-section"),
     profile: document.getElementById("profile-section"),
   };
   if (!sections[section]) return;
+  const nextPath = USER_SECTION_PATHS[section];
+  if (updateUrl && nextPath && window.location.pathname !== nextPath) {
+    window.history.pushState(null, "", nextPath + window.location.search);
+  }
 
   Object.keys(sections).forEach(key => {
     sections[key].hidden = key !== section;
@@ -818,6 +861,11 @@ document.querySelectorAll("[data-user-section]").forEach(link => {
     event.preventDefault();
     switchUserSection(link.dataset.userSection);
   });
+});
+
+window.addEventListener("popstate", () => {
+  const section = getUserSectionFromPath(window.location.pathname) || "shop";
+  switchUserSection(section, false);
 });
 
 document.querySelectorAll("[data-history-tab]").forEach(tab => {
@@ -1793,6 +1841,55 @@ window.selectPaymentMethod = async function(method) {
   }
 };
 
+window.resumeDepositPayment = async function(depositId, button) {
+  if (!depositId || (button && button.disabled)) return;
+  const originalButtonContent = button ? button.innerHTML : "";
+  if (button) {
+    button.disabled = true;
+    button.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="font-size:11px"></i> Memeriksa pembayaran...';
+  }
+
+  try {
+    const response = await apiFetch(`/api/deposit/status/${encodeURIComponent(depositId)}`);
+    const data = await safeJson(response);
+    if (!response.ok || !data.deposit) {
+      throw new Error(data.message || "Gagal memeriksa status deposit.");
+    }
+
+    const deposit = data.deposit;
+    if (deposit.status === "SUCCESS") {
+      currentDeposit = deposit;
+      finishDepositSuccess(depositId, deposit);
+      return;
+    }
+    if (["EXPIRED", "CANCELED", "CANCELLED", "FAILED"].includes(deposit.status)) {
+      loadUserHistory();
+      showError("Pembayaran ini sudah " + getHistoryStatus(deposit.status).label.toLowerCase() +
+        ". Buat deposit baru untuk melanjutkan.");
+      return;
+    }
+    if (deposit.status !== "PENDING" ||
+        !["qr", "payment_code", "redirect"].includes(deposit.payment?.type)) {
+      throw new Error("Instruksi pembayaran tidak tersedia. Muat ulang riwayat atau buat deposit baru.");
+    }
+
+    currentDeposit = deposit;
+    document.getElementById("deposit-modal").classList.remove("hidden");
+    document.getElementById("deposit-step-amount").style.display = "none";
+    document.getElementById("deposit-step-method").style.display = "none";
+    document.getElementById("deposit-step-payment").style.display = "block";
+    renderPaymentInstructions(deposit);
+    startDepositStatusCheck(depositId);
+  } catch (error) {
+    showError(error.message || "Gagal melanjutkan pembayaran.");
+  } finally {
+    if (button && button.isConnected) {
+      button.disabled = false;
+      button.innerHTML = originalButtonContent;
+    }
+  }
+};
+
 function renderPaymentInstructions(deposit) {
   const container = document.getElementById('deposit-payment-instructions');
   const paymentType = deposit.payment?.type;
@@ -1946,6 +2043,8 @@ function finishDepositSuccess(depositId, deposit) {
   if (!currentDeposit || currentDeposit.deposit_id !== depositId) return;
   closeDepositModal();
   setupBalanceListener();
+  const historySection = document.getElementById("history-section");
+  if (historySection && !historySection.hidden) loadUserHistory();
   const amount = Number(deposit.amount) || 0;
   const credited = Number(deposit.credited) || amount;
   const bonus = Math.max(0, credited - amount);

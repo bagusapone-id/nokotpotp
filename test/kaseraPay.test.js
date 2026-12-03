@@ -74,7 +74,7 @@ test('creates Kasera requests with bearer auth and an idempotency key', async ()
   }
 });
 
-test('only returns active QRIS, bank, and supported e-wallet methods within their limits', async () => {
+test('only returns active QRIS methods within their limits', async () => {
   const previousKey = process.env.KASERA_API_KEY;
   const previousBaseUrl = process.env.KASERA_PAY_BASE_URL;
   const originalFetch = global.fetch;
@@ -102,13 +102,9 @@ test('only returns active QRIS, bank, and supported e-wallet methods within thei
   try {
     assert.deepEqual(await getEligiblePaymentMethods(5000), [
       { code: 'qris', display_name: 'QRIS', total_amount: 5288, fee_amount: 288 },
-      { code: 'ovo', display_name: 'OVO', total_amount: 5051, fee_amount: 51 },
     ]);
     assert.deepEqual(await getEligiblePaymentMethods(10000), [
       { code: 'qris', display_name: 'QRIS', total_amount: 10323, fee_amount: 323 },
-      { code: 'va_bri', display_name: 'BRI Virtual Account', total_amount: 10527, fee_amount: 527 },
-      { code: 'ovo', display_name: 'OVO', total_amount: 10102, fee_amount: 102 },
-      { code: 'va_bni', display_name: 'BNI Virtual Account', total_amount: 10527, fee_amount: 527 },
     ]);
   } finally {
     global.fetch = originalFetch;
