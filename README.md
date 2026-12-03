@@ -51,7 +51,7 @@ Jangan gunakan `FIREBASE_SERVICE_ACCOUNT_PATH` di Vercel kecuali file service ac
 
 Periksa **Deployment → Functions → Logs** jika fungsi masih gagal. Error konfigurasi Firebase sekarang menyebut nama variabel yang belum diisi; jangan kirim nilai rahasia ke log atau chat.
 
-`vercel.json` menjadwalkan expiry order setiap menit dan cleanup harian. Atur `CRON_SECRET` di Vercel agar endpoint cron hanya menerima permintaan terjadwal; pastikan paket Vercel yang dipakai mendukung frekuensi tersebut. Jika tidak, gunakan scheduler eksternal yang mengirim header `Authorization: Bearer <CRON_SECRET>`. Bot interaktif `bot.js` menggunakan polling dan perlu dijalankan di worker/server yang selalu hidup, bukan di Vercel Functions.
+`vercel.json` menjadwalkan cleanup harian. Untuk memproses expiry order setiap menit pada paket Vercel Hobby, atur scheduler eksternal untuk mengirim GET ke `https://<domain-kamu>/api/cron/expire-orders` dengan header `Authorization: Bearer <CRON_SECRET>`. Simpan `CRON_SECRET` di Environment Variables Vercel dan scheduler eksternal saja. Bot interaktif `bot.js` menggunakan polling dan perlu dijalankan di worker/server yang selalu hidup, bukan di Vercel Functions.
 
 Jika token Telegram pernah di-commit atau di-push ke GitHub, revoke token lama lewat BotFather lalu perbarui `TELEGRAM_BOT_TOKEN` di Vercel dan `.env`.
 
