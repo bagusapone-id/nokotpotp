@@ -773,7 +773,7 @@ function renderCountryList() {
       : '<span class="badge badge-g">' + stock + '</span>';
     const btnStyle = disabled
       ? 'background:var(--s2);border:1px solid var(--line);color:var(--text3);cursor:not-allowed;border-radius:9px;height:32px;padding:0 12px;font-size:.75rem;font-weight:700;flex-shrink:0;display:inline-flex;align-items:center'
-      : 'background:var(--p);color:#fff;border-radius:9px;height:32px;padding:0 12px;font-size:.75rem;font-weight:700;flex-shrink:0;display:inline-flex;align-items:center';
+      : 'background:var(--g-text);color:#0d1117;border-radius:9px;height:32px;padding:0 12px;font-size:.75rem;font-weight:700;flex-shrink:0;display:inline-flex;align-items:center';
     const btnAttr  = disabled ? " disabled" : ' onclick="buyNokos(\'' + key + '\', \'' + c.country_name.replace(/'/g, "\\'") + '\', ' + c.price + ')"';
     const btnLabel = stock === 0 ? "Habis" : "Beli";
     return '<div class="card" style="padding:12px 14px;display:flex;align-items:center;gap:10px">' +
@@ -879,7 +879,7 @@ function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initia
   const container = document.getElementById("active-orders-container");
   const card = document.createElement("div");
   card.id = "order-card-" + orderId;
-  card.className = "ocard fu";
+  card.className = "card fu";
   card.style.cssText = "padding:14px;flex-shrink:0;width:calc(100vw - 72px);max-width:328px;scroll-snap-align:start";
   card.innerHTML =
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">' +
