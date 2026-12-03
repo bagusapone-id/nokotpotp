@@ -137,7 +137,7 @@ router.get('/history', authUser, async (req, res) => {
       .once('value');
     const orders = [];
     if (snap.exists()) {
-      snap.forEach(child => orders.push({ order_id: child.key, ...child.val() }));
+      snap.forEach(child => { orders.push({ order_id: child.key, ...child.val() }); });
     }
     orders.sort((a, b) => b.created_at - a.created_at);
     return res.status(200).json({ success: true, orders });

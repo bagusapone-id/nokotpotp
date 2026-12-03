@@ -268,7 +268,7 @@ router.get('/history', authUser, async (req, res) => {
       .once('value');
 
     const deposits = [];
-    if (snap.exists()) snap.forEach(c => deposits.push({ ...c.val(), deposit_id: c.key }));
+    if (snap.exists()) snap.forEach(c => { deposits.push({ ...c.val(), deposit_id: c.key }); });
     deposits.sort((a, b) => b.created_at - a.created_at);
 
     return res.status(200).json({ success: true, deposits });

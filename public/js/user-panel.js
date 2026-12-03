@@ -761,8 +761,8 @@ function renderCountryList() {
   });
   if (entries.length === 0) {
     container.innerHTML = search
-      ? '<div style="text-align:center;padding:28px 12px;color:#64748b;font-size:.8125rem"><i class="fa-solid fa-magnifying-glass" style="display:block;font-size:20px;margin-bottom:8px;color:#334155"></i>Negara atau layanan tidak ditemukan.</div>'
-      : '<div style="text-align:center;padding:28px 12px;color:#64748b;font-size:.8125rem"><i class="fa-solid fa-box-open" style="display:block;font-size:20px;margin-bottom:8px;color:#334155"></i>Belum ada layanan tersedia.</div>';
+      ? '<div style="text-align:center;padding:28px 12px;color:var(--text2);font-size:.8125rem"><i class="fa-solid fa-magnifying-glass" style="display:block;font-size:20px;margin-bottom:8px;color:var(--text3)"></i>Negara atau layanan tidak ditemukan.</div>'
+      : '<div style="text-align:center;padding:28px 12px;color:var(--text2);font-size:.8125rem"><i class="fa-solid fa-box-open" style="display:block;font-size:20px;margin-bottom:8px;color:var(--text3)"></i>Belum ada layanan tersedia.</div>';
     return;
   }
   container.innerHTML = entries.map(([key, c]) => {
@@ -772,16 +772,16 @@ function renderCountryList() {
       ? '<span class="badge badge-r">Habis</span>'
       : '<span class="badge badge-g">' + stock + '</span>';
     const btnStyle = disabled
-      ? 'background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);color:#334155;cursor:not-allowed;border-radius:9px;height:32px;padding:0 12px;font-size:.75rem;font-weight:700;flex-shrink:0;display:inline-flex;align-items:center'
-      : 'background:linear-gradient(135deg,#10b981,#059669);color:#fff;border-radius:9px;height:32px;padding:0 12px;font-size:.75rem;font-weight:700;flex-shrink:0;display:inline-flex;align-items:center';
+      ? 'background:var(--s2);border:1px solid var(--line);color:var(--text3);cursor:not-allowed;border-radius:9px;height:32px;padding:0 12px;font-size:.75rem;font-weight:700;flex-shrink:0;display:inline-flex;align-items:center'
+      : 'background:var(--p);color:#fff;border-radius:9px;height:32px;padding:0 12px;font-size:.75rem;font-weight:700;flex-shrink:0;display:inline-flex;align-items:center';
     const btnAttr  = disabled ? " disabled" : ' onclick="buyNokos(\'' + key + '\', \'' + c.country_name.replace(/'/g, "\\'") + '\', ' + c.price + ')"';
     const btnLabel = stock === 0 ? "Habis" : "Beli";
     return '<div class="card" style="padding:12px 14px;display:flex;align-items:center;gap:10px">' +
       '<span style="font-size:1.375rem;line-height:1;flex-shrink:0">' + (c.flag || "\uD83C\uDF0D") + '</span>' +
       '<div style="min-width:0;flex:1">' +
-        '<div style="font-size:.875rem;font-weight:700;color:#e2e8f0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + c.country_name + '</div>' +
+        '<div style="font-size:.875rem;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + c.country_name + '</div>' +
         '<div style="display:flex;align-items:center;gap:6px;margin-top:2px">' +
-          '<span class="tm" style="font-size:.8125rem;color:#34d399">' + formatRupiah(c.price) + '</span>' +
+          '<span class="tm" style="font-size:.8125rem;color:var(--ok)">' + formatRupiah(c.price) + '</span>' +
           badge +
         '</div>' +
       '</div>' +
@@ -795,7 +795,7 @@ window.buyNokos = async function(countryKey, countryName, price) {
   hideError();
   const ok = await Dialog.confirm(
     "Konfirmasi Pembelian",
-    "Beli <strong style='color:#e2e8f0'>" + countryName + "</strong> seharga <strong style='color:#34d399'>" + formatRupiah(price) + "</strong>?"
+    "Beli <strong style='color:var(--text)'>" + countryName + "</strong> seharga <strong style='color:var(--ok)'>" + formatRupiah(price) + "</strong>?"
   );
   if (!ok) return;
   try {
@@ -879,18 +879,18 @@ function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initia
   const container = document.getElementById("active-orders-container");
   const card = document.createElement("div");
   card.id = "order-card-" + orderId;
-  card.className = "card fu";
+  card.className = "ocard fu";
   card.style.cssText = "padding:14px;flex-shrink:0;width:calc(100vw - 72px);max-width:328px;scroll-snap-align:start";
   card.innerHTML =
     '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">' +
       '<div style="min-width:0;flex:1">' +
         '<div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">' +
-          '<span style="width:6px;height:6px;border-radius:50%;background:#10b981;display:inline-block;flex-shrink:0"></span>' +
+          '<span style="width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block;flex-shrink:0"></span>' +
           '<span class="tl">Order Aktif</span>' +
-          (price ? '<span style="font-size:.625rem;font-weight:600;color:#34d399;background:var(--green-dim);border:1px solid var(--green-bdr);padding:1px 6px;border-radius:20px">' + formatRupiah(price) + '</span>' : '') +
+          (price ? '<span style="font-size:.625rem;font-weight:600;color:var(--ok);background:var(--ok-dim);border:1px solid var(--ok-bdr);padding:1px 6px;border-radius:20px">' + formatRupiah(price) + '</span>' : '') +
         '</div>' +
-        '<div style="font-family:\'Geist Mono\',monospace;font-size:.9375rem;font-weight:700;color:#f1f5f9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + phoneNumber + '</div>' +
-        '<div style="font-size:.625rem;color:#475569;margin-top:1px">' + (countryName || "") + '</div>' +
+        '<div style="font-family:\'Geist Mono\',monospace;font-size:.9375rem;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + phoneNumber + '</div>' +
+        '<div style="font-size:.625rem;color:var(--text3);margin-top:1px">' + (countryName || "") + '</div>' +
       '</div>' +
       '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0">' +
         '<button onclick="copyOrderNumber(\'' + phoneNumber + '\')" class="btn btn-xs btn-sky"><i class="fa-regular fa-copy" style="font-size:10px"></i></button>' +
@@ -903,7 +903,7 @@ function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initia
     // Kotak OTP � selalu tampil, berubah saat OTP masuk
     '<div id="otp-display-' + orderId + '" style="background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px">' +
       '<span style="font-size:.5625rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap"><i class="fa-solid fa-key" style="margin-right:3px"></i>OTP</span>' +
-      '<span id="otp-val-' + orderId + '" style="font-size:.8125rem;color:#334155;font-style:italic">' +
+      '<span id="otp-val-' + orderId + '" style="font-size:.8125rem;color:var(--text3);font-style:italic">' +
         '<i class="fa-solid fa-spinner fa-spin" style="font-size:10px;margin-right:4px"></i>Menunggu OTP...' +
       '</span>' +
     '</div>' +
@@ -915,7 +915,7 @@ function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initia
         '<i class="fa-solid fa-rotate-right" style="font-size:11px"></i> ' +
         '<span id="resend-txt-' + orderId + '">Kirim Ulang OTP</span>' +
       '</button>' +
-      '<button id="cancel-btn-' + orderId + '" class="btn btn-ghost btn-full" style="display:none;height:34px;font-size:.75rem;color:#fb7185" onclick="cancelOrderById(\'' + orderId + '\')">' +
+      '<button id="cancel-btn-' + orderId + '" class="btn btn-ghost btn-full" style="display:none;height:34px;font-size:.75rem;color:var(--err)" onclick="cancelOrderById(\'' + orderId + '\')">' +
         '<i class="fa-solid fa-rotate-left" style="font-size:10px"></i> Batalkan & Refund' +
       '</button>' +
     '</div>';
@@ -1183,13 +1183,13 @@ function applyOrderSnapshot(orderId, o) {
     const otpEl = document.getElementById("otp-display-" + orderId);
     const otpVal = document.getElementById("otp-val-" + orderId);
     if (otpEl) {
-      otpEl.style.background = "var(--green-dim)";
-      otpEl.style.borderColor = "var(--green-bdr)";
+      otpEl.classList.add("has-otp");
+      otpEl.style.borderColor = "var(--ok-bdr)";
       const otpLabel = otpEl.querySelector('.tl') || otpEl.querySelector('span');
-      if (otpLabel) otpLabel.style.color = "var(--g-text)";
+      if (otpLabel) otpLabel.style.color = "var(--ok)";
     }
     if (otpVal) {
-      otpVal.style.fontFamily = "'Geist Mono',monospace";
+      otpVal.style.fontFamily = "var(--mono)";
       otpVal.style.fontSize = "1.375rem";
       otpVal.style.color = "#6ee7b7";
       otpVal.style.letterSpacing = ".18em";
@@ -1536,7 +1536,7 @@ function renderPaymentInstructions(deposit) {
         <div style="display:flex;justify-content:space-between;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:8px">
           <div>
             <div style="font-size:.5625rem;font-weight:700;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px">Total dibayar</div>
-            <div style="font-family:var(--mono);font-size:1rem;font-weight:700;color:var(--g-text)">${formatRupiah(deposit.total_payment || deposit.amount)}</div>
+            <div style="font-family:var(--mono);font-size:1rem;font-weight:700;color:var(--ok)">${formatRupiah(deposit.total_payment || deposit.amount)}</div>
           </div>
         </div>
         <div style="font-size:.7rem;color:var(--text3);text-align:center">
@@ -1574,7 +1574,7 @@ function renderPaymentInstructions(deposit) {
         </div>
         <div style="background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:13px;margin-bottom:10px">
           <div style="font-size:.5625rem;font-weight:700;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px">Total dibayar</div>
-          <div style="font-family:var(--mono);font-size:1.25rem;font-weight:700;color:var(--g-text)">${formatRupiah(deposit.total_payment || deposit.amount)}</div>
+          <div style="font-family:var(--mono);font-size:1.25rem;font-weight:700;color:var(--ok)">${formatRupiah(deposit.total_payment || deposit.amount)}</div>
         </div>
         <div style="font-size:.75rem;color:var(--text3);text-align:center">
           <i class="fa-solid fa-clock" style="margin-right:3px"></i>
@@ -1590,7 +1590,7 @@ function renderPaymentInstructions(deposit) {
       <div style="text-align:center;padding:16px">
         <div style="font-size:.8125rem;color:var(--text2);margin-bottom:12px">Klik tombol di bawah untuk melanjutkan pembayaran di aplikasi e-wallet.</div>
         <div style="font-size:.75rem;color:var(--text3);margin-bottom:4px">Total dibayar</div>
-        <div style="font-family:var(--mono);font-size:1.125rem;font-weight:700;color:var(--g-text);margin-bottom:14px">${formatRupiah(deposit.total_payment || deposit.amount)}</div>
+        <div style="font-family:var(--mono);font-size:1.125rem;font-weight:700;color:var(--ok);margin-bottom:14px">${formatRupiah(deposit.total_payment || deposit.amount)}</div>
         <a href="${redirectUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full btn-h" style="text-decoration:none">
           <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:12px"></i> Lanjut ke ${deposit.gateway_payment_method_name || 'E-Wallet'}
         </a>
@@ -1722,11 +1722,11 @@ function renderNotifCarousel() {
     '<div class="fu" style="display:flex;align-items:flex-start;gap:10px;background:'+cfg.bg+';border:1px solid '+cfg.bdr+';border-radius:10px;padding:10px 12px">' +
       '<i class="fa-solid '+cfg.icon+'" style="color:'+cfg.color+';font-size:14px;margin-top:1px;flex-shrink:0"></i>' +
       '<div style="min-width:0;flex:1">' +
-        '<div style="font-size:.8125rem;font-weight:700;color:#e2e8f0;margin-bottom:2px">'+n.title+'</div>' +
-        '<div style="font-size:.75rem;color:#94a3b8;line-height:1.45">'+n.message+'</div>' +
+        '<div style="font-size:.8125rem;font-weight:700;color:var(--text);margin-bottom:2px">'+n.title+'</div>' +
+        '<div style="font-size:.75rem;color:var(--text2);line-height:1.45">'+n.message+'</div>' +
         dots +
       '</div>' +
-      '<button onclick="dismissNotif()" style="background:none;border:none;cursor:pointer;color:#475569;font-size:14px;padding:0;flex-shrink:0;margin-top:-1px;line-height:1" title="Tutup notifikasi"><i class="fa-solid fa-xmark"></i></button>' +
+      '<button onclick="dismissNotif()" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;padding:0;flex-shrink:0;margin-top:-1px;line-height:1" title="Tutup notifikasi"><i class="fa-solid fa-xmark"></i></button>' +
     '</div>';
   requestAnimationFrame(updateScrollPadding);
 }
@@ -1756,7 +1756,7 @@ async function setupNotificationsListener() {
       .limitToLast(20)
       .once("value");
     _notifItems = [];
-    snap.forEach(child => _notifItems.push({ id: child.key, ...child.val() }));
+    snap.forEach(child => { _notifItems.push({ id: child.key, ...child.val() }); });
     _notifItems.sort((a, b) => Number(b.created_at || 0) - Number(a.created_at || 0));
     _notifIndex = 0;
     renderNotifCarousel();

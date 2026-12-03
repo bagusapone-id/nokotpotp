@@ -615,7 +615,7 @@ router.get('/notifications', authAdmin, async (req, res) => {
   try {
     const snap = await db.ref('notifications').orderByChild('created_at').limitToLast(100).once('value');
     const items = [];
-    if (snap.exists()) snap.forEach(c => items.push({ id: c.key, ...c.val() }));
+    if (snap.exists()) snap.forEach(c => { items.push({ id: c.key, ...c.val() }); });
     items.sort((a, b) => b.created_at - a.created_at);
     return res.status(200).json({ success: true, notifications: items });
   } catch (err) {
