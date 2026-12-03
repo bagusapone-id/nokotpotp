@@ -44,6 +44,9 @@
       --text3:#484f58;
       --mono:'Outfit',sans-serif;
 
+      /* ── Purple (referral) ── */
+      --purple:#a371f7;--purple-dim:rgba(163,113,247,.12);--purple-bdr:rgba(163,113,247,.28);
+
       /* ── Alias untuk kompatibilitas user-panel.js ── */
       --ok:var(--g-text);
       --ok-dim:var(--g-dim);
@@ -396,6 +399,55 @@
     /* ── Tab pill (generic) ── */
     .tab-pill{flex:1;height:30px;border-radius:30px;font-size:.75rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:all .12s;border:1px solid transparent;background:transparent;color:var(--text3)}
     .tab-pill.active{background:var(--s2);border-color:var(--line2);color:var(--text)}
+
+    /* ── Referral panel (inlined from referral.html) ── */
+    #referral-panel{padding:18px 0 28px}
+    #referral-panel .rp-hero{padding:8px 18px 22px}
+    #referral-panel .rp-hero-h1{font-size:1.875rem;font-weight:900;color:var(--text);letter-spacing:-.04em;line-height:1.05;margin-bottom:8px}
+    #referral-panel .rp-hero-h1 em{color:var(--purple);font-style:normal}
+    #referral-panel .rp-hero-sub{font-size:.8125rem;color:var(--text2);line-height:1.6;max-width:280px;margin-bottom:12px}
+    #referral-panel .rp-hero-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--line2);border-radius:20px;background:var(--s2);font-size:.6875rem;font-weight:600;color:var(--text3)}
+    #referral-panel .rp-card{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 18px 12px}
+    #referral-panel .rp-card-title{font-size:.8125rem;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+    #referral-panel .rp-card-title i{color:var(--purple);font-size:12px}
+    #referral-panel .rp-code-box{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:var(--s2);margin-bottom:9px}
+    #referral-panel .rp-code-label{font-size:.5625rem;font-weight:700;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+    #referral-panel .rp-code-value{font-size:.9375rem;font-weight:700;color:var(--purple);letter-spacing:.03em}
+    #referral-panel .rp-link-box{padding:10px 12px;border:1px dashed var(--line2);border-radius:9px;background:var(--s2);color:var(--text2);font-size:.6875rem;line-height:1.5;overflow-wrap:anywhere;margin-bottom:9px}
+    #referral-panel .rp-copy-feedback{min-height:16px;margin-top:6px;text-align:center;color:var(--text3);font-size:.6875rem}
+    #referral-panel .rp-btn-purple{height:40px;padding:0 14px;background:var(--purple-dim);border:1px solid var(--purple-bdr);color:var(--purple);border-radius:9px;font-size:.8125rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;cursor:pointer}
+    #referral-panel .rp-btn-primary{height:40px;padding:0 14px;background:var(--g-text);border:none;color:#0d1117;border-radius:9px;font-size:.8125rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;cursor:pointer;text-decoration:none}
+    #referral-panel .rp-btn-sm{height:32px;padding:0 11px;font-size:.75rem;border-radius:7px;background:var(--s2);border:1px solid var(--line);color:var(--text2);display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+    #referral-panel .rp-btn-sm:disabled{opacity:.35;pointer-events:none}
+    #referral-panel .rp-btn-purple:disabled{opacity:.35;pointer-events:none}
+    #referral-panel .rp-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 18px;margin-bottom:12px}
+    #referral-panel .rp-stat-card{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:13px}
+    #referral-panel .rp-stat-label{font-size:.5625rem;font-weight:700;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+    #referral-panel .rp-stat-label i{color:var(--purple);font-size:10px}
+    #referral-panel .rp-stat-value{font-size:1rem;font-weight:700;color:var(--text);letter-spacing:-.03em}
+    #referral-panel .rp-stat-value.accent{color:var(--purple)}
+    #referral-panel .rp-error-msg{display:none;margin:0 18px 12px;padding:10px 12px;border:1px solid var(--rose-bdr);border-radius:9px;background:var(--rose-dim);color:#ffa198;font-size:.8125rem}
+    #referral-panel .rp-code-inp{width:100%;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:9px;outline:0;background:var(--s2);color:var(--text);font-size:.875rem;font-weight:600;text-transform:uppercase;transition:border-color .15s}
+    #referral-panel .rp-code-inp:focus{border-color:var(--purple-bdr)}
+    #referral-panel .rp-history-item{padding:11px 0;border-bottom:1px solid var(--line)}
+    #referral-panel .rp-history-item:last-child{padding-bottom:0;border-bottom:0}
+    #referral-panel .rp-empty{text-align:center;padding:16px 8px;color:var(--text3);font-size:.75rem}
+    #referral-panel .rp-sim-table{width:100%;border-collapse:collapse;font-size:.75rem}
+    #referral-panel .rp-sim-table th,#referral-panel .rp-sim-table td{padding:8px 6px;border-bottom:1px solid var(--line)}
+    #referral-panel .rp-sim-table th{color:var(--text2);font-weight:600;text-align:left}
+    #referral-panel .rp-sim-table td:last-child{color:var(--purple);font-weight:700;text-align:right}
+    #referral-panel .rp-sim-table tr:last-child td{border-bottom:0}
+    #referral-panel .rp-sim-note{margin:8px 0 0;color:var(--text3);font-size:.6875rem;line-height:1.5}
+    #referral-panel .rp-access-state{padding:40px 18px;display:flex;flex-direction:column;align-items:center;text-align:center}
+    #referral-panel .rp-access-card{width:100%;padding:22px 18px;border:1px solid var(--line);border-radius:14px;background:var(--s1)}
+    #referral-panel .rp-access-icon{width:46px;height:46px;margin:0 auto 13px;display:grid;place-items:center;border:1px solid var(--purple-bdr);border-radius:13px;background:var(--purple-dim);color:var(--purple);font-size:19px}
+    #referral-panel .rp-access-icon.is-error{border-color:var(--rose-bdr);background:var(--rose-dim);color:var(--rose)}
+    #referral-panel[hidden]{display:none!important}
+    /* bottom nav button style (matches anchor style) */
+    .bottom-nav button{flex:1;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text3);background:transparent;border:none;font-size:.5rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:color .15s,background .15s;border-radius:30px}
+    .bottom-nav button i{font-size:17px}
+    .bottom-nav button.active{background:var(--s2);color:var(--text)}
+    .bottom-nav button.active i{color:var(--g-text)}
   </style>
 </head>
 <body>
@@ -639,15 +691,138 @@
       </div>
     </section>
 
+    <!-- ══════════════════════════════════════
+         REFERRAL PANEL (inline from /referral)
+    ══════════════════════════════════════ -->
+    <section id="referral-panel" hidden>
+
+      <!-- Loading state -->
+      <div id="idx-referral-loading" class="rp-access-state" style="min-height:200px">
+        <div style="display:flex;gap:5px">
+          <span style="width:5px;height:5px;border-radius:50%;background:var(--g-text);animation:sp .9s ease-in-out infinite"></span>
+          <span style="width:5px;height:5px;border-radius:50%;background:var(--g-text);animation:sp .9s ease-in-out .18s infinite"></span>
+          <span style="width:5px;height:5px;border-radius:50%;background:var(--g-text);animation:sp .9s ease-in-out .36s infinite"></span>
+        </div>
+      </div>
+
+      <!-- Locked / error state -->
+      <div id="idx-referral-locked" class="rp-access-state" hidden>
+        <div class="rp-access-card">
+          <div id="idx-referral-access-icon" class="rp-access-icon" aria-hidden="true"></div>
+          <h2 id="idx-referral-access-title" style="margin:0 0 7px;font-size:1rem;color:var(--text)">Undang teman belum tersedia</h2>
+          <p id="idx-referral-access-message" style="margin:0;color:var(--text2);font-size:.8125rem;line-height:1.6">Fitur ini tersedia setelah minimal satu deposit berhasil dibayar.</p>
+        </div>
+      </div>
+
+      <!-- Main content -->
+      <div id="idx-referral-content" hidden>
+
+        <!-- Hero -->
+        <div class="rp-hero">
+          <h2 class="rp-hero-h1">Ajak teman.<br/>Dapat <em>50%</em>.</h2>
+          <p class="rp-hero-sub">Setiap deposit teman yang berhasil memberimu komisi ke saldo. Makin banyak teman, makin banyak komisi.</p>
+          <span class="rp-hero-pill"><i class="fa-solid fa-infinity" style="font-size:10px"></i> Tanpa batas jumlah deposit</span>
+        </div>
+
+        <div class="h-line"></div>
+
+        <!-- Komisi bisa ditarik -->
+        <div class="rp-card">
+          <div class="rp-card-title"><i class="fa-solid fa-wallet"></i> Komisi bisa ditarik</div>
+          <p style="margin:0 0 12px;font-size:.8125rem;color:var(--text2);line-height:1.6">Komisi masuk ke saldo utama dan bisa ditarik. Minimal penarikan Rp 15.000; akses tersedia setelah deposit berhasil dibayar.</p>
+          <a class="rp-btn-primary" href="/withdrawal">
+            <i class="fa-solid fa-arrow-right" style="font-size:11px"></i> Buka tarik saldo
+          </a>
+        </div>
+
+        <!-- Kode undangan -->
+        <div class="rp-card">
+          <div class="rp-card-title"><i class="fa-solid fa-ticket"></i> Kode undanganmu</div>
+          <div class="rp-code-box">
+            <div>
+              <div class="rp-code-label">Kode referral</div>
+              <strong id="idx-referral-code-display" class="rp-code-value">Memuat...</strong>
+            </div>
+            <button id="idx-copy-code-btn" class="rp-btn-sm" type="button" disabled>
+              <i class="fa-regular fa-copy" style="font-size:11px"></i> Salin kode
+            </button>
+          </div>
+          <div id="idx-invite-link" class="rp-link-box">Memuat link undangan...</div>
+          <button id="idx-copy-link-btn" class="rp-btn-purple" type="button" disabled>
+            <i class="fa-solid fa-link" style="font-size:11px"></i> Salin link undangan
+          </button>
+          <div id="idx-copy-message" class="rp-copy-feedback" role="status"></div>
+        </div>
+
+        <!-- Klaim kode -->
+        <div id="idx-claim-referral-card" class="rp-card" style="display:none">
+          <div class="rp-card-title"><i class="fa-solid fa-link"></i> Sudah daftar tanpa kode?</div>
+          <p style="margin:0 0 11px;font-size:.8125rem;color:var(--text2);line-height:1.55">Kaitkan kode teman satu kali. Komisi berlaku untuk deposit sukses setelah kode terhubung.</p>
+          <form id="idx-claim-referral-form" style="display:flex;flex-direction:column;gap:9px">
+            <input id="idx-claim-referral-code" class="rp-code-inp" type="text" placeholder="RATUPXXXXX" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="idxValidateClaimCode()"/>
+            <div id="idx-claim-referral-status" role="status" style="display:none;font-size:.6875rem"></div>
+            <button id="idx-claim-referral-submit" class="rp-btn-purple" type="submit" disabled>
+              <i class="fa-solid fa-check" style="font-size:11px"></i> Kaitkan kode
+            </button>
+          </form>
+        </div>
+
+        <!-- Error -->
+        <div id="idx-referral-error" class="rp-error-msg" role="alert"></div>
+
+        <!-- Stats -->
+        <div class="rp-stats-grid">
+          <div class="rp-stat-card">
+            <div class="rp-stat-label"><i class="fa-solid fa-user-group"></i> Teman</div>
+            <div id="idx-invited-count" class="rp-stat-value">—</div>
+          </div>
+          <div class="rp-stat-card">
+            <div class="rp-stat-label"><i class="fa-solid fa-coins"></i> Total Komisi</div>
+            <div id="idx-total-earned" class="rp-stat-value accent">—</div>
+          </div>
+        </div>
+
+        <!-- Komisi terbaru -->
+        <div class="rp-card">
+          <div class="rp-card-title"><i class="fa-solid fa-arrow-trend-up"></i> Komisi terbaru</div>
+          <p style="margin:0 0 10px;font-size:.6875rem;color:var(--text3)">Tercatat setelah deposit teman berhasil.</p>
+          <div id="idx-commission-history" style="font-size:.8125rem;color:var(--text2)">Memuat...</div>
+        </div>
+
+        <!-- Daftar teman -->
+        <div class="rp-card">
+          <div class="rp-card-title"><i class="fa-solid fa-people-group"></i> Temanmu</div>
+          <div id="idx-referral-list" style="font-size:.8125rem;color:var(--text2)">Memuat...</div>
+        </div>
+
+        <!-- Simulasi -->
+        <div class="rp-card">
+          <div class="rp-card-title"><i class="fa-solid fa-calculator"></i> Simulasi komisi</div>
+          <table class="rp-sim-table">
+            <thead><tr><th>Deposit teman</th><th style="text-align:right">Komisi 50%</th></tr></thead>
+            <tbody>
+              <tr><td>Rp 5.000</td><td>Rp 2.500</td></tr>
+              <tr><td>Rp 25.000</td><td>Rp 12.500</td></tr>
+              <tr><td>Rp 50.000</td><td>Rp 25.000</td></tr>
+              <tr><td>Rp 100.000</td><td>Rp 50.000</td></tr>
+              <tr><td>Dan seterusnya</td><td>50% dari deposit</td></tr>
+            </tbody>
+          </table>
+          <p class="rp-sim-note">Semua nominal deposit teman yang sukses mendapat komisi 50%, tanpa batas jumlah deposit.</p>
+        </div>
+
+      </div><!-- /idx-referral-content -->
+    </section><!-- /referral-panel -->
+
   </div>
 
   <!-- Bottom nav floating pill -->
   <nav class="bottom-nav" aria-label="Navigasi utama">
     <div class="nav-pill">
-      <a href="/beranda" class="active" aria-current="page" data-user-section="shop"><i class="fa-solid fa-house"></i><span>Beranda</span></a>
+      <button class="active" data-user-section="shop" onclick="switchMainTab('shop')"><i class="fa-solid fa-house"></i><span>Beranda</span></button>
       <a href="/riwayat" data-user-section="history"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat</span></a>
       <a href="/withdrawal"><i class="fa-solid fa-wallet"></i><span>Tarik</span></a>
-      <a href="/referral"><i class="fa-solid fa-user-group"></i><span>Referral</span></a>
+      <button data-user-section="referral" onclick="switchMainTab('referral')"><i class="fa-solid fa-user-group"></i><span>Referral</span></button>
       <a href="/profil" data-user-section="profile"><i class="fa-solid fa-user"></i><span>Profil</span></a>
     </div>
   </nav>

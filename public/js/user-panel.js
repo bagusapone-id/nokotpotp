@@ -1,4 +1,4 @@
-// =============================================
+﻿// =============================================
 // USER PANEL
 // =============================================
 
@@ -814,6 +814,9 @@ function getUserSectionFromPath(pathname) {
 }
 
 function switchUserSection(section, updateUrl = true) {
+  // Hide referral panel whenever navigating via the existing section system
+  const rp = document.getElementById("referral-panel");
+  if (rp) rp.hidden = true;
   const sections = {
     shop: document.getElementById("shop-section"),
     history: document.getElementById("history-section"),
@@ -1708,10 +1711,7 @@ function updateDepositPreview(amount) {
 function updateDepositBonusIndicators() {
   document.querySelectorAll('.deposit-chip-bonus').forEach(label => {
     if (window._depositBonusEligible === null) {
-      label.hidden = false;
-      label.textContent = window._depositBonusEligibilityError
-        ? 'cek gagal'
-        : `+${label.dataset.bonusRate}%`;
+      label.hidden = true;  // hide saat loading, bukan tampil
       return;
     }
     if (window._depositBonusEligible !== true) {
@@ -2152,3 +2152,284 @@ async function setupNotificationsListener() {
     showError("Gagal memuat notifikasi: " + error.message);
   }
 }
+
+// =============================================
+// INLINE REFERRAL PANEL (Task 2)
+// =============================================
+
+let idxReferralDataLoaded = false;
+let idxReferralDataLoading = false;
+let idxClaimValidationSequence = 0;
+let idxClaimValidationTimer = null;
+let idxClaimCodeValid = false;
+const idxReferralLiveData = { code: '', earnings: {}, referrals: {}, attribution: null };
+
+function rpFmt(amount) {
+  return `Rp ${Number(amount || 0).toLocaleString('id-ID')}`;
+}
+function rpDate(timestamp) {
+  const d = new Date(timestamp);
+  return Number.isNaN(d.getTime()) ? '-' : d.toLocaleString('id-ID');
+}
+
+window.switchMainTab = function(tab) {
+  const shopSection = document.getElementById('shop-section');
+  const referralPanel = document.getElementById('referral-panel');
+  const historySection = document.getElementById('history-section');
+  const profileSection = document.getElementById('profile-section');
+
+  // Hide all sections
+  if (shopSection) shopSection.hidden = true;
+  if (referralPanel) referralPanel.hidden = true;
+  if (historySection) historySection.hidden = true;
+  if (profileSection) profileSection.hidden = true;
+
+  // Update bottom nav active state
+  document.querySelectorAll('.bottom-nav [data-user-section]').forEach(el => {
+    const isActive = el.dataset.userSection === tab;
+    el.classList.toggle('active', isActive);
+    if (isActive) el.setAttribute('aria-current', 'page');
+    else el.removeAttribute('aria-current');
+  });
+
+  if (tab === 'referral') {
+    if (referralPanel) referralPanel.hidden = false;
+    // Reset URL to /beranda (referral is inline, not a separate page)
+    if (window.location.pathname !== '/beranda' && window.location.pathname !== '/') {
+      window.history.pushState(null, '', '/beranda' + window.location.search);
+    }
+    const scrollArea = document.getElementById('app-scroll-area');
+    if (scrollArea) scrollArea.scrollTop = 0;
+    if (!idxReferralDataLoaded && !idxReferralDataLoading && currentUser) {
+      idxLoadReferralData(currentUser);
+    }
+  } else if (tab === 'shop') {
+    if (shopSection) shopSection.hidden = false;
+    // Also update the existing section system
+    if (typeof switchUserSection === 'function') {
+      // avoid double-hiding — just handle nav URL
+      if (window.location.pathname !== '/beranda') {
+        window.history.pushState(null, '', '/beranda' + window.location.search);
+      }
+    }
+    const scrollArea = document.getElementById('app-scroll-area');
+    if (scrollArea) scrollArea.scrollTop = 0;
+  }
+};
+
+async function idxLoadReferralData(user) {
+  if (idxReferralDataLoading) return;
+  idxReferralDataLoading = true;
+
+  document.getElementById('idx-referral-loading').hidden = false;
+  document.getElementById('idx-referral-locked').hidden = true;
+  document.getElementById('idx-referral-content').hidden = true;
+
+  try {
+    const res = await apiFetch('/api/user/referrals');
+    const data = await safeJson(res);
+    if (!res.ok) {
+      const needsDeposit = res.status === 403 && data.error === 'SUCCESSFUL_DEPOSIT_REQUIRED';
+      idxShowReferralAccessMsg(data.message || 'Gagal memuat data referral.', needsDeposit ? 'locked' : 'error');
+      return;
+    }
+
+    idxReferralLiveData.code = data.referral_code;
+    idxReferralLiveData.earnings = Object.fromEntries((data.history || []).map(item => [item.deposit_id, item]));
+    idxReferralLiveData.referrals = Object.fromEntries((data.referrals || []).map(item => [item.user_id, item]));
+    idxReferralLiveData.attribution = data.can_claim_referral ? null : true;
+
+    document.getElementById('idx-referral-loading').hidden = true;
+    document.getElementById('idx-referral-locked').hidden = true;
+    document.getElementById('idx-referral-content').hidden = false;
+
+    idxRenderReferralData();
+    idxReferralDataLoaded = true;
+  } catch (err) {
+    idxShowReferralAccessMsg(err.message || 'Terjadi kesalahan saat memuat data referral.', 'error');
+  } finally {
+    idxReferralDataLoading = false;
+  }
+}
+
+function idxShowReferralAccessMsg(message, state) {
+  document.getElementById('idx-referral-loading').hidden = true;
+  document.getElementById('idx-referral-content').hidden = true;
+  document.getElementById('idx-referral-locked').hidden = false;
+  const icon = document.getElementById('idx-referral-access-icon');
+  icon.classList.toggle('is-error', state === 'error');
+  const i = document.createElement('i');
+  i.className = state === 'locked' ? 'fa-solid fa-lock' : 'fa-solid fa-circle-exclamation';
+  icon.replaceChildren(i);
+  document.getElementById('idx-referral-access-title').textContent =
+    state === 'locked' ? 'Undang teman belum tersedia' : 'Akses referral gagal diperiksa';
+  document.getElementById('idx-referral-access-message').textContent = message;
+}
+
+function idxRenderReferralData() {
+  const code = idxReferralLiveData.code;
+  if (typeof code === 'string' && code) {
+    const inviteLink = `${window.location.origin}/daftar?ref=${encodeURIComponent(code)}`;
+    document.getElementById('idx-referral-code-display').textContent = code;
+    document.getElementById('idx-invite-link').textContent = inviteLink;
+    const copyLinkBtn = document.getElementById('idx-copy-link-btn');
+    const copyCodeBtn = document.getElementById('idx-copy-code-btn');
+    copyLinkBtn.disabled = false;
+    copyCodeBtn.disabled = false;
+    copyLinkBtn.onclick = () => idxCopyText(inviteLink, 'Link undangan berhasil disalin.');
+    copyCodeBtn.onclick = () => idxCopyText(code, 'Kode referral berhasil disalin.');
+  }
+
+  const history = Object.entries(idxReferralLiveData.earnings || {})
+    .map(([id, e]) => ({ deposit_id: id, ...e }))
+    .sort((a, b) => Number(b.created_at || 0) - Number(a.created_at || 0));
+  const referrals = Object.entries(idxReferralLiveData.referrals || {})
+    .map(([id, r]) => ({ user_id: id, ...r }))
+    .sort((a, b) => Number(b.joined_at || 0) - Number(a.joined_at || 0));
+
+  document.getElementById('idx-invited-count').textContent = referrals.length;
+  document.getElementById('idx-total-earned').textContent = rpFmt(
+    history.reduce((total, e) => total + (Number(e.commission) || 0), 0)
+  );
+  document.getElementById('idx-claim-referral-card').style.display =
+    idxReferralLiveData.attribution ? 'none' : 'block';
+
+  idxRenderCommissionHistory(history);
+  idxRenderReferralList(referrals);
+}
+
+function idxRenderCommissionHistory(history) {
+  const container = document.getElementById('idx-commission-history');
+  if (!history.length) {
+    container.innerHTML = '<div class="rp-empty">Belum ada komisi. Bagikan link undanganmu untuk mulai mengajak teman.</div>';
+    return;
+  }
+  container.replaceChildren(...history.map(entry => {
+    const row = document.createElement('div');
+    row.className = 'rp-history-item';
+    const name = document.createElement('div');
+    name.style.cssText = 'font-weight:700;color:#e2e8f0;margin-bottom:4px';
+    name.textContent = entry.referred_username || 'Teman';
+    const detail = document.createElement('div');
+    detail.style.cssText = 'font-size:.6875rem;color:var(--text3)';
+    detail.textContent = `Deposit ${rpFmt(entry.deposit_amount)} · ${rpDate(entry.created_at)}`;
+    const amount = document.createElement('div');
+    amount.style.cssText = 'margin-top:5px;font-weight:700;color:#d8b4fe;font-size:.8125rem';
+    amount.textContent = `+${rpFmt(entry.commission)}`;
+    row.append(name, detail, amount);
+    return row;
+  }));
+}
+
+function idxRenderReferralList(referrals) {
+  const container = document.getElementById('idx-referral-list');
+  if (!referrals.length) {
+    container.innerHTML = '<div class="rp-empty">Belum ada teman yang bergabung melalui link undanganmu.</div>';
+    return;
+  }
+  container.replaceChildren(...referrals.map(r => {
+    const row = document.createElement('div');
+    row.className = 'rp-history-item';
+    const name = document.createElement('div');
+    name.style.cssText = 'font-weight:700;color:#e2e8f0;margin-bottom:4px';
+    name.textContent = r.username || 'Teman';
+    const joined = document.createElement('div');
+    joined.style.cssText = 'font-size:.6875rem;color:var(--text3)';
+    joined.textContent = `Bergabung ${rpDate(r.joined_at)}`;
+    row.append(name, joined);
+    return row;
+  }));
+}
+
+async function idxCopyText(text, successMsg) {
+  const msgEl = document.getElementById('idx-copy-message');
+  try {
+    await navigator.clipboard.writeText(text);
+    msgEl.textContent = successMsg;
+  } catch {
+    msgEl.textContent = 'Gagal menyalin otomatis. Salin teks yang tampil di atas.';
+  }
+}
+
+window.idxValidateClaimCode = function() {
+  const input = document.getElementById('idx-claim-referral-code');
+  const status = document.getElementById('idx-claim-referral-status');
+  const submitBtn = document.getElementById('idx-claim-referral-submit');
+  const code = input.value.trim().toUpperCase();
+  input.value = code;
+  idxClaimCodeValid = false;
+  const reqId = ++idxClaimValidationSequence;
+  clearTimeout(idxClaimValidationTimer);
+
+  if (!code) {
+    status.textContent = '';
+    status.style.display = 'none';
+    submitBtn.disabled = true;
+    return;
+  }
+  if (!/^RATU[A-HJ-NP-Z2-9]{5}$/.test(code)) {
+    status.textContent = 'Format kode harus RATU + 5 karakter.';
+    status.style.color = '#fb7185';
+    status.style.display = 'block';
+    submitBtn.disabled = true;
+    return;
+  }
+
+  status.textContent = 'Memeriksa kode referral...';
+  status.style.color = '#fbbf24';
+  status.style.display = 'block';
+  submitBtn.disabled = true;
+
+  idxClaimValidationTimer = setTimeout(async () => {
+    try {
+      const response = await fetch('/api/register/validate-referral-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ referralCode: code }),
+      });
+      const data = await response.json();
+      if (reqId !== idxClaimValidationSequence) return;
+      if (!response.ok) throw new Error(data.message || 'Gagal memeriksa kode referral.');
+      idxClaimCodeValid = Boolean(data.valid);
+      status.textContent = data.message;
+      status.style.color = idxClaimCodeValid ? '#c084fc' : '#fb7185';
+    } catch (err) {
+      if (reqId !== idxClaimValidationSequence) return;
+      idxClaimCodeValid = false;
+      status.textContent = err.message || 'Gagal memeriksa kode referral.';
+      status.style.color = '#fb7185';
+    }
+    status.style.display = 'block';
+    submitBtn.disabled = !idxClaimCodeValid;
+  }, 300);
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('idx-claim-referral-form');
+  if (form) {
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!idxClaimCodeValid || !currentUser) return;
+      const btn = document.getElementById('idx-claim-referral-submit');
+      const status = document.getElementById('idx-claim-referral-status');
+      btn.disabled = true;
+      try {
+        const res = await apiFetch('/api/user/referrals/claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ referralCode: document.getElementById('idx-claim-referral-code').value }),
+        });
+        const data = await safeJson(res);
+        if (!res.ok) throw new Error(data.message || 'Gagal mengaitkan kode referral.');
+        status.textContent = 'Kode referral berhasil dikaitkan.';
+        status.style.color = '#c084fc';
+        idxClaimCodeValid = false;
+        document.getElementById('idx-claim-referral-code').value = '';
+      } catch (err) {
+        status.textContent = err.message || 'Gagal mengaitkan kode referral.';
+        status.style.color = '#fb7185';
+        btn.disabled = !idxClaimCodeValid;
+      }
+    });
+  }
+});
