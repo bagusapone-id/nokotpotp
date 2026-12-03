@@ -52,8 +52,7 @@ const PAGE_METADATA = Object.freeze({
     description: 'Kelola permintaan penarikan saldo dari akun Ratu Nokos.',
     keywords: 'penarikan saldo Ratu Nokos, tarik saldo',
     name: 'Penarikan',
-  },
-  '/admin': {
+  },  '/admin': {
     title: 'Administrasi | Ratu Nokos',
     description: 'Halaman administrasi internal Ratu Nokos.',
     keywords: 'administrasi Ratu Nokos',

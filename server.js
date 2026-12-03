@@ -88,6 +88,7 @@ app.get('/login', serveSeoPage('index.html', '/login'));
 app.get('/beranda', serveSeoPage('index.html', '/beranda'));
 app.get('/riwayat', serveSeoPage('index.html', '/riwayat'));
 app.get('/profil', serveSeoPage('index.html', '/profil'));
+app.get('/tarik', serveSeoPage('index.html', '/withdrawal'));
 app.get('/', serveSeoPage('index.html', '/'));
 app.get(['/withdrawal.html', '/public/withdrawal.html'], redirectToPath('/withdrawal'));
 app.get(['/referral.html', '/public/referral.html'], redirectToPath('/referral'));
