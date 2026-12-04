@@ -1262,6 +1262,7 @@ function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initia
   if (initialStatus === "OTP_REQUESTED") {
     document.getElementById("req-btn-" + orderId).style.display = "none";
     document.getElementById("resend-btn-" + orderId).style.display = "flex";
+    orderStates[orderId].cooldownStarted = true;
     startResendCooldownFor(orderId, 300);
   } else {
     document.getElementById("req-btn-" + orderId).style.display = "flex";
@@ -1357,7 +1358,10 @@ function startAutoOtpCountdown(orderId) {
     if (cd <= 0) { clearInterval(cdInt); btn.innerHTML = '<i class="fa-solid fa-paper-plane" style="font-size:11px"></i> Request OTP'; }
     else btn.innerHTML = '<i class="fa-solid fa-paper-plane" style="font-size:11px"></i> Request OTP (' + cd + 's)';
   }, 1000);
-  btn.addEventListener("click", () => clearInterval(cdInt), { once: true });
+  btn.addEventListener("click", () => {
+    clearInterval(cdInt);
+    if (s && s.autoOtpTimeout) { clearTimeout(s.autoOtpTimeout); s.autoOtpTimeout = null; }
+  }, { once: true });
   s.autoOtpTimeout = setTimeout(() => {
     clearInterval(cdInt);
     btn.innerHTML = '<i class="fa-solid fa-paper-plane" style="font-size:11px"></i> Request OTP';
@@ -1382,7 +1386,10 @@ window.doRequestOtpFor = async function(orderId) {
         btn.style.display = "none";
         const resendBtn = document.getElementById("resend-btn-" + orderId);
         if (resendBtn) resendBtn.style.display = "flex";
-        startResendCooldownFor(orderId, 300);
+        if (s && !s.cooldownStarted) {
+          s.cooldownStarted = true;
+          startResendCooldownFor(orderId, 300);
+        }
         return;
       }
       showError(data.message || "Gagal meminta OTP.");
@@ -1393,7 +1400,10 @@ window.doRequestOtpFor = async function(orderId) {
     btn.style.display = "none";
     const resendBtn = document.getElementById("resend-btn-" + orderId);
     if (resendBtn) resendBtn.style.display = "flex";
-    startResendCooldownFor(orderId, 300);
+    if (s && !s.cooldownStarted) {
+      s.cooldownStarted = true;
+      startResendCooldownFor(orderId, 300);
+    }
   } catch {
     showError("Koneksi bermasalah.");
     btn.disabled = false;
@@ -1475,7 +1485,11 @@ function applyOrderSnapshot(orderId, o) {
     if (requestButton) requestButton.style.display = "none";
     if (resendButton) {
       resendButton.style.display = "flex";
-      startResendCooldownFor(orderId, 300);
+      // Hanya start cooldown sekali — guard dengan flag otpRequested
+      if (!state.cooldownStarted) {
+        state.cooldownStarted = true;
+        startResendCooldownFor(orderId, 300);
+      }
     }
   }
   if (state && Number.isSafeInteger(Number(o.resend_count))) {
