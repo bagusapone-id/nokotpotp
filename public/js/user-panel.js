@@ -949,10 +949,17 @@ async function setupCountriesAndStockListener() {
     showError("Gagal memuat katalog: " + error.message);
   }
   await loadStockCounts();
+  // Realtime listener di phone_stock_counts — update UI langsung saat stok berubah
+  if (!window._stockCountsListener) {
+    window._stockCountsListener = true;
+    firebaseDB.ref('phone_stock_counts').on('value', () => {
+      loadStockCounts(true); // fromRealtime — baca langsung Firebase
+    });
+  }
   if (!stockRefreshTimer) {
     stockRefreshTimer = setInterval(() => {
       if (document.visibilityState !== "hidden") loadStockCounts();
-    }, 600000);
+    }, 60000); // fallback poll tiap 1 menit
   }
 }
 
@@ -982,20 +989,27 @@ function renderTabButtons() {
   }).join("");
 }
 
-async function loadStockCounts() {
+async function loadStockCounts(fromRealtime = false) {
   if (!currentUser || stockSummaryLoadInProgress) return;
   stockSummaryLoadInProgress = true;
   try {
-    const response = await apiFetch("/api/user/stock-summary");
-    const data = await safeJson(response);
-    if (!response.ok) throw new Error(data.message || "Gagal memuat jumlah stok.");
-    const nextCounts = data.available_counts || {};
+    let nextCounts = {};
+    if (fromRealtime) {
+      // Baca langsung dari Firebase — bypass server cache
+      const snap = await firebaseDB.ref('phone_stock_counts').once('value');
+      nextCounts = snap.val() || {};
+    } else {
+      const response = await apiFetch("/api/user/stock-summary");
+      const data = await safeJson(response);
+      if (!response.ok) throw new Error(data.message || "Gagal memuat jumlah stok.");
+      nextCounts = data.available_counts || {};
+    }
     if (JSON.stringify(nextCounts) !== JSON.stringify(stockCounts)) {
       stockCounts = nextCounts;
       renderCountryList();
     }
     const errorText = document.getElementById("error-banner-text");
-    if (stockSummaryLastError && errorText.textContent === stockSummaryLastError) hideError();
+    if (stockSummaryLastError && errorText && errorText.textContent === stockSummaryLastError) hideError();
     stockSummaryLastError = "";
   } catch (error) {
     const message = "Gagal memperbarui jumlah stok: " + error.message;
@@ -1117,6 +1131,7 @@ window.buyNokos = async function(countryKey, countryName, price) {
     }
     addActiveOrderCard(data.order_id, data.phone_number, data.expires_at, countryName, undefined, price);
     setupBalanceListener();
+    loadStockCounts(); // update indicator stok langsung
   } catch (err) {
     showError("Koneksi bermasalah. Coba lagi.");
   }

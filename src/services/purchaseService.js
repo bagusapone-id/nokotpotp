@@ -115,6 +115,13 @@ async function purchase(uid, username, countryKey) {
 
     // Lock stok
     await db.ref(`phone_stocks/${availableStockKey}/status`).set('LOCKED');
+    // Update phone_stock_counts supaya realtime listener di client ter-trigger
+    const countRef = db.ref(`phone_stock_counts/${countryKey}`);
+    await countRef.transaction(current => {
+      const c = Number.isSafeInteger(Number(current)) ? Number(current) : 0;
+      const next = Math.max(0, c - 1);
+      return next === 0 ? null : next;
+    });
 
     // Buat order
     await db.ref(`orders/${orderId}`).set({
