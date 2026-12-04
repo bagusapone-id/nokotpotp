@@ -114,11 +114,16 @@ async function reserveAvailableStock(countryKey, purchaseId, attempts = 20) {
     }
 
     const statusResult = await stockRef.transaction(current => {
-      if (!current || current.country_key !== countryKey || current.status !== 'AVAILABLE') return;
+      if (current === null) return; // Firebase first-pass null — retry otomatis
+      if (current.country_key !== countryKey || current.status !== 'AVAILABLE') return; // abort — stale
       return { ...current, status: 'LOCKED', locked_purchase_id: purchaseId };
     });
     if (!statusResult.committed) {
-      await db.ref(`phone_stock_available/${countryKey}/${stockId}`).remove();
+      // Hanya hapus dari index kalau memang stale (bukan karena null first-pass)
+      const snap = statusResult.snapshot.val();
+      if (snap && snap.status !== 'AVAILABLE') {
+        await db.ref(`phone_stock_available/${countryKey}/${stockId}`).remove();
+      }
       continue;
     }
 
@@ -150,7 +155,8 @@ async function releaseStock(stockId) {
 
   const indexRef = db.ref(`phone_stock_available/${stock.country_key}/${stockId}`);
   const statusResult = await stockRef.transaction(current => {
-    if (!current || current.status !== 'LOCKED') return;
+    if (current === null) return; // Firebase first-pass — retry
+    if (current.status !== 'LOCKED') return; // abort
     return { ...current, status: 'AVAILABLE' };
   });
   const currentStock = statusResult.snapshot.val();
@@ -182,7 +188,8 @@ async function burnStock(stockId) {
   if (!stock) return false;
 
   const result = await stockRef.transaction(current => {
-    if (!current || current.status !== 'LOCKED') return;
+    if (current === null) return; // Firebase first-pass — retry
+    if (current.status !== 'LOCKED') return; // abort
     const burnedStock = { ...current, status: 'BURNED' };
     delete burnedStock.locked_purchase_id;
     return burnedStock;
