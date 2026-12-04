@@ -1,7 +1,7 @@
 'use strict';
 
 const SITE_URL = 'https://ratunokos.site';
-const OG_IMAGE_URL = `${SITE_URL}/og-image.jpg`;
+const OG_IMAGE_URL = `${SITE_URL}/og-image.svg`;
 
 const PAGE_METADATA = Object.freeze({
   '/': {
@@ -189,7 +189,7 @@ function buildSeoMarkup(pageOrPathname) {
     '<meta property="og:site_name" content="Ratu Nokos">',
     '<meta property="og:locale" content="id_ID">',
     `<meta property="og:image" content="${OG_IMAGE_URL}">`,
-    '<meta property="og:image:type" content="image/jpeg">',
+    '<meta property="og:image:type" content="image/svg+xml">',
     '<meta property="og:image:width" content="1200">',
     '<meta property="og:image:height" content="630">',
     `<meta property="og:image:alt" content="${title}">`,
