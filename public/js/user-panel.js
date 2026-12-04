@@ -1109,6 +1109,13 @@ window.buyNokos = async function(countryKey, countryName, price) {
         await Dialog.alert("error", "Stok Tidak Tersedia", data.message || "Stok sedang tidak tersedia sementara.");
       } else if (data.error === 'INSUFFICIENT_BALANCE') {
         await Dialog.alert("error", "Saldo Tidak Cukup", data.message || "Saldo kamu tidak mencukupi untuk pembelian ini. Silakan top-up terlebih dahulu.");
+      } else if (data.error === 'PURCHASE_IN_PROGRESS') {
+        await Dialog.alert("warn", "Sedang Diproses", "Permintaan pembelian sebelumnya masih diproses. Tunggu sebentar lalu coba lagi.");
+      } else if (data.error === 'PURCHASE_ALREADY_PROCESSED') {
+        await Dialog.alert("warn", "Sudah Diproses", "Permintaan ini sudah berhasil diproses sebelumnya. Cek order aktif kamu.");
+        loadActiveOrders();
+      } else if (data.error === 'OUT_OF_STOCK') {
+        await Dialog.alert("error", "Stok Habis", data.message || "Stok nomor untuk negara ini sedang habis.");
       } else {
         await Dialog.alert("error", "Pembelian Gagal", data.message || ERROR_MAP[data.error] || "Gagal membeli.");
       }
