@@ -1,7 +1,8 @@
+'use strict';
+
 const { db } = require('../config/firebase');
 const { retryTransaction } = require('../utils/retryTransaction');
 const { refundOrderBalance } = require('./balanceService');
-const { releaseStock } = require('./stockService');
 
 class CancelError extends Error {
   constructor(code, message) {
@@ -14,24 +15,14 @@ async function cancelOrder(orderId, uid) {
   const orderRef = db.ref(`orders/${orderId}`);
   const snap = await orderRef.once('value');
 
-  if (!snap.exists()) {
-    throw new CancelError('NOT_FOUND', 'Order tidak ditemukan.');
-  }
+  if (!snap.exists()) throw new CancelError('NOT_FOUND', 'Order tidak ditemukan.');
 
   const order = snap.val();
-
-  if (order.user_id !== uid) {
-    throw new CancelError('FORBIDDEN', 'Akses ditolak.');
-  }
-
+  if (order.user_id !== uid) throw new CancelError('FORBIDDEN', 'Akses ditolak.');
   if (!['WAITING_OTP', 'OTP_REQUESTED', 'EXPIRED'].includes(order.status)) {
     throw new CancelError('INVALID_STATUS', 'Order tidak dapat dibatalkan pada status ini.');
   }
-  if (order.is_refunded) {
-    throw new CancelError('INVALID_STATUS', 'Saldo order ini sudah dikembalikan.');
-  }
-
-  // Kalau OTP sudah dikirim admin, user tidak bisa cancel — harus admin
+  if (order.is_refunded) throw new CancelError('INVALID_STATUS', 'Saldo order ini sudah dikembalikan.');
   if (order.otp_code && order.otp_code.length > 0) {
     throw new CancelError('OTP_RECEIVED', 'OTP sudah diterima. Pembatalan hanya bisa dilakukan oleh admin.');
   }
@@ -41,17 +32,13 @@ async function cancelOrder(orderId, uid) {
 
   await retryTransaction(async () => {
     // 1. Update order status
-    await db.ref('/').update({
-      [`orders/${orderId}/status`]: 'CANCELLED',
-      [`orders/${orderId}/is_refunded`]: true,
-      [`order_expirations/${orderId}`]: null,
-    });
+    await orderRef.update({ status: 'CANCELLED', is_refunded: true });
 
-    // 2. Restore the same balance portions used by the purchase
+    // 2. Refund balance
     const userRef = db.ref(`users/${uid}`);
     const refundResult = await userRef.transaction(user => {
-      if (user === null) return null;
-      if (!user || typeof user !== 'object' || Array.isArray(user)) return;
+      if (user === null) return null; // Firebase first-pass — retry
+      if (typeof user !== 'object' || Array.isArray(user)) return;
       refundOrderBalance(user, orderId, order);
       return user;
     });
@@ -59,9 +46,15 @@ async function cancelOrder(orderId, uid) {
       throw new Error(`Could not refund order ${orderId}`);
     }
 
-    // 3. Return stock to AVAILABLE so the number can be reused
+    // 3. Return stock to AVAILABLE
     if (stockKey) {
-      await releaseStock(stockKey);
+      await db.ref(`phone_stocks/${stockKey}/status`).set('AVAILABLE');
+      // Update phone_stock_counts supaya realtime UI update
+      const countRef = db.ref(`phone_stock_counts/${order.country_key}`);
+      await countRef.transaction(current => {
+        const c = Number.isSafeInteger(Number(current)) ? Number(current) : 0;
+        return c + 1;
+      });
     }
   });
 

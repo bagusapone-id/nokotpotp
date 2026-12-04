@@ -1602,7 +1602,7 @@ window.cancelOrderById = async function(orderId) {
     removeOrderCard(orderId);
     showSuccessModal("Pesanan dibatalkan. Refund " + formatRupiah(data.refunded_amount) + " dikembalikan ke saldo.");
     setupBalanceListener();
-    renderCountryList();
+    loadStockCounts();
   } catch {
     showError("Koneksi bermasalah.");
     if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-rotate-left" style="font-size:11px"></i> Batal'; }
