@@ -1151,6 +1151,11 @@ async function loadActiveOrders() {
     const activeIds = new Set();
     Object.entries(data.orders || {}).forEach(([orderId, o]) => {
       if (["WAITING_OTP", "OTP_REQUESTED"].includes(o.status)) {
+        // Kalau expires_at sudah lewat, skip — jangan tampilkan card
+        if (o.expires_at && Date.now() > o.expires_at) {
+          removeOrderCard(orderId);
+          return;
+        }
         activeIds.add(orderId);
         addActiveOrderCard(orderId, o.phone_number, o.expires_at, o.country_name, o.status, o.price, o);
         applyOrderSnapshot(orderId, o);
@@ -1264,22 +1269,33 @@ function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initia
     document.getElementById("resend-btn-" + orderId).style.display = "flex";
     orderStates[orderId].cooldownStarted = true;
     // Hitung sisa cooldown dari timestamp — persist saat refresh
-    const COOLDOWN_MS = 5 * 60 * 1000;
     const lastAt = Number((orderData && (orderData.resend_last_at || orderData.otp_requested_at)) || 0);
     const elapsed = lastAt ? Math.floor((Date.now() - lastAt) / 1000) : 0;
     const remaining = Math.max(0, 300 - elapsed);
     if (remaining > 0) {
       startResendCooldownFor(orderId, remaining);
     } else {
-      // Cooldown sudah habis — langsung enable resend
       const sp = document.getElementById("resend-txt-" + orderId);
       const btn = document.getElementById("resend-btn-" + orderId);
       if (sp) sp.textContent = "Kirim Ulang OTP";
       if (btn) btn.disabled = false;
     }
   } else {
-    document.getElementById("req-btn-" + orderId).style.display = "flex";
-    startAutoOtpCountdown(orderId);
+    // Hanya jalankan auto countdown kalau order belum expired
+    const reqBtn = document.getElementById("req-btn-" + orderId);
+    if (expiresAt && Date.now() >= expiresAt) {
+      // Sudah expired — tampilkan tombol cancel, disable req btn
+      if (reqBtn) { reqBtn.disabled = true; reqBtn.style.display = "none"; }
+      const cancelBtn = document.getElementById("cancel-btn-" + orderId);
+      if (cancelBtn) {
+        cancelBtn.style.display = "flex";
+        cancelBtn.disabled = false;
+        cancelBtn.innerHTML = '<i class="fa-solid fa-rotate-left" style="font-size:10px"></i> Waktu Habis — Batalkan & Refund';
+      }
+    } else {
+      if (reqBtn) reqBtn.style.display = "flex";
+      startAutoOtpCountdown(orderId);
+    }
   }
 }
 
