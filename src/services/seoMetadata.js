@@ -32,7 +32,7 @@ const PAGE_METADATA = Object.freeze({
   '/riwayat': {
     title: 'Riwayat Transaksi - Ratu Nokos',
     description: 'Lihat riwayat order Nokos WhatsApp dan deposit pada akun Ratu Nokos.',
-    keywords: 'riwayat order Ratu Nokos, riwayat deposit, histori transaksi OTP',
+    keywords: 'riwayat order Ratu Nokos, riwayat deposit, histori transaksi OTP Instan',
     name: 'Riwayat',
   },
   '/profil': {
@@ -50,7 +50,7 @@ const PAGE_METADATA = Object.freeze({
   '/withdrawal': {
     title: 'Tarik Saldo - Ratu Nokos',
     description: 'Tarik saldo Ratu Nokos ke DANA, GoPay, atau SeaBank. Gratis biaya admin, minimal Rp 15.000.',
-    keywords: 'tarik saldo Ratu Nokos, withdraw saldo, cairkan saldo Nokos OTP',
+    keywords: 'tarik saldo Ratu Nokos, withdraw saldo, cairkan saldo Nokos OTP Instan',
     name: 'Penarikan',
   },
   '/admin': {
