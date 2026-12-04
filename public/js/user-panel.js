@@ -1710,14 +1710,14 @@ function updateDepositBonusIndicators() {
   document.querySelectorAll('.deposit-chip-bonus').forEach(label => {
     // Default: sembunyikan sampai eligibility diketahui
     if (window._depositBonusEligible === null) {
-      label.hidden = true;
+      label.style.display = 'none';
       return;
     }
     if (window._depositBonusEligible !== true) {
-      label.hidden = true;
+      label.style.display = 'none';
       return;
     }
-    label.hidden = false;
+    label.style.display = 'inline-block';
     label.textContent = `+${label.dataset.bonusRate}%`;
   });
 }
