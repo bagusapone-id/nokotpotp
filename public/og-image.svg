@@ -4,61 +4,101 @@
       <stop offset="0%" style="stop-color:#0d1117;stop-opacity:1" />
       <stop offset="100%" style="stop-color:#161b22;stop-opacity:1" />
     </linearGradient>
-    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" style="stop-color:#ec4899;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#be185d;stop-opacity:1" />
+    <linearGradient id="phone-screen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1f28;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0d1117;stop-opacity:1" />
     </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
   </defs>
   
   <!-- Background -->
   <rect width="1200" height="630" fill="url(#bg)"/>
   
-  <!-- Decorative grid -->
-  <g opacity="0.03">
-    <line x1="0" y1="150" x2="1200" y2="150" stroke="#f472b6" stroke-width="1"/>
-    <line x1="0" y1="300" x2="1200" y2="300" stroke="#f472b6" stroke-width="1"/>
-    <line x1="0" y1="450" x2="1200" y2="450" stroke="#f472b6" stroke-width="1"/>
-    <line x1="300" y1="0" x2="300" y2="630" stroke="#f472b6" stroke-width="1"/>
-    <line x1="600" y1="0" x2="600" y2="630" stroke="#f472b6" stroke-width="1"/>
-    <line x1="900" y1="0" x2="900" y2="630" stroke="#f472b6" stroke-width="1"/>
+  <!-- Decorative dots pattern -->
+  <g opacity="0.08">
+    <circle cx="150" cy="80" r="3" fill="#f472b6"/>
+    <circle cx="180" cy="80" r="3" fill="#f472b6"/>
+    <circle cx="210" cy="80" r="3" fill="#f472b6"/>
+    <circle cx="150" cy="110" r="3" fill="#f472b6"/>
+    <circle cx="180" cy="110" r="3" fill="#f472b6"/>
+    <circle cx="210" cy="110" r="3" fill="#f472b6"/>
+    
+    <circle cx="990" cy="520" r="3" fill="#f472b6"/>
+    <circle cx="1020" cy="520" r="3" fill="#f472b6"/>
+    <circle cx="1050" cy="520" r="3" fill="#f472b6"/>
+    <circle cx="990" cy="550" r="3" fill="#f472b6"/>
+    <circle cx="1020" cy="550" r="3" fill="#f472b6"/>
+    <circle cx="1050" cy="550" r="3" fill="#f472b6"/>
   </g>
   
-  <!-- Logo R (sama dengan logo.svg, scaled up) -->
-  <g transform="translate(100, 160) scale(1.2)">
-    <rect width="128" height="128" rx="26" fill="rgba(236,72,153,0.12)" stroke="rgba(236,72,153,0.28)" stroke-width="2"/>
-    <g transform="translate(0, 0)">
-      <!-- Stem kiri -->
-      <path d="M42 45 L42 99" fill="none" stroke="#f472b6" stroke-linecap="square" stroke-linejoin="miter" stroke-width="12"/>
-      <!-- Bowl atas (R) -->
-      <path d="M42 45 L42 45 Q80 45 80 63 Q80 81 42 81" fill="none" stroke="#f472b6" stroke-linecap="square" stroke-linejoin="miter" stroke-width="12"/>
-      <!-- Leg kanan bawah -->
-      <path d="M54 81 L99 99" fill="none" stroke="#f472b6" stroke-linecap="square" stroke-linejoin="miter" stroke-width="12"/>
+  <!-- Left decorative circle -->
+  <circle cx="120" cy="315" r="180" fill="none" stroke="rgba(244,114,182,0.08)" stroke-width="2"/>
+  <circle cx="120" cy="315" r="140" fill="none" stroke="rgba(244,114,182,0.05)" stroke-width="2"/>
+  
+  <!-- Right decorative circle -->
+  <circle cx="1080" cy="315" r="180" fill="none" stroke="rgba(236,72,153,0.08)" stroke-width="2"/>
+  <circle cx="1080" cy="315" r="140" fill="none" stroke="rgba(236,72,153,0.05)" stroke-width="2"/>
+  
+  <!-- Main Phone Mockup -->
+  <g transform="translate(425, 100)">
+    <!-- Phone body -->
+    <rect x="0" y="0" width="350" height="430" rx="32" fill="#0a0d13" stroke="rgba(244,114,182,0.3)" stroke-width="3"/>
+    
+    <!-- Screen -->
+    <rect x="12" y="12" width="326" height="406" rx="24" fill="url(#phone-screen)"/>
+    
+    <!-- Status bar -->
+    <g transform="translate(24, 28)">
+      <text x="0" y="12" font-family="'SF Pro', system-ui, sans-serif" font-size="11" font-weight="600" fill="#7d8590">9:41</text>
+      <g transform="translate(260, 2)">
+        <rect x="0" y="3" width="18" height="10" rx="2" fill="none" stroke="#7d8590" stroke-width="1.5"/>
+        <rect x="18" y="5" width="2" height="6" rx="1" fill="#7d8590"/>
+        <rect x="2" y="5" width="12" height="6" rx="1" fill="#f472b6"/>
+      </g>
+    </g>
+    
+    <!-- WhatsApp notification card -->
+    <g transform="translate(24, 90)">
+      <rect x="0" y="0" width="302" height="120" rx="16" fill="rgba(22,27,34,0.95)" stroke="rgba(244,114,182,0.2)" stroke-width="1.5"/>
+      
+      <!-- WhatsApp icon -->
+      <g transform="translate(16, 16)">
+        <circle cx="20" cy="20" r="20" fill="#25D366"/>
+        <path d="M20 10 C14.5 10 10 14.5 10 20 C10 22 10.6 23.8 11.6 25.3 L10.2 29.8 L14.9 28.5 C16.3 29.4 18 30 20 30 C25.5 30 30 25.5 30 20 C30 14.5 25.5 10 20 10 Z M25 23.5 C24.8 24.1 23.9 24.6 23.3 24.7 C22.9 24.8 22.4 24.8 21.8 24.6 C21.5 24.5 21 24.3 20.4 24 C18 22.9 16.5 20.6 16.3 20.4 C16.2 20.2 15.3 19 15.3 17.7 C15.3 16.4 16 15.8 16.3 15.5 C16.5 15.3 16.8 15.2 17.1 15.2 L17.5 15.2 C17.7 15.2 18 15.2 18.2 15.7 C18.5 16.3 19.1 17.6 19.2 17.7 C19.3 17.9 19.3 18.1 19.2 18.3 C19.1 18.5 19 18.6 18.9 18.8 C18.7 19 18.6 19.1 18.5 19.3 C18.3 19.5 18.1 19.7 18.3 20 C18.5 20.4 19.1 21.3 19.9 22 C21 22.9 21.9 23.2 22.2 23.4 C22.5 23.5 22.7 23.5 22.9 23.3 C23.1 23.1 23.6 22.5 23.8 22.2 C24 21.9 24.3 22 24.5 22.1 C24.8 22.2 26.1 22.8 26.4 23 C26.7 23.2 26.9 23.3 27 23.5 C27.1 23.7 27.1 24.3 25 23.5 Z" fill="white"/>
+      </g>
+      
+      <!-- Notification text -->
+      <text x="66" y="30" font-family="'SF Pro', system-ui, sans-serif" font-size="15" font-weight="600" fill="#e6edf3">WhatsApp</text>
+      <text x="66" y="50" font-family="'SF Pro', system-ui, sans-serif" font-size="13" font-weight="400" fill="#7d8590">Kode verifikasi OTP</text>
+      
+      <!-- OTP Code with glow -->
+      <g filter="url(#glow)">
+        <rect x="66" y="62" width="220" height="42" rx="8" fill="rgba(236,72,153,0.15)" stroke="rgba(244,114,182,0.4)" stroke-width="2"/>
+        <text x="176" y="90" font-family="'SF Mono', 'JetBrains Mono', monospace" font-size="24" font-weight="700" fill="#f472b6" text-anchor="middle" letter-spacing="0.1em">543210</text>
+      </g>
+    </g>
+    
+    <!-- Second notification (smaller, below) -->
+    <g transform="translate(24, 230)" opacity="0.6">
+      <rect x="0" y="0" width="302" height="85" rx="14" fill="rgba(22,27,34,0.8)" stroke="rgba(125,133,144,0.15)" stroke-width="1.5"/>
+      
+      <g transform="translate(14, 14)">
+        <circle cx="16" cy="16" r="16" fill="#ec4899"/>
+        <text x="16" y="22" font-family="'SF Pro', system-ui, sans-serif" font-size="18" font-weight="800" fill="white" text-anchor="middle">R</text>
+      </g>
+      
+      <text x="54" y="27" font-family="'SF Pro', system-ui, sans-serif" font-size="14" font-weight="600" fill="#c9d1d9">Ratu Nokos</text>
+      <text x="54" y="45" font-family="'SF Pro', system-ui, sans-serif" font-size="12" font-weight="400" fill="#7d8590">Order #NK-8472 berhasil</text>
+      <text x="54" y="62" font-family="'SF Mono', monospace" font-size="11" font-weight="600" fill="#484f58">+62 812-3456-7890</text>
     </g>
   </g>
   
-  <!-- Main text — font bold Inter-like dengan letter spacing ketat -->
-  <text x="300" y="270" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="80" font-weight="800" fill="#e6edf3" letter-spacing="-0.05em">Ratu</text>
-  <text x="300" y="360" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="80" font-weight="800" fill="#f472b6" letter-spacing="-0.05em">Nokos</text>
-  
-  <!-- Tagline -->
-  <text x="300" y="425" font-family="'Inter', -apple-system, system-ui, sans-serif" font-size="26" font-weight="500" fill="#7d8590" letter-spacing="-0.015em">Layanan Nomor WhatsApp &amp; OTP Instan</text>
-  
-  <!-- Features badges -->
-  <g transform="translate(300, 470)">
-    <rect width="150" height="38" rx="19" fill="rgba(244,114,182,0.12)" stroke="rgba(244,114,182,0.28)" stroke-width="1.5"/>
-    <text x="75" y="25" font-family="'Inter', system-ui, sans-serif" font-size="15" font-weight="700" fill="#f472b6" text-anchor="middle" letter-spacing="-0.01em">5.000+ Pengguna</text>
-  </g>
-  
-  <g transform="translate(470, 470)">
-    <rect width="140" height="38" rx="19" fill="rgba(244,114,182,0.12)" stroke="rgba(244,114,182,0.28)" stroke-width="1.5"/>
-    <text x="70" y="25" font-family="'Inter', system-ui, sans-serif" font-size="15" font-weight="700" fill="#f472b6" text-anchor="middle" letter-spacing="-0.01em">Refund 100%</text>
-  </g>
-  
-  <g transform="translate(630, 470)">
-    <rect width="150" height="38" rx="19" fill="rgba(244,114,182,0.12)" stroke="rgba(244,114,182,0.28)" stroke-width="1.5"/>
-    <text x="75" y="25" font-family="'Inter', system-ui, sans-serif" font-size="15" font-weight="700" fill="#f472b6" text-anchor="middle" letter-spacing="-0.01em">Deposit Instant</text>
-  </g>
-  
-  <!-- Footer URL -->
-  <text x="300" y="560" font-family="'JetBrains Mono', 'SF Mono', Monaco, 'Cascadia Code', monospace" font-size="21" font-weight="600" fill="#484f58" letter-spacing="0.01em">ratunokos.site</text>
+  <!-- Bottom text -->
+  <text x="600" y="580" font-family="'Inter', system-ui, sans-serif" font-size="20" font-weight="600" fill="#484f58" text-anchor="middle" letter-spacing="-0.01em">ratunokos.site</text>
 </svg>
