@@ -1708,11 +1708,9 @@ function updateDepositPreview(amount) {
 
 function updateDepositBonusIndicators() {
   document.querySelectorAll('.deposit-chip-bonus').forEach(label => {
+    // Default: sembunyikan sampai eligibility diketahui
     if (window._depositBonusEligible === null) {
-      label.hidden = false;
-      label.textContent = window._depositBonusEligibilityError
-        ? 'cek gagal'
-        : `+${label.dataset.bonusRate}%`;
+      label.hidden = true;
       return;
     }
     if (window._depositBonusEligible !== true) {

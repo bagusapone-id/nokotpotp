@@ -124,9 +124,25 @@
     @keyframes sp{0%,100%{opacity:.2;transform:scale(.75)}50%{opacity:1;transform:scale(1)}}
     @keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
     .fu{animation:fu .18s ease both}
+    /* Fade out saat navigasi pergi */
+    body.page-leaving{opacity:0;transition:opacity .15s ease}
   </style>
 </head>
 <body>
+<script>
+  // Fade out saat klik link navigasi keluar halaman
+  document.addEventListener('click', function(e) {
+    const a = e.target.closest('a[href]');
+    if (!a) return;
+    const href = a.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('javascript') || a.target === '_blank') return;
+    if (href.startsWith('/') || href.startsWith('.')) {
+      e.preventDefault();
+      document.body.classList.add('page-leaving');
+      setTimeout(() => { window.location.href = href; }, 150);
+    }
+  });
+</script>
 
   <!-- Loading -->
   <div id="referral-loading" class="access-state" data-page-loader role="status" aria-live="polite">
