@@ -192,7 +192,7 @@ function buildSeoMarkup(pageOrPathname) {
     `<meta name="keywords" content="${keywords}">`,
     `<meta name="robots" content="${page.robots}">`,
     `<meta name="googlebot" content="${page.robots}">`,
-    '<meta name="theme-color" content="#06090f">',
+    '<meta name="theme-color" content="#fafafa">',
     `<link rel="canonical" href="${canonicalUrl}">`,
     '<link rel="icon" href="/favicon.ico" sizes="any">',
     '<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">',

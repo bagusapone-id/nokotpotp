@@ -4,6 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
   <!-- SEO_METADATA -->
+  <script src="/js/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
@@ -14,34 +15,34 @@
   <style>
     *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     html{font-size:15px}
-    body{margin:0;background:#06090f;color:#e6edf3;font-family:'Outfit',sans-serif;min-height:100dvh;overscroll-behavior:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+    body{margin:0;background:#fafafa;color:#111827;font-family:'Outfit',sans-serif;min-height:100dvh;overscroll-behavior:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
     ::-webkit-scrollbar{width:0}
     .hidden{display:none!important}
     [data-page-loader][hidden]{display:none!important}
 
     :root{
-      --bg:#06090f;
-      --s1:#0d1117;
-      --s2:#161b22;
-      --s3:#21262d;
-      --line:#30363d;
-      --line2:#484f58;
+      --bg:#fafafa;
+      --s1:#ffffff;
+      --s2:#f3f4f6;
+      --s3:#e9eaec;
+      --line:#e2e3e5;
+      --line2:#c8cacd;
       --g:#ec4899;
-      --g-dim:rgba(236,72,153,.12);
-      --g-bdr:rgba(236,72,153,.28);
-      --g-text:#ec4899;
-      --sky:#58a6ff;
-      --sky-dim:rgba(88,166,255,.1);
-      --sky-bdr:rgba(88,166,255,.25);
-      --amber:#d29922;
-      --amber-dim:rgba(210,153,34,.1);
-      --amber-bdr:rgba(210,153,34,.28);
-      --rose:#f85149;
-      --rose-dim:rgba(248,81,73,.1);
-      --rose-bdr:rgba(248,81,73,.25);
-      --text:#e6edf3;
-      --text2:#848d97;
-      --text3:#484f58;
+      --g-dim:rgba(236,72,153,.08);
+      --g-bdr:rgba(236,72,153,.3);
+      --g-text:#db2777;
+      --sky:#2563eb;
+      --sky-dim:rgba(37,99,235,.08);
+      --sky-bdr:rgba(37,99,235,.25);
+      --amber:#b45309;
+      --amber-dim:rgba(180,83,9,.08);
+      --amber-bdr:rgba(180,83,9,.25);
+      --rose:#dc2626;
+      --rose-dim:rgba(220,38,38,.08);
+      --rose-bdr:rgba(220,38,38,.22);
+      --text:#111827;
+      --text2:#4b5563;
+      --text3:#9ca3af;
       --mono:'Outfit',sans-serif;
 
       /* ── Alias untuk kompatibilitas user-panel.js ── */
@@ -653,6 +654,18 @@
             <div class="profile-detail-label">Bergabung</div>
             <div id="profile-created-at" class="profile-detail-value">-</div>
           </div>
+        </div>
+        <!-- Theme toggle -->
+        <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px;display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:.8125rem;font-weight:600;color:var(--text)">Tampilan</div>
+            <div style="font-size:.6875rem;color:var(--text3);margin-top:2px"><span data-theme-label>Mode Gelap</span></div>
+          </div>
+          <button data-theme-toggle aria-pressed="false" onclick="ThemeManager.toggle()"
+            style="width:48px;height:28px;border-radius:14px;border:none;cursor:pointer;position:relative;transition:background .2s;background:var(--line2);display:flex;align-items:center;padding:3px"
+            aria-label="Toggle tema">
+            <span style="width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s;display:block;transform:translateX(0)" id="theme-toggle-knob"></span>
+          </button>
         </div>
       </div>
     </section>

@@ -25,7 +25,11 @@ const USER_SECTION_PATHS = {
   history: "/riwayat",
   profile: "/profil",
 };
-const referralCodeFromLink = new URLSearchParams(window.location.search).get("ref");
+const USER_SECTION_TITLES = {
+  shop: "Beranda Pengguna - Ratu Nokos",
+  history: "Riwayat Transaksi - Ratu Nokos",
+  profile: "Profil Akun - Ratu Nokos",
+};
 let referralValidationStatus = "empty";
 let referralValidationSequence = 0;
 let referralValidationTimer = null;
@@ -800,6 +804,11 @@ function switchUserSection(section, updateUrl = true) {
   const nextPath = USER_SECTION_PATHS[section];
   if (updateUrl && nextPath && window.location.pathname !== nextPath) {
     window.history.pushState(null, "", nextPath + window.location.search);
+  }
+
+  // Update document.title sesuai section
+  if (USER_SECTION_TITLES[section]) {
+    document.title = USER_SECTION_TITLES[section];
   }
 
   Object.keys(sections).forEach(key => {
