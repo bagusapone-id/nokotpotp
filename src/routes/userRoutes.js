@@ -3,7 +3,6 @@ const express = require('express');
 const router = express.Router();
 const { db } = require('../config/firebase');
 const authUser = require('../middleware/authUser');
-const { getAvailableStockCounts: readAvailableStockCounts } = require('../services/stockService');
 const { CODE_PATTERN, ensureReferralCode } = require('../services/referralService');
 const {
   SUCCESSFUL_DEPOSIT_REQUIRED_MESSAGE,
@@ -11,7 +10,7 @@ const {
 } = require('../services/depositAccessService');
 const isAdminUser = require('../utils/isAdminUser');
 
-const STOCK_COUNTS_CACHE_MS = 5000;
+const STOCK_COUNTS_CACHE_MS = 300000; // 5 menit
 let stockCountsCache = null;
 let stockCountsCacheAt = 0;
 let stockCountsLoad = null;
@@ -23,7 +22,15 @@ async function getAvailableStockCounts() {
   if (stockCountsLoad) return stockCountsLoad;
 
   stockCountsLoad = (async () => {
-    const counts = await readAvailableStockCounts();
+    // Query langsung phone_stocks by status AVAILABLE — tidak pakai phone_stock_counts yang bisa off-sync
+    const snapshot = await db.ref('phone_stocks').orderByChild('status').equalTo('AVAILABLE').once('value');
+    const counts = {};
+    snapshot.forEach(child => {
+      const stock = child.val();
+      if (stock && stock.country_key) {
+        counts[stock.country_key] = (counts[stock.country_key] || 0) + 1;
+      }
+    });
     stockCountsCache = counts;
     stockCountsCacheAt = Date.now();
     return counts;
@@ -269,4 +276,10 @@ router.delete('/bank-accounts/:id', authUser, async (req, res) => {
   }
 });
 
+function invalidateStockCountsCache() {
+  stockCountsCache = null;
+  stockCountsCacheAt = 0;
+}
+
 module.exports = router;
+module.exports.invalidateStockCountsCache = invalidateStockCountsCache;

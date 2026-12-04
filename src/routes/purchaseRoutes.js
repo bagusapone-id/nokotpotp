@@ -5,6 +5,7 @@ const router = express.Router();
 const authUser = require('../middleware/authUser');
 const { purchase, PurchaseError } = require('../services/purchaseService');
 const { db } = require('../config/firebase');
+const { invalidateStockCountsCache } = require('./userRoutes');
 
 /**
  * POST /api/purchase
@@ -28,6 +29,7 @@ router.post('/', authUser, async (req, res) => {
 
   try {
     const result = await purchase(uid, username, country_key);
+    invalidateStockCountsCache();
     return res.status(200).json({
       order_id: result.orderId,
       phone_number: result.phoneNumber,
