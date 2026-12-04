@@ -5,7 +5,7 @@
 let currentUser = null;
 let idToken = null;
 let activeOrderId = null;
-let currentTab = "indo";
+let currentTab = null;
 let timerInterval = null;
 let resendCooldownInterval = null;
 let orderListenerRef = null;
@@ -942,12 +942,6 @@ async function setupCountriesAndStockListener() {
       firebaseDB.ref("countries").once("value"),
     ]);
     tabsData = tabsSnap.val() || {};
-    if (!Object.keys(tabsData).length) {
-      tabsData = {
-        indo: { name: "Nokos Indo", emoji: "🇮🇩", order: 0 },
-        luar: { name: "Nokos Luar", emoji: "🌍", order: 1 },
-      };
-    }
     countriesData = countriesSnap.val() || {};
     renderTabButtons();
     renderCountryList();
@@ -966,10 +960,18 @@ function renderTabButtons() {
   const container = document.getElementById("tab-container");
   if (!container) return;
   const entries = Object.entries(tabsData).sort((a, b) => Number(a[1].order || 0) - Number(b[1].order || 0));
-  if (!entries.length) return;
+
+  // Sembunyikan tab container kalau tidak ada tab atau hanya 1 tab
+  if (entries.length <= 1) {
+    container.style.display = "none";
+    currentTab = entries.length === 1 ? entries[0][0] : null;
+    return;
+  }
+
+  container.style.display = "";
 
   // If currentTab is not in the new tab list, default to first tab
-  if (!tabsData[currentTab]) {
+  if (!currentTab || !tabsData[currentTab]) {
     currentTab = entries[0][0];
   }
 
@@ -1043,8 +1045,9 @@ function normalizeCountrySearch(value) {
 function renderCountryList() {
   const container = document.getElementById("country-list");
   const search = normalizeCountrySearch(countrySearchQuery);
+  const hasTabs = Object.keys(tabsData).length > 1;
   const entries = Object.entries(countriesData).filter(([key, c]) => {
-    if (c.tab !== currentTab) return false;
+    if (hasTabs && currentTab && c.tab !== currentTab) return false;
     if (!search) return true;
     const searchable = normalizeCountrySearch([
       key,
