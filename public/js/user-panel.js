@@ -830,7 +830,7 @@ function switchUserSection(section, updateUrl = true) {
   }
 
   Object.keys(sections).forEach(key => {
-    sections[key].hidden = key !== section;
+    if (sections[key]) sections[key].hidden = key !== section;
   });
   document.querySelectorAll("[data-user-section]").forEach(link => {
     const active = link.dataset.userSection === section;
