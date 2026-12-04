@@ -6,7 +6,7 @@ const OG_IMAGE_URL = `${SITE_URL}/og-image.svg`;
 const PAGE_METADATA = Object.freeze({
   '/': {
     title: 'Ratu Nokos - Beli Nokos WhatsApp dan Verifikasi OTP Instan',
-    description: 'Ratu Nokos - beli Nokos WhatsApp murah untuk verifikasi OTP Instan. Lebih dari 10.000 pengguna dan 100.000+ verifikasi OTP Instan. Nokos Indonesia & luar negeri, proses cepat, refund 100%, mulai Rp 1.200.',
+    description: 'Ratu Nokos - beli Nokos WhatsApp murah untuk verifikasi OTP Instan. Lebih dari 5.000 pengguna dan 10.000+ verifikasi OTP Instan. Nokos Indonesia & luar negeri, proses cepat, refund 100%, mulai Rp 1.200.',
     keywords: 'beli Nokos WhatsApp, Nokos OTP Instan, verifikasi OTP Instan, Nokos murah, Nokos WhatsApp murah, Nokos sementara, OTP WhatsApp Indonesia, Ratu Nokos, beli Nokos WA, Nokos Indonesia, nomor kosong WhatsApp, nomor kosong OTP, beli nomor kosong, Nokos nomor kosong, nomor kosong verifikasi, Nokos murah Indonesia',
     name: 'Beranda',
     indexable: true,
