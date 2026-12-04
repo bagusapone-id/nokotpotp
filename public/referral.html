@@ -129,20 +129,7 @@
   </style>
 </head>
 <body>
-<script>
-  // Fade out saat klik link navigasi keluar halaman
-  document.addEventListener('click', function(e) {
-    const a = e.target.closest('a[href]');
-    if (!a) return;
-    const href = a.getAttribute('href');
-    if (!href || href.startsWith('#') || href.startsWith('javascript') || a.target === '_blank') return;
-    if (href.startsWith('/') || href.startsWith('.')) {
-      e.preventDefault();
-      document.body.classList.add('page-leaving');
-      setTimeout(() => { window.location.href = href; }, 150);
-    }
-  });
-</script>
+<script src="/js/page-leaving.js"></script>
 
   <!-- Loading -->
   <div id="referral-loading" class="access-state" data-page-loader role="status" aria-live="polite">
