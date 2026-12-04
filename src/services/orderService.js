@@ -97,6 +97,7 @@ async function completeOrder(orderId) {
   if (order.stock_key) {
     try {
       await db.ref(`phone_stocks/${order.stock_key}/status`).set('BURNED');
+      // phone_stock_counts tidak perlu dikurang — stok sudah LOCKED saat purchase, bukan AVAILABLE
     } catch (err) {
       console.error('[completeOrder] Failed to burn stock:', err.message);
     }
