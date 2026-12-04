@@ -26,7 +26,7 @@ const PAGE_METADATA = Object.freeze({
   '/beranda': {
     title: 'Beli Nokos WhatsApp dan OTP Instan - Ratu Nokos',
     description: 'Pilih Nokos WhatsApp Indonesia atau luar negeri untuk verifikasi OTP Instan. Stok selalu tersedia, proses otomatis.',
-    keywords: 'beli Nokos WhatsApp OTP, Nokos WA murah, OTP Instan murah, Ratu Nokos beranda',
+    keywords: 'beli Nokos WhatsApp dan OTP, Nokos WA murah, OTP Instan murah, Ratu Nokos beranda',
     name: 'Beranda',
   },
   '/riwayat': {
