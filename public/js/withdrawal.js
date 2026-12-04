@@ -119,25 +119,25 @@ document.getElementById('withdrawal-form').addEventListener('submit', async even
   const accountName = document.getElementById('withdrawal-account-name').value.trim();
   const button = document.getElementById('withdrawal-submit');
   if (!selectedAccountId) {
-    showMessage('Pilih rekening tujuan terlebih dahulu.', true);
+    await Dialog.alert('error', 'Rekening Belum Dipilih', 'Pilih rekening tujuan terlebih dahulu.');
     const list = document.getElementById('saved-accounts-list');
     if (list) list.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
   if (!Number.isSafeInteger(amount) || amount < MINIMUM_WITHDRAWAL) {
-    showMessage('Minimal penarikan adalah Rp 15.000.', true);
+    await Dialog.alert('error', 'Nominal Tidak Valid', 'Minimal penarikan adalah Rp 15.000.');
     return;
   }
   if (amount > currentBalance) {
-    showMessage('Saldo tersedia tidak mencukupi.', true);
+    await Dialog.alert('error', 'Saldo Tidak Cukup', 'Saldo tersedia tidak mencukupi untuk penarikan ini.');
     return;
   }
   if (!/^[0-9]{8,20}$/.test(accountNumber)) {
-    showMessage('Nomor rekening harus terdiri dari 8 sampai 20 digit.', true);
+    await Dialog.alert('error', 'Nomor Rekening Tidak Valid', 'Nomor rekening harus terdiri dari 8 sampai 20 digit.');
     return;
   }
   if (!accountName || accountName.length < 2) {
-    showMessage('Nama pemilik akun harus diisi.', true);
+    await Dialog.alert('error', 'Nama Tidak Valid', 'Nama pemilik akun harus diisi.');
     return;
   }
 
@@ -511,28 +511,29 @@ window.closeAddAccountModal = function() {
 window.saveNewAccount = async function() {
   const number = document.getElementById('add-account-number').value.trim();
   const name   = document.getElementById('add-account-name').value.trim();
-  const msgEl  = document.getElementById('add-account-msg');
-  const showMsg = (txt, isErr) => {
-    msgEl.textContent = txt;
-    msgEl.style.display = 'block';
-    msgEl.style.background = isErr ? 'var(--rose-dim)' : 'var(--g-dim)';
-    msgEl.style.border = '1px solid ' + (isErr ? 'var(--rose-bdr)' : 'var(--g-bdr)');
-    msgEl.style.color = isErr ? 'var(--rose)' : 'var(--g-text)';
-  };
-  if (!addBankSelected) return showMsg('Pilih bank dulu.', true);
-  if (!/^[0-9]{8,20}$/.test(number)) return showMsg('Nomor rekening harus 8–20 digit.', true);
-  if (!name || name.length < 2) return showMsg('Nama pemilik harus diisi.', true);
+
+  if (!addBankSelected) {
+    await Dialog.alert('error', 'Bank Belum Dipilih', 'Pilih bank atau e-wallet terlebih dahulu.');
+    return;
+  }
+  if (!/^[0-9]{8,20}$/.test(number)) {
+    await Dialog.alert('error', 'Nomor Tidak Valid', 'Nomor rekening harus terdiri dari 8–20 digit angka.');
+    return;
+  }
+  if (!name || name.length < 2) {
+    await Dialog.alert('error', 'Nama Tidak Valid', 'Nama pemilik akun harus diisi minimal 2 karakter.');
+    return;
+  }
   try {
     const res = await withdrawalFetch('/api/user/bank-accounts', {
       method: 'POST',
       body: JSON.stringify({ bank: addBankSelected, account_number: number, account_name: name }),
     });
     const data = await parseWithdrawalResponse(res);
-    showMsg('Tersimpan!', false);
     await loadSavedAccounts();
     if (data.id) selectSavedAccount(data.id);
     closeAddAccountModal();
   } catch (err) {
-    showMsg(err.message || 'Gagal menyimpan rekening.', true);
+    await Dialog.alert('error', 'Gagal Menyimpan', err.message || 'Gagal menyimpan rekening.');
   }
 };

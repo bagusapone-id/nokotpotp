@@ -1833,19 +1833,18 @@ function updateDepositBonusIndicators() {
 
 window.proceedToMethod = async function() {
   const amount = parseInt(document.getElementById('deposit-amount-input').value);
-  const alertEl = document.getElementById('deposit-amount-alert');
   if (!amount || amount < MIN_DEPOSIT_AMOUNT || amount > MAX_DEPOSIT_AMOUNT) {
     const msg = !amount
-      ? 'Masukkan nominal.'
+      ? 'Masukkan nominal deposit.'
       : amount < MIN_DEPOSIT_AMOUNT
-        ? 'Minimal Rp 5.000.'
-        : 'Maksimal Rp 10.000.000.';
-    alertEl.querySelector('span').textContent = msg;
-    alertEl.style.display = 'flex';
+        ? 'Minimal deposit adalah Rp 5.000.'
+        : 'Maksimal deposit adalah Rp 10.000.000.';
+    await Dialog.alert('error', 'Nominal Tidak Valid', msg);
     document.getElementById('deposit-amount-input').focus();
     return;
   }
-  alertEl.style.display = 'none';
+  const alertEl = document.getElementById('deposit-amount-alert');
+  if (alertEl) alertEl.style.display = 'none';
   
   document.getElementById('deposit-step-amount').style.display = 'none';
   document.getElementById('deposit-step-method').style.display = 'block';
