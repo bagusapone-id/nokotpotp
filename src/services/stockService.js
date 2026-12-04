@@ -99,12 +99,16 @@ async function reserveAvailableStock(countryKey, purchaseId, attempts = 20) {
       .once('value');
     let stockId = null;
     candidates.forEach(child => { stockId = child.key; });
-    if (!stockId) return null;
+    if (!stockId) {
+      if (attempt > 0) console.warn(`[stockService] reserveAvailableStock: no more candidates after ${attempt} attempts for ${countryKey}`);
+      return null;
+    }
 
     const stockRef = db.ref(`phone_stocks/${stockId}`);
     const stockSnap = await stockRef.once('value');
     const stock = stockSnap.val();
     if (!stock || stock.country_key !== countryKey || stock.status !== 'AVAILABLE') {
+      console.warn(`[stockService] Skipping stale index entry stockId=${stockId} status=${stock?.status} for ${countryKey}`);
       await db.ref(`phone_stock_available/${countryKey}/${stockId}`).remove();
       continue;
     }

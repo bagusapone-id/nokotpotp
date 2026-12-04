@@ -131,6 +131,21 @@ async function purchase(uid, username, countryKey, requestId) {
     await requestRef.update({ country_key: countryKey, price });
     reservedStock = await reserveAvailableStock(countryKey, orderId);
     if (!reservedStock) {
+      // Log untuk debug: cek apakah phone_stock_counts off-sync
+      try {
+        const [countSnap, availSnap] = await Promise.all([
+          db.ref(`phone_stock_counts/${countryKey}`).once('value'),
+          db.ref(`phone_stock_available/${countryKey}`).limitToFirst(5).once('value'),
+        ]);
+        console.error(`[purchaseService] OUT_OF_STOCK country=${countryKey} uid=${uid} count_node=${countSnap.val()} available_entries=${availSnap.numChildren()}`);
+        // Jika count_node > 0 tapi available_entries = 0, berarti off-sync — reset count
+        if (Number(countSnap.val()) > 0 && availSnap.numChildren() === 0) {
+          await db.ref(`phone_stock_counts/${countryKey}`).set(null);
+          console.warn(`[purchaseService] Reset off-sync stock count for ${countryKey}`);
+        }
+      } catch (logErr) {
+        console.error('[purchaseService] Failed to log OUT_OF_STOCK details:', logErr.message);
+      }
       throw new PurchaseError('OUT_OF_STOCK', 'Stok habis untuk negara ini.');
     }
 
