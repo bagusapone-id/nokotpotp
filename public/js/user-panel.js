@@ -1152,7 +1152,7 @@ async function loadActiveOrders() {
     Object.entries(data.orders || {}).forEach(([orderId, o]) => {
       if (["WAITING_OTP", "OTP_REQUESTED"].includes(o.status)) {
         activeIds.add(orderId);
-        addActiveOrderCard(orderId, o.phone_number, o.expires_at, o.country_name, o.status, o.price);
+        addActiveOrderCard(orderId, o.phone_number, o.expires_at, o.country_name, o.status, o.price, o);
         applyOrderSnapshot(orderId, o);
       } else {
         removeOrderCard(orderId);
@@ -1174,7 +1174,7 @@ async function loadActiveOrders() {
   }
 }
 
-function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initialStatus, price) {
+function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initialStatus, price, orderData) {
   // Jangan duplikat
   if (document.getElementById("order-card-" + orderId)) return;
   const container = document.getElementById("active-orders-container");
@@ -1263,7 +1263,20 @@ function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initia
     document.getElementById("req-btn-" + orderId).style.display = "none";
     document.getElementById("resend-btn-" + orderId).style.display = "flex";
     orderStates[orderId].cooldownStarted = true;
-    startResendCooldownFor(orderId, 300);
+    // Hitung sisa cooldown dari timestamp — persist saat refresh
+    const COOLDOWN_MS = 5 * 60 * 1000;
+    const lastAt = Number((orderData && (orderData.resend_last_at || orderData.otp_requested_at)) || 0);
+    const elapsed = lastAt ? Math.floor((Date.now() - lastAt) / 1000) : 0;
+    const remaining = Math.max(0, 300 - elapsed);
+    if (remaining > 0) {
+      startResendCooldownFor(orderId, remaining);
+    } else {
+      // Cooldown sudah habis — langsung enable resend
+      const sp = document.getElementById("resend-txt-" + orderId);
+      const btn = document.getElementById("resend-btn-" + orderId);
+      if (sp) sp.textContent = "Kirim Ulang OTP";
+      if (btn) btn.disabled = false;
+    }
   } else {
     document.getElementById("req-btn-" + orderId).style.display = "flex";
     startAutoOtpCountdown(orderId);
