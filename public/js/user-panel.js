@@ -30,6 +30,7 @@ const USER_SECTION_TITLES = {
   history: "Riwayat Transaksi - Ratu Nokos",
   profile: "Profil Akun - Ratu Nokos",
 };
+const referralCodeFromLink = new URLSearchParams(window.location.search).get("ref");
 let referralValidationStatus = "empty";
 let referralValidationSequence = 0;
 let referralValidationTimer = null;
