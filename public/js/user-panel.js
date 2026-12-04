@@ -1707,8 +1707,13 @@ function updateDepositPreview(amount) {
 }
 
 function updateDepositBonusIndicators() {
+  const bonusInfo = document.getElementById('deposit-bonus-info');
+  const isEligible = window._depositBonusEligible === true;
+
+  // Info teks bonus — sama logika dengan badge: hide sampai tahu, show kalau eligible, hide kalau sudah pakai
+  if (bonusInfo) bonusInfo.style.display = isEligible ? 'block' : 'none';
+
   document.querySelectorAll('.deposit-chip-bonus').forEach(label => {
-    // Default: sembunyikan sampai eligibility diketahui
     if (window._depositBonusEligible === null) {
       label.style.display = 'none';
       return;
