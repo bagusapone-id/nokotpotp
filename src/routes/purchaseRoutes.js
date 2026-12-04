@@ -1,3 +1,5 @@
+'use strict';
+
 const express = require('express');
 const router = express.Router();
 const authUser = require('../middleware/authUser');
@@ -14,10 +16,6 @@ router.post('/', authUser, async (req, res) => {
   if (!country_key) {
     return res.status(400).json({ error: 'INVALID_REQUEST', message: 'country_key diperlukan.' });
   }
-  const { request_id } = req.body;
-  if (typeof request_id !== 'string' || !/^[A-Za-z0-9_-]{8,100}$/.test(request_id)) {
-    return res.status(400).json({ error: 'INVALID_REQUEST_ID', message: 'ID permintaan pembelian tidak valid.' });
-  }
 
   const uid = req.user.uid;
 
@@ -29,7 +27,7 @@ router.post('/', authUser, async (req, res) => {
   } catch (_) { /* use fallback */ }
 
   try {
-    const result = await purchase(uid, username, country_key, request_id);
+    const result = await purchase(uid, username, country_key);
     return res.status(200).json({
       order_id: result.orderId,
       phone_number: result.phoneNumber,
@@ -42,9 +40,6 @@ router.post('/', authUser, async (req, res) => {
         return res.status(400).json({ error: err.code, message: err.message });
       }
       if (err.code === 'OUT_OF_STOCK' || err.code === 'INVALID_COUNTRY') {
-        return res.status(409).json({ error: err.code, message: err.message });
-      }
-      if (err.code === 'PURCHASE_IN_PROGRESS' || err.code === 'PURCHASE_ALREADY_PROCESSED') {
         return res.status(409).json({ error: err.code, message: err.message });
       }
       if (err.code === 'COUNTRY_OFFLINE') {

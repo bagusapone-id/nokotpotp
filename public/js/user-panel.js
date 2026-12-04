@@ -1088,7 +1088,7 @@ function renderCountryList() {
 }
 
 // ---- Purchase ----
-const pendingPurchaseRequestIds = {};
+const pendingPurchaseRequestIds = {}; // kept for compatibility, unused
 
 window.buyNokos = async function(countryKey, countryName, price) {
   hideError();
@@ -1098,25 +1098,16 @@ window.buyNokos = async function(countryKey, countryName, price) {
   );
   if (!ok) return;
   try {
-    const requestId = pendingPurchaseRequestIds[countryKey] ||
-      (Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 14));
-    pendingPurchaseRequestIds[countryKey] = requestId;
     const res = await apiFetch("/api/purchase", {
       method: "POST",
-      body: JSON.stringify({ country_key: countryKey, request_id: requestId }),
+      body: JSON.stringify({ country_key: countryKey }),
     });
     const data = await safeJson(res);
     if (!res.ok) {
-      if (data.error !== 'PURCHASE_IN_PROGRESS') delete pendingPurchaseRequestIds[countryKey];
       if (data.error === 'COUNTRY_OFFLINE') {
         await Dialog.alert("error", "Stok Tidak Tersedia", data.message || "Stok sedang tidak tersedia sementara.");
       } else if (data.error === 'INSUFFICIENT_BALANCE') {
         await Dialog.alert("error", "Saldo Tidak Cukup", data.message || "Saldo kamu tidak mencukupi untuk pembelian ini. Silakan top-up terlebih dahulu.");
-      } else if (data.error === 'PURCHASE_IN_PROGRESS') {
-        await Dialog.alert("warn", "Sedang Diproses", "Permintaan pembelian sebelumnya masih diproses. Tunggu sebentar lalu coba lagi.");
-      } else if (data.error === 'PURCHASE_ALREADY_PROCESSED') {
-        await Dialog.alert("warn", "Sudah Diproses", "Permintaan ini sudah berhasil diproses sebelumnya. Cek order aktif kamu.");
-        loadActiveOrders();
       } else if (data.error === 'OUT_OF_STOCK') {
         await Dialog.alert("error", "Stok Habis", data.message || "Stok nomor untuk negara ini sedang habis.");
       } else {
@@ -1124,7 +1115,6 @@ window.buyNokos = async function(countryKey, countryName, price) {
       }
       return;
     }
-    delete pendingPurchaseRequestIds[countryKey];
     addActiveOrderCard(data.order_id, data.phone_number, data.expires_at, countryName, undefined, price);
     setupBalanceListener();
   } catch (err) {
