@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8"/>
@@ -44,17 +44,17 @@
       --text3:#484f58;
       --mono:'Outfit',sans-serif;
 
-      /* ΓöÇΓöÇ Alias untuk kompatibilitas user-panel.js ΓöÇΓöÇ */
+      /* ── Alias untuk kompatibilitas user-panel.js ── */
       --ok:var(--g-text);
       --ok-dim:var(--g-dim);
       --ok-bdr:var(--g-bdr);
       --err:var(--rose);
     }
 
-    /* ΓöÇΓöÇ Reset ΓöÇΓöÇ */
+    /* ── Reset ── */
     button,input,select,textarea{font-family:inherit}
 
-    /* ΓöÇΓöÇ Typography ΓöÇΓöÇ */
+    /* ── Typography ── */
     .tt1{font-size:1.125rem;font-weight:800;color:var(--text);letter-spacing:-.025em;line-height:1.2}
     .tt2{font-size:.9375rem;font-weight:700;color:var(--text);line-height:1.3}
     .tt3{font-size:.875rem;font-weight:600;color:var(--text)}
@@ -63,15 +63,15 @@
     .tm{font-family:var(--mono);font-weight:700;color:var(--text)}
     .mono{font-family:var(--mono)!important}
 
-    /* ΓöÇΓöÇ Layout ΓöÇΓöÇ */
+    /* ── Layout ── */
     .page-wrap{display:flex;flex-direction:column;align-items:center;min-height:100dvh}
     .page-col{width:100%;max-width:400px;min-height:100dvh;display:flex;flex-direction:column}
 
-    /* ΓöÇΓöÇ Cards ΓöÇΓöÇ */
+    /* ── Cards ── */
     .card{background:var(--s1);border:1px solid var(--line);border-radius:12px}
     .inset{background:var(--s2);border:1px solid var(--line);border-radius:9px}
 
-    /* ΓöÇΓöÇ Buttons ΓöÇΓöÇ */
+    /* ── Buttons ── */
     .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:9px;font-family:inherit;font-size:.875rem;font-weight:600;cursor:pointer;transition:opacity .12s,transform .1s;-webkit-user-select:none;user-select:none;white-space:nowrap}
     .btn:active{transform:scale(.97);opacity:.85}
     .btn:disabled{opacity:.35;pointer-events:none}
@@ -86,7 +86,7 @@
     .btn-rose{background:var(--rose-dim);border:1px solid var(--rose-bdr);color:var(--rose)}
     .btn-ghost{background:var(--s2);border:1px solid var(--line);color:var(--text2)}
 
-    /* ΓöÇΓöÇ Input ΓöÇΓöÇ */
+    /* ── Input ── */
     .inp{width:100%;background:var(--s2);border:1px solid var(--line);border-radius:9px;color:var(--text);font-family:inherit;font-size:.875rem;height:42px;padding:0 13px 0 38px;outline:none;transition:border-color .15s}
     .inp::placeholder{color:var(--text3)}
     .inp:focus{border-color:var(--g-bdr)}
@@ -100,7 +100,7 @@
     .field-inp{flex:1;height:42px;border:none;background:transparent;color:var(--text);font:400 .875rem 'Outfit',sans-serif;outline:none;padding-right:12px}
     .field-inp::placeholder{color:var(--text3)}
 
-    /* ΓöÇΓöÇ Captcha ΓöÇΓöÇ */
+    /* ── Captcha ── */
     .human-check{display:flex;align-items:center;gap:11px;padding:10px 13px;border:1px solid var(--line);border-radius:9px;background:var(--s2);cursor:pointer;transition:border-color .15s}
     .human-check:focus-within{border-color:var(--g-bdr)}
     .human-check.is-checked{border-color:var(--g-bdr);background:var(--g-dim)}
@@ -117,31 +117,31 @@
     .human-check-brand{display:flex;align-items:center;flex-shrink:0}
     .human-check-brand img{width:22px;height:22px;border-radius:5px;display:block}
 
-    /* ΓöÇΓöÇ Alerts ΓöÇΓöÇ */
+    /* ── Alerts ── */
     .alert{display:flex;align-items:flex-start;gap:8px;border-radius:9px;padding:10px 12px;font-size:.8125rem;font-weight:500;line-height:1.45}
     .alert-r{background:var(--rose-dim);border:1px solid var(--rose-bdr);color:#ffa198}
     .alert-g{background:var(--g-dim);border:1px solid var(--g-bdr);color:var(--g-text)}
     .alert i{flex-shrink:0;margin-top:1px;font-size:12px}
 
-    /* ΓöÇΓöÇ Badge ΓöÇΓöÇ */
+    /* ── Badge ── */
     .badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:.6875rem;font-weight:600;white-space:nowrap;flex-shrink:0}
     .badge-g{background:var(--g-dim);border:1px solid var(--g-bdr);color:var(--g-text)}
     .badge-r{background:var(--rose-dim);border:1px solid var(--rose-bdr);color:var(--rose)}
 
-    /* ΓöÇΓöÇ Skeleton ΓöÇΓöÇ */
+    /* ── Skeleton ── */
     @keyframes sh{from{background-position:-400px 0}to{background-position:400px 0}}
     .sk{background:linear-gradient(90deg,var(--s1) 25%,var(--s2) 50%,var(--s1) 75%);background-size:800px 100%;animation:sh 1.4s infinite;border-radius:9px}
 
-    /* ΓöÇΓöÇ Animations ΓöÇΓöÇ */
+    /* ── Animations ── */
     @keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
     .fu{animation:fu .18s ease both}
     @keyframes bk{0%,100%{opacity:1}50%{opacity:.3}}
     .bk{animation:bk 1.6s ease-in-out infinite}
     @keyframes sp{0%,100%{opacity:.2;transform:scale(.75)}50%{opacity:1;transform:scale(1)}}
 
-    /* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+    /* ═══════════════════════════════════════
        LOGIN SCREEN
-    ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+    ═══════════════════════════════════════ */
     #login-screen{
       position:fixed;inset:0;z-index:10;
       display:flex;justify-content:center;
@@ -191,7 +191,7 @@
       padding:24px 20px 36px;
     }
 
-    /* Tab ΓÇö underline */
+    /* Tab — underline */
     .auth-tab-bar{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:20px}
     .auth-tab-btn{
       flex:1;height:36px;border:none;background:transparent;
@@ -204,9 +204,9 @@
       height:2px;background:var(--g-text);border-radius:2px 2px 0 0;
     }
 
-    /* ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+    /* ═══════════════════════════════════════
        APP SCREEN
-    ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ */
+    ═══════════════════════════════════════ */
 
     /* Topbar */
     .app-topbar{
@@ -271,11 +271,11 @@
     .search-inp::placeholder{color:var(--text3)}
     .search-ico{position:absolute;left:30px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:11px;pointer-events:none}
 
-    /* Country list ΓÇö vertikal */
+    /* Country list — vertikal */
     .country-grid{display:flex;flex-direction:column;gap:7px;padding:0 18px;margin-bottom:14px}
     #country-list{display:flex;flex-direction:column;gap:7px;padding:0 18px;margin-bottom:14px}
 
-    /* Bottom nav ΓÇö floating pill */
+    /* Bottom nav — floating pill */
     .bottom-nav{
       position:fixed;z-index:20;left:50%;bottom:0;
       transform:translateX(-50%);
@@ -326,7 +326,7 @@
     .profile-detail-label{margin-bottom:3px;color:var(--text3);font-size:.625rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
     .profile-detail-value{color:var(--text2);font-size:.75rem;overflow-wrap:anywhere}
 
-    /* ΓöÇΓöÇ Promo overlay (feature promo) ΓöÇΓöÇ */
+    /* ── Promo overlay (feature promo) ── */
     .promo-overlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.55)}
     .promo-overlay.hidden{display:none}
     .promo-dialog{
@@ -353,7 +353,7 @@
     .promo-option-description{color:var(--text2);font-size:.6875rem;line-height:1.4}
     .promo-option-arrow{color:var(--text3);font-size:10px}
 
-    /* ΓöÇΓöÇ Math challenge ΓöÇΓöÇ */
+    /* ── Math challenge ── */
     .math-challenge-overlay{z-index:100}
     .math-challenge-dialog{
       position:relative;width:100%;max-width:300px;
@@ -377,10 +377,10 @@
     .math-challenge-input:focus{border-color:var(--g-bdr)}
     .math-challenge-error{margin-top:8px;color:var(--rose);font-size:.75rem}
 
-    /* ΓöÇΓöÇ Custom Dialog ΓöÇΓöÇ */
+    /* ── Custom Dialog ── */
     #dialog-overlay.show{display:flex!important}
 
-    /* ΓöÇΓöÇ Deposit chip active ΓöÇΓöÇ */
+    /* ── Deposit chip active ── */
     .deposit-chip.active{background:var(--sky-dim);border-color:var(--sky-bdr);color:var(--sky)}
     .deposit-chip-bonus,
     .deposit-preview-badge{
@@ -393,36 +393,9 @@
     .deposit-chip-bonus[data-bonus-rate="100"],
     .deposit-preview-badge[data-bonus-rate="100"]{background:var(--amber-dim);border:1px solid var(--amber-bdr);color:var(--amber)}
 
-    /* ΓöÇΓöÇ Tab pill (generic) ΓöÇΓöÇ */
+    /* ── Tab pill (generic) ── */
     .tab-pill{flex:1;height:30px;border-radius:30px;font-size:.75rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:all .12s;border:1px solid transparent;background:transparent;color:var(--text3)}
     .tab-pill.active{background:var(--s2);border-color:var(--line2);color:var(--text)}
-    /* ── Withdrawal panel inline styles ── */
-    .wd-amount-row{display:flex;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:9px;transition:border-color .15s}
-    .wd-amount-row:focus-within{border-color:var(--g-bdr)}
-    .wd-amount-inp{flex:1;height:46px;border:none;background:transparent;color:var(--text);font-family:var(--mono);font-size:1.1rem;font-weight:700;outline:none;padding:0 12px 0 0;min-width:0}
-    .wd-amount-inp::placeholder{color:var(--text3);font-size:.875rem}
-    .wd-preset-btn{flex:1;height:30px;border:1px solid var(--line);border-radius:7px;background:var(--s2);color:var(--text2);font-size:.6875rem;font-weight:700;cursor:pointer;transition:all .12s}
-    .wd-preset-btn.active{border-color:var(--g-bdr);background:var(--g-dim);color:var(--g-text)}
-    .wd-bank-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:5px}
-    .wd-bank-option{padding:10px 6px;border:1px solid var(--line);border-radius:10px;background:var(--s2);color:var(--text2);cursor:pointer;text-align:center;transition:all .12s}
-    .wd-bank-option i{display:block;margin-bottom:6px;font-size:.9375rem}
-    .wd-bank-option span{font-size:.6875rem;font-weight:700}
-    .wd-bank-option[aria-pressed="true"]{border-color:var(--g-bdr);background:var(--g-dim);color:var(--g-text)}
-    .wd-acc-inp{width:100%;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:9px;outline:0;background:var(--s2);color:var(--text);font-size:.875rem;transition:border-color .15s}
-    .wd-acc-inp:focus{border-color:var(--g-bdr)}
-    .wd-acc-inp::placeholder{color:var(--text3)}
-    .wd-saved-account{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--s2);cursor:pointer;transition:border-color .12s,background .12s;margin-bottom:0}
-    .wd-saved-account:hover{border-color:var(--line2)}
-    .wd-saved-account.selected{border-color:var(--g-bdr);background:var(--g-dim)}
-    .wd-history-item{padding:12px 0;border-bottom:1px solid var(--line)}
-    .wd-history-item:last-child{border-bottom:0;padding-bottom:0}
-    .wd-history-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-    .wd-status-pending,.wd-status-processing,.wd-status-rejecting{background:var(--amber-dim);border:1px solid var(--amber-bdr);color:var(--amber);padding:3px 8px;border-radius:20px;font-size:.625rem;font-weight:800;white-space:nowrap}
-    .wd-status-completed{background:var(--g-dim);border:1px solid var(--g-bdr);color:var(--g-text);padding:3px 8px;border-radius:20px;font-size:.625rem;font-weight:800;white-space:nowrap}
-    .wd-status-rejected{background:var(--rose-dim);border:1px solid var(--rose-bdr);color:var(--rose);padding:3px 8px;border-radius:20px;font-size:.625rem;font-weight:800;white-space:nowrap}
-    /* ── Referral panel inline items ── */
-    .rfp-history-item{padding:11px 0;border-bottom:1px solid var(--line)}
-    .rfp-history-item:last-child{padding-bottom:0;border-bottom:0}
   </style>
 </head>
 <body>
@@ -444,9 +417,9 @@
 <div class="page-wrap">
 <div class="page-col">
 
-<!-- ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+<!-- ══════════════════════════════════════════
      LOGIN / REGISTER SCREEN
-ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ -->
+══════════════════════════════════════════ -->
 <div id="login-screen">
   <div class="login-inner">
   <!-- Branding hero -->
@@ -532,9 +505,9 @@
 </div><!-- /login-screen -->
 
 
-<!-- ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+<!-- ══════════════════════════════════════════
      APP SCREEN
-ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ -->
+══════════════════════════════════════════ -->
 <div id="app-screen" style="display:none;flex:1;flex-direction:column;background:var(--bg)">
 
   <!-- Topbar -->
@@ -565,7 +538,9 @@
   <!-- Scroll area -->
   <div id="app-scroll-area" style="flex:1;overflow-y:auto;padding-top:62px;padding-bottom:80px">
 
-    <div id="notif-banners" style="position:fixed;top:62px;left:50%;transform:translateX(-50%);width:min(100%,400px);z-index:28;display:flex;flex-direction:column;gap:5px;padding:8px 16px 0"></div>
+    <div id="notif-banners" style="position:fixed;top:62px;left:50%;transform:translateX(-50%);width:min(100%,400px);z-index:28;display:flex;flex-direction:column;gap:5px;padding:8px 16px 0;pointer-events:none">
+      <!-- konten diisi JS; container selalu reserve space via updateScrollPadding -->
+    </div>
 
     <!-- SHOP -->
     <div id="shop-section">
@@ -575,7 +550,7 @@
         <div class="bal-label">Saldo kamu</div>
         <div class="bal-amount">
           <span class="bal-amount-currency">Rp</span>
-          <span id="balance-display" style="font-family:var(--mono);font-size:2.25rem;font-weight:700;color:var(--text);letter-spacing:-.06em">0</span>
+          <span id="balance-display" style="font-family:var(--mono);font-size:2.25rem;font-weight:700;color:var(--text);letter-spacing:-.06em;min-width:60px">—</span>
           <i id="balance-stale" class="fa-solid fa-triangle-exclamation bal-stale" style="display:none;font-size:12px"></i>
         </div>
         <div class="bal-actions">
@@ -587,7 +562,7 @@
 
       <div class="h-line"></div>
 
-      <!-- Tabs segmented ΓÇö rendered dynamically by JS from Firebase tabs/ -->
+      <!-- Tabs segmented — rendered dynamically by JS from Firebase tabs/ -->
       <div id="tab-container" class="seg-tabs"></div>
 
       <!-- Search -->
@@ -596,7 +571,7 @@
         <input id="country-search" class="search-inp" type="search" placeholder="Cari negara atau layanan..." autocomplete="off" oninput="searchCountries(this.value)" aria-label="Cari negara atau layanan"/>
       </div>
 
-      <!-- Active orders ΓÇö horizontal scroll di bawah search -->
+      <!-- Active orders — horizontal scroll di bawah search -->
       <div id="active-orders-wrapper" style="display:none;margin-bottom:12px">
         <div style="display:flex;align-items:center;justify-content:space-between;padding:0 18px;margin-bottom:8px">
           <div style="display:flex;align-items:center;gap:6px">
@@ -635,173 +610,33 @@
       </div>
     </section>
 
-    <!-- ══ WITHDRAWAL PANEL ══ -->
-    <section id="withdrawal-panel" class="user-page" hidden>
+    <section id="profile-section" class="user-page" hidden>
       <header class="user-page-header">
-        <h1 class="user-page-title">Tarik Saldo</h1>
-        <p class="user-page-subtitle">Cairkan saldo ke DANA, GoPay, atau SeaBank.</p>
+        <h1 class="user-page-title">Profil</h1>
+        <p class="user-page-subtitle">Informasi akun kamu.</p>
       </header>
-
-      <!-- Balance hero -->
-      <div style="padding:0 0 16px">
-        <div class="tl" style="margin-bottom:4px">Saldo tersedia</div>
-        <div id="wd-available-balance" style="font-family:var(--mono);font-size:1.75rem;font-weight:700;color:var(--text);letter-spacing:-.05em">—</div>
-        <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
-          <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:20px;background:var(--g-dim);border:1px solid var(--g-bdr);color:var(--g-text);font-size:.6875rem;font-weight:700"><i class="fa-solid fa-bolt" style="font-size:9px"></i> Gratis biaya admin</span>
-          <span style="font-size:.6875rem;color:var(--text3)">Min. Rp 15.000</span>
-        </div>
-      </div>
-
-      <div class="h-line"></div>
-
-      <!-- Message -->
-      <div id="wd-message" role="status" style="display:none;padding:10px 12px;border-radius:9px;font-size:.8125rem;line-height:1.5;margin-bottom:14px"></div>
-
-      <!-- Locked notice -->
-      <div id="wd-locked" style="display:none;padding:20px 0;text-align:center">
-        <div style="width:46px;height:46px;margin:0 auto 13px;display:grid;place-items:center;border:1px solid var(--g-bdr);border-radius:13px;background:var(--g-dim);color:var(--g-text);font-size:19px"><i class="fa-solid fa-lock"></i></div>
-        <p id="wd-locked-message" style="color:var(--text2);font-size:.8125rem;line-height:1.6;margin:0 0 14px">Fitur ini tersedia setelah minimal satu deposit berhasil dibayar.</p>
-      </div>
-
-      <!-- Form -->
-      <div id="wd-form-area">
-        <div class="card" style="margin:0 0 16px">
-          <form id="wd-withdrawal-form" style="display:flex;flex-direction:column;gap:14px">
-            <!-- Amount -->
-            <div>
-              <span style="font-size:.6875rem;font-weight:700;color:var(--text2);letter-spacing:.04em;display:block;margin-bottom:7px">Nominal pencairan</span>
-              <div class="wd-amount-row">
-                <span style="padding:0 10px 0 12px;font-family:var(--mono);font-size:.875rem;font-weight:700;color:var(--g-text);flex-shrink:0;user-select:none">Rp</span>
-                <input id="wd-amount" class="wd-amount-inp" type="number" min="15000" step="1" inputmode="numeric" placeholder="0" required/>
-              </div>
-              <div style="display:flex;gap:6px;margin-top:8px">
-                <button type="button" class="wd-preset-btn" data-wd-amount="15000">15 rb</button>
-                <button type="button" class="wd-preset-btn" data-wd-amount="25000">25 rb</button>
-                <button type="button" class="wd-preset-btn" data-wd-amount="50000">50 rb</button>
-              </div>
-            </div>
-
-            <!-- Saved accounts -->
-            <div>
-              <span style="font-size:.6875rem;font-weight:700;color:var(--text2);letter-spacing:.04em;display:block;margin-bottom:7px">Tujuan transfer</span>
-              <div id="wd-saved-accounts-list" style="display:flex;flex-direction:column;gap:7px"></div>
-              <button type="button" id="wd-add-account-btn" onclick="wdOpenAddAccountModal()" class="btn btn-ghost btn-full" style="height:34px;margin-top:6px;font-size:.75rem">
-                <i class="fa-solid fa-plus" style="font-size:10px"></i> Tambah rekening baru
-              </button>
-            </div>
-
-            <!-- Hidden fields -->
-            <div style="display:none">
-              <input id="wd-account" type="hidden"/>
-              <input id="wd-account-name" type="hidden"/>
-            </div>
-
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:.75rem;color:var(--text2)">
-              <span>Biaya admin</span>
-              <strong style="color:var(--g-text);font-weight:700">Rp 0</strong>
-            </div>
-
-            <button id="wd-submit" class="btn btn-primary btn-full" style="height:42px" type="submit">
-              <i class="fa-solid fa-paper-plane" style="font-size:12px"></i> Kirim Permintaan
-            </button>
-          </form>
-        </div>
-
-        <!-- History -->
-        <div>
-          <div style="font-size:.75rem;font-weight:700;color:var(--text2);letter-spacing:.04em;margin-bottom:12px;display:flex;align-items:center;gap:7px"><i class="fa-solid fa-clock-rotate-left" style="color:var(--g-text);font-size:11px"></i> Aktivitas penarikan</div>
-          <div class="card" style="margin:0">
-            <div id="wd-history"><div class="sk" style="height:52px"></div></div>
+      <div id="profile-error" class="user-page-error" role="alert" hidden></div>
+      <div class="profile-card">
+        <div class="profile-identity">
+          <div id="profile-avatar" class="profile-avatar">R</div>
+          <div style="min-width:0">
+            <div id="profile-username" class="profile-identity-name">Memuat profil...</div>
+            <div id="profile-email" class="profile-identity-email"></div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- ══ REFERRAL PANEL ══ -->
-    <section id="referral-panel" class="user-page" hidden>
-      <header class="user-page-header">
-        <h1 class="user-page-title">Undang Teman</h1>
-        <p class="user-page-subtitle">Dapat komisi 50% dari setiap deposit berhasil temanmu.</p>
-      </header>
-
-      <!-- Locked / error -->
-      <div id="rfp-locked" style="display:none;padding:20px 0;text-align:center">
-        <div style="width:46px;height:46px;margin:0 auto 13px;display:grid;place-items:center;border:1px solid var(--g-bdr);border-radius:13px;background:var(--g-dim);color:var(--g-text);font-size:19px"><i id="rfp-locked-icon" class="fa-solid fa-lock"></i></div>
-        <p id="rfp-locked-message" style="color:var(--text2);font-size:.8125rem;line-height:1.6;margin:0">Fitur ini tersedia setelah minimal satu deposit berhasil dibayar.</p>
-      </div>
-
-      <!-- Main content -->
-      <div id="rfp-content" style="display:none">
-        <!-- Hero stats -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
-          <div class="card" style="margin:0">
-            <div class="tl" style="margin-bottom:6px"><i class="fa-solid fa-user-group" style="color:var(--g-text);font-size:10px;margin-right:3px"></i>Teman</div>
-            <div id="rfp-invited-count" style="font-family:var(--mono);font-size:1rem;font-weight:700;color:var(--text)">—</div>
+        <div class="profile-details">
+          <div>
+            <div class="profile-detail-label">ID akun</div>
+            <div id="profile-uid" class="profile-detail-value">-</div>
           </div>
-          <div class="card" style="margin:0">
-            <div class="tl" style="margin-bottom:6px"><i class="fa-solid fa-coins" style="color:var(--g-text);font-size:10px;margin-right:3px"></i>Total Komisi</div>
-            <div id="rfp-total-earned" style="font-family:var(--mono);font-size:1rem;font-weight:700;color:var(--g-text)">—</div>
+          <div>
+            <div class="profile-detail-label">Kode referral</div>
+            <div id="profile-referral-code" class="profile-detail-value">-</div>
           </div>
-        </div>
-
-        <!-- Code card -->
-        <div class="card" style="margin:0 0 12px">
-          <div style="font-size:.8125rem;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:7px"><i class="fa-solid fa-ticket" style="color:var(--g-text);font-size:12px"></i> Kode undanganmu</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:var(--s2);margin-bottom:9px">
-            <div>
-              <div class="tl" style="margin-bottom:3px">Kode referral</div>
-              <strong id="rfp-code-display" style="font-family:var(--mono);font-size:.9375rem;font-weight:700;color:var(--g-text);letter-spacing:.03em">—</strong>
-            </div>
-            <button id="rfp-copy-code-btn" class="btn btn-sm btn-ghost" type="button" disabled><i class="fa-regular fa-copy" style="font-size:11px"></i> Salin kode</button>
+          <div>
+            <div class="profile-detail-label">Bergabung</div>
+            <div id="profile-created-at" class="profile-detail-value">-</div>
           </div>
-          <div id="rfp-invite-link" style="padding:10px 12px;border:1px dashed var(--line2);border-radius:9px;background:var(--s2);color:var(--text2);font-family:var(--mono);font-size:.6875rem;line-height:1.5;overflow-wrap:anywhere;margin-bottom:9px">Memuat link...</div>
-          <button id="rfp-copy-link-btn" class="btn btn-full" style="height:40px;background:var(--g-dim);border:1px solid var(--g-bdr);color:var(--g-text);font-weight:700;font-size:.8125rem" type="button" disabled>
-            <i class="fa-solid fa-link" style="font-size:11px"></i> Salin link undangan
-          </button>
-          <div id="rfp-copy-message" role="status" style="min-height:16px;margin-top:6px;text-align:center;color:var(--text3);font-size:.6875rem"></div>
-        </div>
-
-        <!-- Claim referral -->
-        <div id="rfp-claim-card" class="card" style="margin:0 0 12px;display:none">
-          <div style="font-size:.8125rem;font-weight:700;color:var(--text);margin-bottom:9px;display:flex;align-items:center;gap:7px"><i class="fa-solid fa-link" style="color:var(--g-text);font-size:12px"></i> Sudah daftar tanpa kode?</div>
-          <p style="margin:0 0 11px;font-size:.8125rem;color:var(--text2);line-height:1.55">Kaitkan kode teman satu kali. Komisi berlaku untuk deposit sukses setelah kode terhubung.</p>
-          <form id="rfp-claim-form" style="display:flex;flex-direction:column;gap:9px">
-            <input id="rfp-claim-code" style="width:100%;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:9px;outline:0;background:var(--s2);color:var(--text);font-family:var(--mono);font-size:.875rem;font-weight:600;text-transform:uppercase;transition:border-color .15s" type="text" placeholder="NOKTPXXXXX" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="rfpValidateClaimCode()"/>
-            <div id="rfp-claim-status" role="status" style="display:none;font-size:.6875rem"></div>
-            <button id="rfp-claim-submit" class="btn btn-full" style="height:40px;background:var(--g-dim);border:1px solid var(--g-bdr);color:var(--g-text)" type="submit" disabled>
-              <i class="fa-solid fa-check" style="font-size:11px"></i> Kaitkan kode
-            </button>
-          </form>
-        </div>
-
-        <!-- Commission history -->
-        <div class="card" style="margin:0 0 12px">
-          <div style="font-size:.8125rem;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:7px"><i class="fa-solid fa-arrow-trend-up" style="color:var(--g-text);font-size:12px"></i> Komisi terbaru</div>
-          <div id="rfp-commission-history" style="font-size:.8125rem;color:var(--text2)"><div class="sk" style="height:40px"></div></div>
-        </div>
-
-        <!-- Referral list -->
-        <div class="card" style="margin:0 0 12px">
-          <div style="font-size:.8125rem;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:7px"><i class="fa-solid fa-people-group" style="color:var(--g-text);font-size:12px"></i> Temanmu</div>
-          <div id="rfp-referral-list" style="font-size:.8125rem;color:var(--text2)"><div class="sk" style="height:40px"></div></div>
-        </div>
-
-        <!-- Simulation -->
-        <div class="card" style="margin:0 0 4px">
-          <div style="font-size:.8125rem;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:7px"><i class="fa-solid fa-calculator" style="color:var(--g-text);font-size:12px"></i> Simulasi komisi</div>
-          <table style="width:100%;border-collapse:collapse;font-size:.75rem">
-            <thead><tr>
-              <th style="padding:8px 6px;border-bottom:1px solid var(--line);color:var(--text2);font-weight:600;text-align:left">Deposit teman</th>
-              <th style="padding:8px 6px;border-bottom:1px solid var(--line);color:var(--text2);font-weight:600;text-align:right">Komisi 50%</th>
-            </tr></thead>
-            <tbody>
-              <tr><td style="padding:8px 6px;border-bottom:1px solid var(--line)">Rp 5.000</td><td style="padding:8px 6px;border-bottom:1px solid var(--line);color:var(--g-text);font-weight:700;text-align:right;font-family:var(--mono)">Rp 2.500</td></tr>
-              <tr><td style="padding:8px 6px;border-bottom:1px solid var(--line)">Rp 25.000</td><td style="padding:8px 6px;border-bottom:1px solid var(--line);color:var(--g-text);font-weight:700;text-align:right;font-family:var(--mono)">Rp 12.500</td></tr>
-              <tr><td style="padding:8px 6px;border-bottom:1px solid var(--line)">Rp 50.000</td><td style="padding:8px 6px;border-bottom:1px solid var(--line);color:var(--g-text);font-weight:700;text-align:right;font-family:var(--mono)">Rp 25.000</td></tr>
-              <tr><td style="padding:8px 6px">Rp 100.000</td><td style="padding:8px 6px;color:var(--g-text);font-weight:700;text-align:right;font-family:var(--mono)">Rp 50.000</td></tr>
-            </tbody>
-          </table>
-          <p style="margin:8px 0 0;color:var(--text3);font-size:.6875rem;line-height:1.5">Semua nominal deposit teman yang sukses mendapat komisi 50%, tanpa batas jumlah deposit.</p>
         </div>
       </div>
     </section>
@@ -813,15 +648,15 @@
     <div class="nav-pill">
       <a href="/beranda" class="active" aria-current="page" data-user-section="shop"><i class="fa-solid fa-house"></i><span>Beranda</span></a>
       <a href="/riwayat" data-user-section="history"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat</span></a>
-      <a data-user-section="withdrawal"><i class="fa-solid fa-wallet"></i><span>Tarik</span></a>
-      <a data-user-section="referral"><i class="fa-solid fa-user-group"></i><span>Referral</span></a>
+      <a href="/withdrawal"><i class="fa-solid fa-wallet"></i><span>Tarik</span></a>
+      <a href="/referral"><i class="fa-solid fa-user-group"></i><span>Referral</span></a>
       <a href="/profil" data-user-section="profile"><i class="fa-solid fa-user"></i><span>Profil</span></a>
     </div>
   </nav>
 </div>
 
 
-<!-- ΓòÉΓòÉ MATH CHALLENGE MODAL ΓòÉΓòÉ -->
+<!-- ══ MATH CHALLENGE MODAL ══ -->
 <div id="math-challenge-modal" class="promo-overlay math-challenge-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="math-challenge-title" aria-hidden="true" onclick="if(event.target===this)closeMathChallengeModal()">
   <div class="math-challenge-dialog fu" onclick="event.stopPropagation()">
     <button id="math-challenge-close" type="button" class="btn btn-icon math-challenge-close" aria-label="Tutup" onclick="closeMathChallengeModal()">
@@ -838,7 +673,7 @@
 </div>
 
 
-<!-- ΓòÉΓòÉ FEATURE PROMO MODAL ΓòÉΓòÉ -->
+<!-- ══ FEATURE PROMO MODAL ══ -->
 <div id="feature-promo-modal" class="promo-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="feature-promo-title" aria-hidden="true" onclick="if(event.target===this)closeFeaturePromoModal()">
   <div class="promo-dialog fu">
     <button id="feature-promo-close" type="button" class="btn btn-icon promo-close" aria-label="Tutup" onclick="closeFeaturePromoModal()">
@@ -868,7 +703,7 @@
 </div>
 
 
-<!-- ΓòÉΓòÉ ACCOUNT POLICY MODAL ΓòÉΓòÉ -->
+<!-- ══ ACCOUNT POLICY MODAL ══ -->
 <div id="account-policy-modal" class="promo-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="account-policy-title" aria-hidden="true" onclick="if(event.target===this)closeAccountPolicyModal()">
   <div class="promo-dialog fu">
     <button type="button" class="btn btn-icon btn-ghost promo-close" aria-label="Tutup" onclick="closeAccountPolicyModal()">
@@ -879,7 +714,7 @@
     <div style="display:flex;flex-direction:column;gap:8px">
       <div style="display:flex;align-items:flex-start;gap:9px;padding:10px 11px;border-radius:9px;background:var(--s2);border:1px solid var(--line)">
         <i class="fa-solid fa-circle-xmark" style="color:var(--rose);font-size:13px;margin-top:1px;flex-shrink:0"></i>
-        <span style="font-size:.8rem;color:var(--text2);line-height:1.55">Akun tanpa deposit berhasil, pembelian nomor, atau saldo aktif selama <strong style="color:var(--text)">1├ù24 jam</strong> akan dihapus otomatis.</span>
+        <span style="font-size:.8rem;color:var(--text2);line-height:1.55">Akun tanpa deposit berhasil, pembelian nomor, atau saldo aktif selama <strong style="color:var(--text)">1×24 jam</strong> akan dihapus otomatis.</span>
       </div>
       <div style="display:flex;align-items:flex-start;gap:9px;padding:10px 11px;border-radius:9px;background:var(--g-dim);border:1px solid var(--g-bdr)">
         <i class="fa-solid fa-circle-check" style="color:var(--g-text);font-size:13px;margin-top:1px;flex-shrink:0"></i>
@@ -893,7 +728,7 @@
 </div>
 
 
-<!-- ΓòÉΓòÉ BANNED MODAL ΓòÉΓòÉ -->
+<!-- ══ BANNED MODAL ══ -->
 <div id="banned-modal" style="display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:24px">
   <div class="card fu" style="width:100%;max-width:320px;padding:22px;text-align:center">
     <div style="width:42px;height:42px;border-radius:10px;background:var(--amber-dim);border:1px solid var(--amber-bdr);display:flex;align-items:center;justify-content:center;margin:0 auto 13px">
@@ -920,7 +755,7 @@
 </div>
 
 
-<!-- ΓòÉΓòÉ TIMEOUT MODAL ΓòÉΓòÉ -->
+<!-- ══ TIMEOUT MODAL ══ -->
 <div id="timeout-modal" style="display:none;position:fixed;inset:0;z-index:50;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)">
   <div class="card fu" style="width:100%;max-width:400px;border-radius:16px 16px 0 0;border-bottom:none;padding:20px 20px 32px">
     <div style="width:30px;height:3px;border-radius:3px;background:var(--line2);margin:0 auto 20px"></div>
@@ -937,7 +772,7 @@
 </div>
 
 
-<!-- ΓòÉΓòÉ SUCCESS MODAL ΓòÉΓòÉ -->
+<!-- ══ SUCCESS MODAL ══ -->
 <div id="success-modal" style="display:none;position:fixed;inset:0;z-index:70;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)">
   <div class="card fu" style="width:100%;max-width:400px;border-radius:16px 16px 0 0;border-bottom:none;padding:20px 20px 32px">
     <div style="width:30px;height:3px;border-radius:3px;background:var(--line2);margin:0 auto 20px"></div>
@@ -951,7 +786,7 @@
 </div>
 
 
-<!-- ΓòÉΓòÉ DEPOSIT MODAL ΓòÉΓòÉ -->
+<!-- ══ DEPOSIT MODAL ══ -->
 <div id="deposit-modal" style="display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px">
   <div class="card fu" style="width:100%;max-width:400px;max-height:92dvh;border-radius:14px;padding:0;display:flex;flex-direction:column;overflow:hidden">
 
@@ -964,7 +799,7 @@
 
     <div style="flex:1;overflow-y:auto;padding:16px">
 
-      <!-- Strip otomatis ΓÇö tampil di semua step -->
+      <!-- Strip otomatis — tampil di semua step -->
       <div style="display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:8px;background:var(--g-dim);border:1px solid var(--g-bdr);margin-bottom:14px;font-size:.6875rem;color:var(--g-text);line-height:1.5">
         <i class="fa-solid fa-circle-check" style="font-size:10px;flex-shrink:0"></i>
         Setelah pembayaran berhasil, saldo masuk otomatis. Tidak perlu konfirmasi atau hubungi admin.
@@ -972,10 +807,10 @@
 
       <!-- Step 1: Amount -->
       <div id="deposit-step-amount">
-        <p class="tb" style="margin:0 0 4px">Pilih nominal <span style="color:var(--text3);font-size:.6875rem">┬╖ Min. Rp 5.000</span></p>
+        <p class="tb" style="margin:0 0 4px">Pilih nominal <span style="color:var(--text3);font-size:.6875rem">· Min. Rp 5.000</span></p>
         <div style="font-size:.6875rem;color:var(--text3);line-height:1.45;margin:0 0 12px">
           <div style="font-weight:700;color:var(--text2);margin-bottom:2px">Bonus 1x untuk deposit sukses pertama:</div>
-          <div>Rp 10.000ΓÇôRp 24.999: +50%</div>
+          <div>Rp 10.000–Rp 24.999: +50%</div>
           <div>Rp 25.000 ke atas: +100%</div>
           <div>Deposit sukses di bawah Rp 10.000 tidak mendapat bonus.</div>
           <div>Bonus tetap berlaku untuk deposit berikutnya minimal Rp 10.000.</div>
@@ -1018,7 +853,7 @@
           <i class="fa-solid fa-circle-exclamation" style="flex-shrink:0"></i><span></span>
         </div>
 
-        <!-- Preview saldo masuk ΓÇö muncul saat nominal diisi -->
+        <!-- Preview saldo masuk — muncul saat nominal diisi -->
         <div id="deposit-preview" style="display:none;position:relative;background:var(--g-dim);border:1px solid var(--g-bdr);border-radius:9px;padding:10px 12px;margin-bottom:11px">
           <span id="deposit-preview-badge" class="deposit-preview-badge" data-bonus-rate="50" style="display:none">Bonus pertama</span>
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">
@@ -1069,7 +904,7 @@
 </div>
 
 
-<!-- ΓòÉΓòÉ CUSTOM DIALOG ΓòÉΓòÉ -->
+<!-- ══ CUSTOM DIALOG ══ -->
 <div id="dialog-overlay" style="display:none;position:fixed;inset:0;z-index:99;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)">
   <div class="card fu" style="width:100%;max-width:400px;border-radius:16px 16px 0 0;border-bottom:none;padding:20px 20px 28px">
     <div style="width:30px;height:3px;border-radius:3px;background:var(--line2);margin:0 auto 16px"></div>
@@ -1088,7 +923,7 @@
 <script src="/js/page-loading.js?v=1"></script>
 <script src="/js/user-panel.js?v=1796117743"></script>
 <script>
-// ΓöÇΓöÇ Custom Dialog System ΓöÇΓöÇ
+// ── Custom Dialog System ──
 const Dialog = (() => {
   let _resolve = null;
   const _config = {
@@ -1168,36 +1003,5 @@ window.Dialog = Dialog;
   bridge("login-screen","flex",true);
 })();
 </script>
-<!-- ══ WITHDRAWAL: Add account modal ══ -->
-<div id="wd-add-account-modal" style="display:none;position:fixed;inset:0;z-index:60;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)" onclick="if(event.target===this)wdCloseAddAccountModal()">
-  <div style="width:min(100%,400px);background:var(--s1);border-radius:16px 16px 0 0;padding:20px 20px 32px;border-top:1px solid var(--line)">
-    <div style="width:30px;height:3px;border-radius:3px;background:var(--line2);margin:0 auto 18px"></div>
-    <div style="font-size:.9375rem;font-weight:700;color:var(--text);margin-bottom:16px">Tambah rekening</div>
-    <div style="display:flex;flex-direction:column;gap:11px">
-      <div>
-        <span style="font-size:.6875rem;font-weight:700;color:var(--text2);letter-spacing:.04em;display:block;margin-bottom:7px">Bank / e-wallet</span>
-        <div class="wd-bank-grid" role="group" id="wd-add-bank-grid">
-          <button type="button" class="wd-bank-option" data-bank="dana" aria-pressed="false"><i class="fa-solid fa-mobile-screen-button"></i><span>DANA</span></button>
-          <button type="button" class="wd-bank-option" data-bank="gopay" aria-pressed="false"><i class="fa-solid fa-wallet"></i><span>GoPay</span></button>
-          <button type="button" class="wd-bank-option" data-bank="seabank" aria-pressed="false"><i class="fa-solid fa-building-columns"></i><span>SeaBank</span></button>
-        </div>
-      </div>
-      <div>
-        <span style="font-size:.6875rem;font-weight:700;color:var(--text2);letter-spacing:.04em;display:block;margin-bottom:7px">Nomor rekening / e-wallet</span>
-        <input id="wd-add-account-number" class="wd-acc-inp" type="tel" inputmode="numeric" pattern="[0-9]{8,20}" minlength="8" maxlength="20" placeholder="Masukkan nomor" autocomplete="off"/>
-      </div>
-      <div>
-        <span style="font-size:.6875rem;font-weight:700;color:var(--text2);letter-spacing:.04em;display:block;margin-bottom:7px">Nama pemilik akun</span>
-        <input id="wd-add-account-name" class="wd-acc-inp" type="text" maxlength="60" placeholder="Nama sesuai akun bank / e-wallet" autocomplete="off"/>
-      </div>
-      <div id="wd-add-account-msg" style="display:none;font-size:.8rem;padding:8px 10px;border-radius:8px"></div>
-      <button type="button" onclick="wdSaveNewAccount()" class="btn btn-primary btn-full" style="height:42px">
-        <i class="fa-solid fa-floppy-disk" style="font-size:12px"></i> Simpan rekening
-      </button>
-      <button type="button" onclick="wdCloseAddAccountModal()" class="btn btn-ghost btn-full" style="height:40px">Batal</button>
-    </div>
-  </div>
-</div>
-
 </body>
 </html>

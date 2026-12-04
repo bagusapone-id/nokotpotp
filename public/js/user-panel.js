@@ -24,8 +24,6 @@ const USER_SECTION_PATHS = {
   shop: "/beranda",
   history: "/riwayat",
   profile: "/profil",
-  withdrawal: "/tarik",
-  referral: "/referral",
 };
 const referralCodeFromLink = new URLSearchParams(window.location.search).get("ref");
 let referralValidationStatus = "empty";
@@ -61,7 +59,7 @@ function generateMathChallenge() {
     } else if (operation === 1) {
       const left = randomInteger(5, 30);
       const right = randomInteger(1, left);
-      question = `${left} ΓêÆ ${right} = ?`;
+      question = `${left} − ${right} = ?`;
       answer = left - right;
     }
   } while (question === previousMathQuestion);
@@ -619,7 +617,7 @@ async function apiFetch(url, opts = {}) {
   });
 }
 
-// Safe JSON parse ∩┐╜ returns {} if body is empty or not valid JSON
+// Safe JSON parse � returns {} if body is empty or not valid JSON
 async function safeJson(res) {
   const text = await res.text();
   if (!text || !text.trim()) return {};
@@ -703,7 +701,7 @@ function renderHistoryList(container, items, type) {
       const phone = item.phone_number || "Nomor tidak tersedia";
       const details = [item.order_id, "Nomor " + phone, formatHistoryTimestamp(item.created_at)]
         .filter(Boolean)
-        .join(" ┬╖ ");
+        .join(" · ");
       container.appendChild(createHistoryEntry(country, details, formatRupiah(item.price), status));
       return;
     }
@@ -715,7 +713,7 @@ function renderHistoryList(container, items, type) {
       : "";
     const details = [item.deposit_id, method, totalLabel, formatHistoryTimestamp(item.created_at)]
       .filter(Boolean)
-      .join(" ┬╖ ");
+      .join(" · ");
     const entry = createHistoryEntry(
       "Deposit",
       details,
@@ -820,8 +818,6 @@ function switchUserSection(section, updateUrl = true) {
     shop: document.getElementById("shop-section"),
     history: document.getElementById("history-section"),
     profile: document.getElementById("profile-section"),
-    withdrawal: document.getElementById("withdrawal-panel"),
-    referral: document.getElementById("referral-panel"),
   };
   if (!sections[section]) return;
   const nextPath = USER_SECTION_PATHS[section];
@@ -830,7 +826,7 @@ function switchUserSection(section, updateUrl = true) {
   }
 
   Object.keys(sections).forEach(key => {
-    if (sections[key]) sections[key].hidden = key !== section;
+    sections[key].hidden = key !== section;
   });
   document.querySelectorAll("[data-user-section]").forEach(link => {
     const active = link.dataset.userSection === section;
@@ -848,11 +844,7 @@ function switchUserSection(section, updateUrl = true) {
     ? loadUserHistory()
     : section === "profile"
       ? loadUserProfile()
-      : section === "withdrawal"
-        ? idxLoadWithdrawalPanel()
-        : section === "referral"
-          ? idxLoadReferralPanel()
-          : Promise.resolve();
+      : Promise.resolve();
   Promise.resolve(loading)
     .catch(error => console.error("[navigation] section load failed:", error.message))
     .then(() => new Promise(resolve => window.setTimeout(
@@ -952,8 +944,8 @@ async function setupCountriesAndStockListener() {
     tabsData = tabsSnap.val() || {};
     if (!Object.keys(tabsData).length) {
       tabsData = {
-        indo: { name: "Nokos Indo", emoji: "≡ƒç«≡ƒç⌐", order: 0 },
-        luar: { name: "Nokos Luar", emoji: "≡ƒîì", order: 1 },
+        indo: { name: "Nokos Indo", emoji: "🇮🇩", order: 0 },
+        luar: { name: "Nokos Luar", emoji: "🌍", order: 1 },
       };
     }
     countriesData = countriesSnap.val() || {};
@@ -1209,7 +1201,7 @@ function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initia
         '</div>' +
       '</div>' +
     '</div>' +
-    // Kotak OTP ∩┐╜ selalu tampil, berubah saat OTP masuk
+    // Kotak OTP � selalu tampil, berubah saat OTP masuk
     '<div id="otp-display-' + orderId + '" style="background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px">' +
       '<span style="font-size:.5625rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap"><i class="fa-solid fa-key" style="margin-right:3px"></i>OTP</span>' +
       '<span id="otp-val-' + orderId + '" style="font-size:.8125rem;color:var(--text3);font-style:italic">' +
@@ -1217,7 +1209,7 @@ function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initia
       '</span>' +
     '</div>' +
     '<div style="display:flex;flex-direction:column;gap:7px">' +
-      '<button id="req-btn-' + orderId + '" class="btn btn-sky btn-full" style="height:34px;font-size:.75rem" onclick="doRequestOtpFor(\'' + orderId + '\')">' +
+      '<button id="req-btn-' + orderId + '" class="btn btn-sky btn-full" style="display:none;height:34px;font-size:.75rem" onclick="doRequestOtpFor(\'' + orderId + '\')">' +
         '<i class="fa-solid fa-paper-plane" style="font-size:11px"></i> Request OTP (30s)' +
       '</button>' +
       '<button id="resend-btn-' + orderId + '" class="btn btn-amber btn-full" style="display:none;height:38px;font-size:.75rem" onclick="doResendOtpFor(\'' + orderId + '\')">' +
@@ -1272,6 +1264,7 @@ function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initia
     document.getElementById("resend-btn-" + orderId).style.display = "flex";
     startResendCooldownFor(orderId, 300);
   } else {
+    document.getElementById("req-btn-" + orderId).style.display = "flex";
     startAutoOtpCountdown(orderId);
   }
 }
@@ -1336,7 +1329,7 @@ function startOrderTimer(orderId, expiresAt) {
       if (cancelBtn && !s.hasOtp) {
         cancelBtn.style.display = "flex";
         cancelBtn.disabled = false;
-        cancelBtn.innerHTML = '<i class="fa-solid fa-rotate-left" style="font-size:10px"></i> Waktu Habis ΓÇö Batalkan & Refund';
+        cancelBtn.innerHTML = '<i class="fa-solid fa-rotate-left" style="font-size:10px"></i> Waktu Habis — Batalkan & Refund';
         cancelBtn.style.background = "rgba(244,63,94,.15)";
         cancelBtn.style.border = "1px solid rgba(244,63,94,.3)";
       } else if (cancelBtn && s.hasOtp) {
@@ -1521,7 +1514,7 @@ function applyOrderSnapshot(orderId, o) {
 }
 
 // ---- Cancel ----
-function startTimer() {} // stub ∩┐╜ tidak dipakai lagi
+function startTimer() {} // stub � tidak dipakai lagi
 function listenOrder() {} // stub
 
 // ---- Cancel per order ----
@@ -1903,7 +1896,7 @@ function renderPaymentInstructions(deposit) {
   const paymentType = deposit.payment?.type;
   const expiresAt = deposit.expired_at || deposit.expires_at;
 
-  // ΓöÇΓöÇ QRIS ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  // ── QRIS ──────────────────────────────────────────────────────────────
   if (paymentType === 'qr') {
     const qrString = deposit.payment.qr_string;
     container.innerHTML = `
@@ -1935,7 +1928,7 @@ function renderPaymentInstructions(deposit) {
       canvas.parentElement.innerHTML = '<div style="color:var(--rose);font-size:.75rem;padding:16px;text-align:center">Gagal load QR library</div>';
     }
 
-  // ΓöÇΓöÇ Virtual Account / Payment Code ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  // ── Virtual Account / Payment Code ────────────────────────────────────
   } else if (paymentType === 'payment_code') {
     const paymentCode = deposit.payment.payment_code;
     const bankDisplay = deposit.payment.display_name || deposit.payment.bank || deposit.gateway_payment_method_name || 'Bank';
@@ -1962,7 +1955,7 @@ function renderPaymentInstructions(deposit) {
       </div>
     `;
 
-  // ΓöÇΓöÇ Redirect (e-wallet) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  // ── Redirect (e-wallet) ───────────────────────────────────────────────
   } else if (paymentType === 'redirect') {
     const redirectUrl = deposit.payment.redirect_url;
     container.innerHTML = `
@@ -1980,7 +1973,7 @@ function renderPaymentInstructions(deposit) {
       </div>
     `;
 
-  // ΓöÇΓöÇ Fallback ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  // ── Fallback ──────────────────────────────────────────────────────────
   } else {
     container.innerHTML = `
       <div style="text-align:center;padding:16px;color:var(--text2);font-size:.8125rem">
@@ -1989,7 +1982,7 @@ function renderPaymentInstructions(deposit) {
     `;
   }
 
-  // ΓöÇΓöÇ Instruksi cara bayar ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  // ── Instruksi cara bayar ──────────────────────────────────────────────
   const instructions = deposit.instructions;
   if (instructions && Array.isArray(instructions.steps) && instructions.steps.length) {
     const wrapper = document.createElement('div');
@@ -2077,9 +2070,9 @@ window.backToMethodSelect = function() {
 // NOTIFICATIONS
 // ------------------------------------------------------
 
-// ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+// ══════════════════════════════════════════════════════
 // NOTIFICATIONS
-// ΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉΓòÉ
+// ══════════════════════════════════════════════════════
 
 let _notifItems = [];
 let _notifIndex = 0;
@@ -2134,7 +2127,11 @@ function updateScrollPadding() {
   const scrollEl = notifEl?.parentElement;
   if (!scrollEl) return;
   const notifH = notifEl.offsetHeight;
-  scrollEl.style.paddingTop = (62 + (notifH > 0 ? notifH + 8 : 0)) + 'px';
+  const newPadding = (62 + (notifH > 0 ? notifH + 8 : 0)) + 'px';
+  if (scrollEl.style.paddingTop !== newPadding) {
+    scrollEl.style.transition = 'padding-top .2s ease';
+    scrollEl.style.paddingTop = newPadding;
+  }
   if (notifEl) notifEl.style.top = '62px';
 }
 
@@ -2158,208 +2155,5 @@ async function setupNotificationsListener() {
     }
   } catch (error) {
     showError("Gagal memuat notifikasi: " + error.message);
-  }
-}
-
-// ── Inline Withdrawal Panel ──────────────────────────────────────────────────
-let _wdPanelLoaded = false;
-
-async function idxLoadWithdrawalPanel() {
-  const balEl = document.getElementById("wd-available-balance");
-  if (balEl) balEl.textContent = "Memuat...";
-  try {
-    const res = await apiFetch("/api/withdrawals");
-    const data = await safeJson(res);
-    if (!res.ok) {
-      if (balEl) balEl.textContent = data.message || "Tidak tersedia";
-      return;
-    }
-    if (balEl) {
-      const bal = Number(data.balance) || 0;
-      balEl.innerHTML = '<span style="color:var(--g-text)">Rp</span> ' + bal.toLocaleString("id-ID");
-    }
-    // Load rekening tersimpan
-    idxLoadSavedAccounts();
-    // Render riwayat withdrawal
-    const histEl = document.getElementById("wd-withdrawal-history");
-    if (histEl) {
-      const withdrawals = Array.isArray(data.withdrawals) ? data.withdrawals : [];
-      if (!withdrawals.length) {
-        histEl.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text3);font-size:.8125rem">Belum ada aktivitas penarikan.</div>';
-      } else {
-        const statusLabels = { PROCESSING:"Memproses", PENDING:"Menunggu", COMPLETED:"Selesai", REJECTING:"Memproses refund", REJECTED:"Ditolak" };
-        const statusColors = { PROCESSING:"var(--amber)", PENDING:"var(--amber)", COMPLETED:"var(--g-text)", REJECTING:"var(--amber)", REJECTED:"var(--rose)" };
-        histEl.innerHTML = withdrawals.map(w => {
-          const st = statusLabels[w.status] || w.status;
-          const sc = statusColors[w.status] || "var(--text3)";
-          const num = String(w.account_number||""); const masked = num.length>4 ? "•".repeat(num.length-4)+num.slice(-4) : num;
-          return '<div style="padding:11px 0;border-bottom:1px solid var(--line)">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
-              '<strong style="font-family:var(--mono);font-size:.875rem;color:var(--text)">Rp '+Number(w.amount||0).toLocaleString("id-ID")+'</strong>' +
-              '<span style="font-size:.625rem;font-weight:800;padding:3px 8px;border-radius:20px;background:rgba(0,0,0,.2);color:'+sc+'">'+st+'</span>' +
-            '</div>' +
-            '<div style="font-size:.6875rem;color:var(--text3);margin-top:3px">'+(w.bank||"-")+" · "+masked+'</div>' +
-          '</div>';
-        }).join("");
-      }
-    }
-  } catch (err) {
-    if (balEl) balEl.textContent = "Gagal memuat";
-  }
-}
-
-let _wdSavedAccounts = [];
-let _wdSelectedAccountId = null;
-let _wdSelectedBank = "";
-let _wdAddBankSelected = "";
-
-async function idxLoadSavedAccounts() {
-  const container = document.getElementById("wd-saved-accounts-list");
-  if (!container || !currentUser) return;
-  try {
-    const res = await apiFetch("/api/user/bank-accounts");
-    const data = await safeJson(res);
-    _wdSavedAccounts = data.accounts || [];
-    idxRenderSavedAccounts();
-  } catch {
-    if (container) container.innerHTML = '<div style="font-size:.75rem;color:var(--text3)">Gagal memuat rekening.</div>';
-  }
-}
-
-function idxRenderSavedAccounts() {
-  const container = document.getElementById("wd-saved-accounts-list");
-  if (!container) return;
-  if (!_wdSavedAccounts.length) {
-    container.innerHTML = '<div style="font-size:.75rem;color:var(--text3);padding:4px 0 8px">Belum ada rekening. Tambahkan rekening dulu.</div>';
-  } else {
-    container.innerHTML = _wdSavedAccounts.map(a => {
-      const isSelected = a.id === _wdSelectedAccountId;
-      return '<div style="display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid '+(isSelected?"var(--g-bdr)":"var(--line)")+';border-radius:9px;background:'+(isSelected?"var(--g-dim)":"var(--s2)")+';cursor:pointer;margin-bottom:6px" data-wd-account-id="'+a.id+'">' +
-        '<div style="min-width:0;flex:1;pointer-events:none">' +
-          '<div style="font-size:.8125rem;font-weight:600;color:var(--text)">'+a.bank+' · '+a.account_number+'</div>' +
-          '<div style="font-size:.625rem;color:var(--text3);margin-top:2px">a/n '+a.account_name+'</div>' +
-        '</div>' +
-        (isSelected ? '<i class="fa-solid fa-circle-check" style="color:var(--g-text);font-size:15px;flex-shrink:0;pointer-events:none"></i>' : '<i class="fa-regular fa-circle" style="color:var(--text3);font-size:15px;flex-shrink:0;pointer-events:none"></i>') +
-      '</div>';
-    }).join("");
-    container.onclick = function(e) {
-      const card = e.target.closest("[data-wd-account-id]");
-      if (!card) return;
-      const acc = _wdSavedAccounts.find(a => a.id === card.dataset.wdAccountId);
-      if (!acc) return;
-      _wdSelectedAccountId = acc.id;
-      _wdSelectedBank = { dana:"DANA", gopay:"GoPay", seabank:"SeaBank" }[Object.entries({dana:"DANA",gopay:"GoPay",seabank:"SeaBank"}).find(([,v])=>v===acc.bank)?.[0]] || acc.bank;
-      document.getElementById("wd-withdrawal-account").value = acc.account_number;
-      document.getElementById("wd-withdrawal-account-name").value = acc.account_name;
-      idxRenderSavedAccounts();
-    };
-  }
-  const addBtn = document.getElementById("wd-add-account-btn");
-  if (addBtn) {
-    const usedBanks = new Set(_wdSavedAccounts.map(a => a.bank));
-    addBtn.style.display = (_wdSavedAccounts.length >= 3 || ["DANA","GoPay","SeaBank"].every(b => usedBanks.has(b))) ? "none" : "";
-  }
-}
-
-// Form submit withdrawal inline
-document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("wd-withdrawal-form");
-  if (!form) return;
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
-    if (!currentUser) return;
-    const amount = Number(document.getElementById("wd-withdrawal-amount").value);
-    const accountNumber = document.getElementById("wd-withdrawal-account").value.trim();
-    const accountName = document.getElementById("wd-withdrawal-account-name").value.trim();
-    const msgEl = document.getElementById("wd-withdrawal-message");
-    const btn = document.getElementById("wd-withdrawal-submit");
-    const showMsg = (msg, isErr) => {
-      msgEl.textContent = msg; msgEl.className = "msg " + (isErr ? "error" : "ok"); msgEl.style.display = "block";
-    };
-    if (!_wdSelectedAccountId) return showMsg("Pilih rekening tujuan terlebih dahulu.", true);
-    if (!amount || amount < 1000) return showMsg("Minimal penarikan Rp 1.000.", true);
-    btn.disabled = true; btn.textContent = "Mengirim...";
-    try {
-      const token = await currentUser.getIdToken();
-      const res = await fetch("/api/withdrawals", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-        body: JSON.stringify({ amount, bank: _wdSelectedBank, account_number: accountNumber, account_name: accountName }),
-      });
-      const data = await res.json();
-      if (!res.ok) return showMsg(data.message || "Gagal.", true);
-      showMsg(data.message || "Permintaan berhasil dikirim.");
-      form.reset(); _wdSelectedAccountId = null; _wdSelectedBank = "";
-      idxRenderSavedAccounts();
-      idxLoadWithdrawalPanel();
-    } catch (err) {
-      showMsg(err.message || "Koneksi bermasalah.", true);
-    } finally {
-      btn.disabled = false; btn.textContent = "Kirim Permintaan";
-    }
-  });
-});
-
-// ── Inline Referral Panel ────────────────────────────────────────────────────
-let _refPanelLoaded = false;
-
-async function idxLoadReferralPanel() {
-  if (!currentUser) return;
-  const loadingEl = document.getElementById("ref-loading");
-  const lockedEl = document.getElementById("ref-locked");
-  const pageEl = document.getElementById("ref-page");
-  if (loadingEl) loadingEl.hidden = false;
-  if (lockedEl) lockedEl.hidden = true;
-  if (pageEl) pageEl.hidden = true;
-  try {
-    const token = await currentUser.getIdToken();
-    const res = await fetch("/api/user/referrals", { headers: { Authorization: "Bearer " + token } });
-    const data = await res.json();
-    if (!res.ok) {
-      if (loadingEl) loadingEl.hidden = true;
-      if (lockedEl) { lockedEl.hidden = false; const p = lockedEl.querySelector("p"); if (p) p.textContent = data.message || "Belum tersedia."; }
-      return;
-    }
-    if (loadingEl) loadingEl.hidden = true;
-    if (pageEl) pageEl.hidden = false;
-    // Kode referral
-    const codeEl = document.getElementById("ref-code-display");
-    const linkEl = document.getElementById("ref-invite-link");
-    if (codeEl) codeEl.textContent = data.referral_code || "-";
-    const inviteLink = window.location.origin + "/daftar?ref=" + encodeURIComponent(data.referral_code || "");
-    if (linkEl) linkEl.textContent = inviteLink;
-    const copyLinkBtn = document.getElementById("ref-copy-link-btn");
-    if (copyLinkBtn) { copyLinkBtn.disabled = false; copyLinkBtn.onclick = () => navigator.clipboard.writeText(inviteLink); }
-    // Stats
-    const countEl = document.getElementById("ref-invited-count");
-    const earnEl = document.getElementById("ref-total-earned");
-    if (countEl) countEl.textContent = data.invited_count || 0;
-    if (earnEl) earnEl.textContent = "Rp " + Number(data.total_earned||0).toLocaleString("id-ID");
-    // History
-    const histEl = document.getElementById("ref-commission-history");
-    if (histEl) {
-      const history = data.history || [];
-      histEl.innerHTML = history.length ? history.map(e =>
-        '<div style="padding:10px 0;border-bottom:1px solid var(--line)">' +
-          '<div style="font-size:.8125rem;font-weight:700;color:var(--text)">'+(e.referred_username||"Teman")+'</div>' +
-          '<div style="font-size:.6875rem;color:var(--text3)">Deposit Rp '+Number(e.deposit_amount||0).toLocaleString("id-ID")+'</div>' +
-          '<div style="font-size:.8125rem;font-weight:700;color:var(--g-text);margin-top:3px">+Rp '+Number(e.commission||0).toLocaleString("id-ID")+'</div>' +
-        '</div>'
-      ).join("") : '<div style="text-align:center;padding:14px;color:var(--text3);font-size:.8125rem">Belum ada komisi.</div>';
-    }
-    // Referral list
-    const listEl = document.getElementById("ref-referral-list");
-    if (listEl) {
-      const referrals = data.referrals || [];
-      listEl.innerHTML = referrals.length ? referrals.map(r =>
-        '<div style="padding:9px 0;border-bottom:1px solid var(--line)">' +
-          '<div style="font-size:.8125rem;font-weight:700;color:var(--text)">'+(r.username||"Teman")+'</div>' +
-        '</div>'
-      ).join("") : '<div style="text-align:center;padding:14px;color:var(--text3);font-size:.8125rem">Belum ada teman.</div>';
-    }
-    _refPanelLoaded = true;
-  } catch (err) {
-    if (loadingEl) loadingEl.hidden = true;
-    if (lockedEl) { lockedEl.hidden = false; const p = lockedEl.querySelector("p"); if (p) p.textContent = "Gagal memuat data referral."; }
   }
 }

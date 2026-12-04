@@ -53,12 +53,7 @@ const PAGE_METADATA = Object.freeze({
     keywords: 'penarikan saldo Ratu Nokos, tarik saldo',
     name: 'Penarikan',
   },
-  '/tarik': {
-    title: 'Tarik Saldo | Ratu Nokos',
-    description: 'Cairkan saldo ke rekening tersimpan dari akun Ratu Nokos.',
-    keywords: 'tarik saldo Ratu Nokos, penarikan saldo',
-    name: 'Tarik Saldo',
-  },  '/admin': {
+  '/admin': {
     title: 'Administrasi | Ratu Nokos',
     description: 'Halaman administrasi internal Ratu Nokos.',
     keywords: 'administrasi Ratu Nokos',
