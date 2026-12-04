@@ -7,26 +7,26 @@ const PAGE_METADATA = Object.freeze({
   '/': {
     title: 'Ratu Nokos - Beli Nokos WhatsApp dan Verifikasi OTP Instan',
     description: 'Ratu Nokos - beli Nokos WhatsApp murah untuk verifikasi OTP Instan. Nokos Indonesia & luar negeri, proses cepat, refund 100%, mulai Rp 1.200.',
-    keywords: 'beli Nokos WhatsApp, Nokos OTP, verifikasi OTP Instan, Nokos murah, Nokos WhatsApp murah, Nokos sementara, OTP WhatsApp Indonesia, Ratu Nokos, beli Nokos WA, Nokos Indonesia, nomor kosong WhatsApp, nomor kosong OTP, beli nomor kosong, Nokos nomor kosong, nomor kosong verifikasi, Nokos murah Indonesia',
+    keywords: 'beli Nokos WhatsApp, Nokos OTP Instan, verifikasi OTP Instan, Nokos murah, Nokos WhatsApp murah, Nokos sementara, OTP WhatsApp Indonesia, Ratu Nokos, beli Nokos WA, Nokos Indonesia, nomor kosong WhatsApp, nomor kosong OTP, beli nomor kosong, Nokos nomor kosong, nomor kosong verifikasi, Nokos murah Indonesia',
     name: 'Beranda',
     indexable: true,
   },
   '/login': {
     title: 'Masuk Akun - Ratu Nokos',
     description: 'Masuk ke akun Ratu Nokos untuk membeli Nokos WhatsApp dan verifikasi OTP Instan.',
-    keywords: 'login Ratu Nokos, masuk akun Ratu Nokos, beli Nokos OTP',
+    keywords: 'login Ratu Nokos, masuk akun Ratu Nokos, beli Nokos OTP Instan',
     name: 'Masuk',
   },
   '/register': {
     title: 'Daftar Gratis - Ratu Nokos',
     description: 'Daftar akun Ratu Nokos gratis dan mulai beli Nokos WhatsApp untuk verifikasi OTP Instan.',
-    keywords: 'daftar Ratu Nokos, registrasi Ratu Nokos, daftar beli Nokos OTP, daftar gratis',
+    keywords: 'daftar Ratu Nokos, registrasi Ratu Nokos, daftar beli Nokos OTP Instan, daftar gratis',
     name: 'Daftar',
   },
   '/beranda': {
     title: 'Beli Nokos WhatsApp dan OTP Instan - Ratu Nokos',
     description: 'Pilih Nokos WhatsApp Indonesia atau luar negeri untuk verifikasi OTP Instan. Stok selalu tersedia, proses otomatis.',
-    keywords: 'beli Nokos WhatsApp dan OTP, Nokos WA murah, OTP Instan murah, Ratu Nokos beranda',
+    keywords: 'beli Nokos WhatsApp dan OTP Instan, Nokos WA murah, OTP Instan murah, Ratu Nokos beranda',
     name: 'Beranda',
   },
   '/riwayat': {
@@ -44,7 +44,7 @@ const PAGE_METADATA = Object.freeze({
   '/referral': {
     title: 'Program Referral - Ratu Nokos',
     description: 'Undang teman ke Ratu Nokos dan dapatkan komisi dari setiap deposit mereka. Program referral tanpa batas.',
-    keywords: 'referral Ratu Nokos, kode undangan, komisi referral, penghasilan referral Nokos OTP',
+    keywords: 'referral Ratu Nokos, kode undangan, komisi referral, penghasilan referral Nokos OTP Instan',
     name: 'Referral',
   },
   '/withdrawal': {
