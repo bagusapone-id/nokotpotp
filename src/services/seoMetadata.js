@@ -1,72 +1,72 @@
-'use strict';
+﻿'use strict';
 
 const SITE_URL = 'https://ratunokos.site';
 const OG_IMAGE_URL = `${SITE_URL}/og-image.svg`;
 
 const PAGE_METADATA = Object.freeze({
   '/': {
-    title: 'Ratu Nokos | Nomor WhatsApp dan Verifikasi OTP',
-    description: 'Temukan pilihan nomor WhatsApp Indonesia dan luar negeri untuk menerima kode verifikasi OTP di Ratu Nokos.',
-    keywords: 'nomor WhatsApp, verifikasi OTP, nomor Indonesia, nomor luar negeri, Ratu Nokos',
+    title: 'Ratu Nokos - Beli Nokos WhatsApp dan Verifikasi OTP Instan',
+    description: 'Ratu Nokos - beli Nokos WhatsApp murah untuk verifikasi OTP Instan. Nokos Indonesia & luar negeri, proses cepat, refund 100%, mulai Rp 1.200.',
+    keywords: 'beli Nokos WhatsApp, Nokos OTP, verifikasi OTP Instan, Nokos murah, Nokos WhatsApp murah, Nokos sementara, OTP WhatsApp Indonesia, Ratu Nokos, beli Nokos WA, Nokos Indonesia, nomor kosong WhatsApp, nomor kosong OTP, beli nomor kosong, Nokos nomor kosong, nomor kosong verifikasi, Nokos murah Indonesia',
     name: 'Beranda',
     indexable: true,
   },
   '/login': {
-    title: 'Masuk Akun | Ratu Nokos',
-    description: 'Masuk ke akun Ratu Nokos untuk mengakses layanan, saldo, dan riwayat transaksi.',
-    keywords: 'login Ratu Nokos, masuk akun Ratu Nokos',
+    title: 'Masuk Akun - Ratu Nokos',
+    description: 'Masuk ke akun Ratu Nokos untuk membeli Nokos WhatsApp dan verifikasi OTP Instan.',
+    keywords: 'login Ratu Nokos, masuk akun Ratu Nokos, beli Nokos OTP',
     name: 'Masuk',
   },
   '/register': {
-    title: 'Daftar Akun | Ratu Nokos',
-    description: 'Buat akun Ratu Nokos untuk mengakses layanan nomor WhatsApp dan mengelola transaksi.',
-    keywords: 'daftar Ratu Nokos, registrasi Ratu Nokos',
+    title: 'Daftar Gratis - Ratu Nokos',
+    description: 'Daftar akun Ratu Nokos gratis dan mulai beli Nokos WhatsApp untuk verifikasi OTP Instan.',
+    keywords: 'daftar Ratu Nokos, registrasi Ratu Nokos, daftar beli Nokos OTP, daftar gratis',
     name: 'Daftar',
   },
   '/beranda': {
-    title: 'Beranda Pengguna | Ratu Nokos',
-    description: 'Akses katalog layanan nomor WhatsApp dan informasi saldo akun Ratu Nokos.',
-    keywords: 'beranda pengguna Ratu Nokos, katalog nomor WhatsApp',
+    title: 'Beli Nokos WhatsApp dan OTP Instan - Ratu Nokos',
+    description: 'Pilih Nokos WhatsApp Indonesia atau luar negeri untuk verifikasi OTP Instan. Stok selalu tersedia, proses otomatis.',
+    keywords: 'beli Nokos WhatsApp OTP, Nokos WA murah, OTP Instan murah, Ratu Nokos beranda',
     name: 'Beranda',
   },
   '/riwayat': {
-    title: 'Riwayat Transaksi | Ratu Nokos',
-    description: 'Lihat riwayat order dan deposit pada akun Ratu Nokos.',
-    keywords: 'riwayat order Ratu Nokos, riwayat deposit',
+    title: 'Riwayat Transaksi - Ratu Nokos',
+    description: 'Lihat riwayat order Nokos WhatsApp dan deposit pada akun Ratu Nokos.',
+    keywords: 'riwayat order Ratu Nokos, riwayat deposit, histori transaksi OTP',
     name: 'Riwayat',
   },
   '/profil': {
-    title: 'Profil Akun | Ratu Nokos',
+    title: 'Profil Akun - Ratu Nokos',
     description: 'Lihat informasi profil dan detail akun Ratu Nokos.',
     keywords: 'profil akun Ratu Nokos, informasi akun',
     name: 'Profil',
   },
   '/referral': {
-    title: 'Program Referral | Ratu Nokos',
-    description: 'Lihat kode referral, daftar undangan, dan komisi referral pada akun Ratu Nokos.',
-    keywords: 'referral Ratu Nokos, kode undangan, komisi referral',
+    title: 'Program Referral - Ratu Nokos',
+    description: 'Undang teman ke Ratu Nokos dan dapatkan komisi dari setiap deposit mereka. Program referral tanpa batas.',
+    keywords: 'referral Ratu Nokos, kode undangan, komisi referral, penghasilan referral Nokos OTP',
     name: 'Referral',
   },
   '/withdrawal': {
-    title: 'Penarikan Saldo | Ratu Nokos',
-    description: 'Kelola permintaan penarikan saldo dari akun Ratu Nokos.',
-    keywords: 'penarikan saldo Ratu Nokos, tarik saldo',
+    title: 'Tarik Saldo - Ratu Nokos',
+    description: 'Tarik saldo Ratu Nokos ke DANA, GoPay, atau SeaBank. Gratis biaya admin, minimal Rp 15.000.',
+    keywords: 'tarik saldo Ratu Nokos, withdraw saldo, cairkan saldo Nokos OTP',
     name: 'Penarikan',
   },
   '/admin': {
-    title: 'Administrasi | Ratu Nokos',
+    title: 'Administrasi - Ratu Nokos',
     description: 'Halaman administrasi internal Ratu Nokos.',
     keywords: 'administrasi Ratu Nokos',
     name: 'Administrasi',
   },
   '/exam.html': {
-    title: 'Pengelola URL Internal | Ratu Nokos',
+    title: 'Pengelola URL Internal - Ratu Nokos',
     description: 'Halaman utilitas internal Ratu Nokos.',
     keywords: 'utilitas internal Ratu Nokos',
     name: 'Utilitas',
   },
   '/dynamicui.html': {
-    title: 'Pratinjau WebView Internal | Ratu Nokos',
+    title: 'Pratinjau WebView Internal - Ratu Nokos',
     description: 'Halaman pratinjau WebView internal Ratu Nokos.',
     keywords: 'pratinjau WebView Ratu Nokos',
     name: 'Pratinjau',
@@ -89,7 +89,7 @@ function getErrorMetadata(statusCode, pathname) {
   const isNotFound = statusCode === 404;
   return {
     pathname,
-    title: isNotFound ? 'Halaman Tidak Ditemukan | Ratu Nokos' : 'Gangguan Server | Ratu Nokos',
+    title: isNotFound ? 'Halaman Tidak Ditemukan - Ratu Nokos' : 'Gangguan Server - Ratu Nokos',
     description: isNotFound
       ? 'Halaman yang kamu cari tidak ditemukan di Ratu Nokos.'
       : 'Terjadi gangguan saat memproses permintaan di Ratu Nokos.',
@@ -141,6 +141,7 @@ function createStructuredData(page) {
         name: 'Ratu Nokos',
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png`,
+        description: 'Layanan beli Nokos WhatsApp untuk verifikasi OTP Instan. Murah, cepat, refund 100%.',
       },
       {
         '@type': 'WebSite',
@@ -149,6 +150,25 @@ function createStructuredData(page) {
         url: SITE_URL,
         inLanguage: 'id-ID',
         publisher: { '@id': `${SITE_URL}/#organization` },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/?q={search_term_string}` },
+          'query-input': 'required name=search_term_string',
+        },
+      },
+      {
+        '@type': 'Service',
+        name: 'Nokos WhatsApp dan OTP Instan',
+        provider: { '@id': `${SITE_URL}/#organization` },
+        description: 'Beli Nokos WhatsApp untuk verifikasi OTP Instan. Tersedia Nokos Indonesia dan luar negeri, mulai Rp 1.200. Nokos murah, proses otomatis, refund 100%.',
+        offers: {
+          '@type': 'Offer',
+          priceCurrency: 'IDR',
+          price: '1200',
+          availability: 'https://schema.org/InStock',
+        },
+        areaServed: 'ID',
+        inLanguage: 'id-ID',
       }
     );
   }

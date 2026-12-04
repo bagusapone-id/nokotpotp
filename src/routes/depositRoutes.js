@@ -3,7 +3,7 @@ const express = require('express');
 const router = express.Router();
 const authUser = require('../middleware/authUser');
 const { db } = require('../config/firebase');
-const { addDepositCredit, addWithdrawableCredit } = require('../services/balanceService');
+const { addDepositCredit, addWithdrawableCredit, addReferralCredit } = require('../services/balanceService');
 const {
   hasSuccessfulDeposit,
   hasSuccessfulDepositAtOrAbove,
@@ -422,7 +422,7 @@ async function processSuccessfulDeposit(depositId, deposit, detail) {
       if (!user || typeof user !== 'object' || Array.isArray(user)) return;
       if (user.referral_earnings && user.referral_earnings[depositId]) return;
 
-      addWithdrawableCredit(user, referralCommission);
+      addReferralCredit(user, referralCommission);
       user.referral_earnings = user.referral_earnings || {};
       user.referral_earnings[depositId] = {
         referred_user_id: deposit.user_id,

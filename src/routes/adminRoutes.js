@@ -887,4 +887,28 @@ router.post('/country/:key/offline', authAdmin, async (req, res) => {
   }
 });
 
+/**
+ * POST /api/admin/reset-deposit-bonus
+ * Reset semua user agar eligible bonus deposit pertama lagi
+ * Caranya: set flag deposit_bonus_reset_at di tiap user → deposit sebelum timestamp ini diabaikan
+ */
+router.post('/reset-deposit-bonus', authAdmin, async (req, res) => {
+  try {
+    const snap = await db.ref('users').once('value');
+    if (!snap.exists()) return res.status(200).json({ success: true, affected: 0 });
+
+    const resetAt = Date.now();
+    const updates = {};
+    snap.forEach(child => {
+      updates[`users/${child.key}/deposit_bonus_reset_at`] = resetAt;
+    });
+
+    await db.ref('/').update(updates);
+    return res.status(200).json({ success: true, affected: Object.keys(updates).length, reset_at: resetAt });
+  } catch (err) {
+    console.error('[adminRoutes] reset-deposit-bonus error:', err.message);
+    return res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
+  }
+});
+
 module.exports = router;

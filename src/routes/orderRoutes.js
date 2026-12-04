@@ -27,6 +27,9 @@ router.get('/active', authUser, async (req, res) => {
           price: order.price,
           otp_code: order.otp_code || null,
           resend_count: Number(order.resend_count || 0),
+          created_at: order.created_at || null,
+          otp_requested_at: order.otp_requested_at || null,
+          resend_last_at: order.resend_last_at || null,
         };
       }
     });

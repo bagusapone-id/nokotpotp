@@ -35,9 +35,14 @@ router.get('/', authUser, async (req, res) => {
   const uid = req.user.uid;
   try {
     const userSnap = await db.ref(`users/${uid}`).once('value');
-    const balance = userSnap.exists()
-      ? getBalanceBuckets(userSnap.val()).withdrawableBalance
-      : 0;
+    const buckets = userSnap.exists()
+      ? getBalanceBuckets(userSnap.val())
+      : { balance: 0, withdrawableBalance: 0, bonusBalance: 0, referralBalance: 0 };
+    const balance = buckets.withdrawableBalance + buckets.referralBalance;
+    const totalBalance = buckets.balance;
+    const bonusBalance = buckets.bonusBalance;
+    const referralBalance = buckets.referralBalance;
+    const withdrawableBalance = buckets.withdrawableBalance;
     const requestsSnap = await db.ref(`withdrawal_requests/${uid}`).once('value');
     const withdrawals = Object.entries(requestsSnap.val() || {})
       .map(([withdrawal_id, request]) => ({ withdrawal_id, ...request }))
@@ -50,6 +55,10 @@ router.get('/', authUser, async (req, res) => {
     return res.status(200).json({
       success: true,
       balance,
+      total_balance: totalBalance,
+      bonus_balance: bonusBalance,
+      referral_balance: referralBalance,
+      withdrawable_balance: withdrawableBalance,
       withdrawals,
     });
   } catch (err) {

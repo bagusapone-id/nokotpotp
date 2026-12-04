@@ -232,7 +232,12 @@
     }
     .bal-amount-currency{color:var(--g-text);font-size:1.1rem;font-weight:600}
     .bal-stale{color:var(--amber);font-size:11px;display:none}
-    .bal-actions{display:flex;gap:7px;margin-top:16px}
+    .bal-breakdown{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+    .bal-breakdown-item{flex:1;min-width:0;padding:8px 10px;border-radius:9px;background:var(--s1);border:1px solid var(--line)}
+    .bal-breakdown-label{font-size:.5rem;font-weight:700;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+    .bal-breakdown-value{font-family:var(--mono);font-size:.8125rem;font-weight:700;color:var(--text);letter-spacing:-.03em;white-space:nowrap;display:flex;align-items:baseline;gap:3px}
+    .bal-breakdown-value .rp{color:var(--g-text);font-size:.625rem;font-weight:700}
+    .bal-actions{display:flex;gap:7px;margin-top:12px}
     .bal-action-btn{
       flex:1;height:36px;border:1px solid var(--line);border-radius:8px;
       background:var(--s1);color:var(--text2);
@@ -425,7 +430,7 @@
   <!-- Branding hero -->
   <div class="login-branding fu">
     <h1 class="login-h1" aria-label="Ratu Nokos">Ratu<br/><em>Nokos.</em></h1>
-    <p class="login-sub">Ratu Nokos adalah situs nomor OTP WhatsApp terbesar dan terpercaya di Indonesia, dengan lebih dari 5.000 pengguna.</p>
+    <p class="login-sub">Ratu Nokos adalah situs Nokos WhatsApp OTP Instan terbesar dan terpercaya di Indonesia, dengan lebih dari 5.000 pengguna.</p>
   </div>
 
   <!-- Form panel -->
@@ -547,11 +552,22 @@
 
       <!-- Hero balance -->
       <div class="balance-hero">
-        <div class="bal-label">Saldo kamu</div>
+        <div class="bal-label">Total Saldo</div>
         <div class="bal-amount">
           <span class="bal-amount-currency">Rp</span>
           <span id="balance-display" style="font-family:var(--mono);font-size:2.25rem;font-weight:700;color:var(--text);letter-spacing:-.06em;min-width:60px">—</span>
           <i id="balance-stale" class="fa-solid fa-triangle-exclamation bal-stale" style="display:none;font-size:12px"></i>
+        </div>
+        <!-- Breakdown saldo -->
+        <div class="bal-breakdown">
+          <div class="bal-breakdown-item">
+            <div class="bal-breakdown-label"><i class="fa-solid fa-arrow-up-from-bracket" style="font-size:8px;margin-right:3px"></i>Bisa Ditarik</div>
+            <div class="bal-breakdown-value"><span class="rp">Rp</span><span id="balance-withdrawable">—</span></div>
+          </div>
+          <div class="bal-breakdown-item">
+            <div class="bal-breakdown-label"><i class="fa-solid fa-gift" style="font-size:8px;margin-right:3px"></i>Bonus</div>
+            <div class="bal-breakdown-value"><span class="rp">Rp</span><span id="balance-referral">—</span></div>
+          </div>
         </div>
         <div class="bal-actions">
           <button onclick="openDepositModal()" class="bal-action-btn top-up">

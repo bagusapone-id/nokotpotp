@@ -65,7 +65,7 @@ function stopWithdrawalListeners() {
 
 function updateWithdrawalLiveView() {
   if (document.getElementById('withdrawal-page').hidden) return;
-  document.getElementById('available-balance').textContent = formatRupiah(currentBalance);
+  document.getElementById('available-balance').textContent = Number(currentBalance).toLocaleString('id-ID');
   renderHistory(liveWithdrawalHistory);
 }
 
@@ -186,7 +186,14 @@ async function loadWithdrawalHistory() {
     }
     showWithdrawalAccess('available');
     currentBalance = Number(data.balance) || 0;
-    document.getElementById('available-balance').textContent = formatRupiah(currentBalance);
+    const fmt = v => Number(v || 0).toLocaleString('id-ID');
+    document.getElementById('available-balance').textContent = fmt(currentBalance);
+    const elTotal = document.getElementById('balance-total-wd');
+    const elRef   = document.getElementById('balance-referral-wd');
+    if (elTotal) elTotal.textContent = fmt(data.total_balance || 0);
+    // Bonus = bonus deposit + bonus referral
+    const bonusTotal = (data.bonus_balance || 0) + (data.referral_balance || 0);
+    if (elRef)   elRef.textContent   = fmt(bonusTotal);
     liveWithdrawalHistory = Array.isArray(data.withdrawals) ? data.withdrawals : [];
     renderHistory(liveWithdrawalHistory);
     syncWithdrawalRealtime();

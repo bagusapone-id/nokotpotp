@@ -9,16 +9,23 @@ function getBalanceBuckets(user) {
   const withdrawableBalance = user.withdrawable_balance === undefined || user.withdrawable_balance === null
     ? balance
     : Number(user.withdrawable_balance);
+  const referralBalance = Number(user.referral_balance || 0);
+
   if (!Number.isSafeInteger(balance) || balance < 0 ||
       !Number.isSafeInteger(withdrawableBalance) || withdrawableBalance < 0 ||
-      withdrawableBalance > balance) {
+      withdrawableBalance > balance ||
+      !Number.isSafeInteger(referralBalance) || referralBalance < 0) {
     throw new Error('User balance buckets are invalid.');
   }
+
+  // bonus deposit = total - withdrawable - referral
+  const bonusBalance = Math.max(0, balance - withdrawableBalance - referralBalance);
 
   return {
     balance,
     withdrawableBalance,
-    bonusBalance: balance - withdrawableBalance,
+    referralBalance,
+    bonusBalance,
   };
 }
 
@@ -55,6 +62,17 @@ function addWithdrawableCredit(user, amount) {
   setBalanceBuckets(user, current.balance + amount, current.withdrawableBalance + amount);
 }
 
+// Kredit komisi referral — masuk ke balance + withdrawable + referral_balance terpisah
+function addReferralCredit(user, amount) {
+  if (!Number.isSafeInteger(amount) || amount < 0) {
+    throw new Error('Referral credit amount is invalid.');
+  }
+
+  const current = getBalanceBuckets(user);
+  setBalanceBuckets(user, current.balance + amount, current.withdrawableBalance + amount);
+  user.referral_balance = (current.referralBalance || 0) + amount;
+}
+
 function spendBalance(user, amount) {
   if (!Number.isSafeInteger(amount) || amount < 0) {
     throw new Error('Balance spend amount is invalid.');
@@ -63,14 +81,27 @@ function spendBalance(user, amount) {
   const current = getBalanceBuckets(user);
   if (current.balance < amount) return null;
 
-  const bonusSpent = Math.min(current.bonusBalance, amount);
-  const withdrawableSpent = amount - bonusSpent;
-  setBalanceBuckets(
-    user,
-    current.balance - amount,
-    current.withdrawableBalance - withdrawableSpent
-  );
-  return { bonus_spent: bonusSpent, withdrawable_spent: withdrawableSpent };
+  // Urutan spend: bonus deposit dulu, lalu referral, lalu withdrawable utama
+  let remaining = amount;
+
+  const bonusSpent = Math.min(current.bonusBalance, remaining);
+  remaining -= bonusSpent;
+
+  const referralSpent = Math.min(current.referralBalance, remaining);
+  remaining -= referralSpent;
+
+  const withdrawableSpent = remaining;
+
+  const newBalance = current.balance - amount;
+  const newWithdrawable = current.withdrawableBalance - referralSpent - withdrawableSpent;
+  setBalanceBuckets(user, newBalance, newWithdrawable);
+
+  // Kurangi referral_balance
+  if (referralSpent > 0) {
+    user.referral_balance = Math.max(0, (current.referralBalance || 0) - referralSpent);
+  }
+
+  return { bonus_spent: bonusSpent, referral_spent: referralSpent, withdrawable_spent: withdrawableSpent };
 }
 
 function refundOrderBalance(user, orderId, order) {
@@ -85,27 +116,24 @@ function refundOrderBalance(user, orderId, order) {
   }
   if (user.order_refunds[orderId]) return false;
 
-  let withdrawableRefund = amount;
-  const hasSpendBreakdown = Boolean(order) && (
-    Object.prototype.hasOwnProperty.call(order, 'withdrawable_spent') ||
-    Object.prototype.hasOwnProperty.call(order, 'bonus_spent')
-  );
-  if (hasSpendBreakdown) {
-    const withdrawableSpent = Number(order.withdrawable_spent);
-    const bonusSpent = Number(order.bonus_spent);
-    if (!Number.isSafeInteger(withdrawableSpent) || withdrawableSpent < 0 ||
-        !Number.isSafeInteger(bonusSpent) || bonusSpent < 0 ||
-        withdrawableSpent + bonusSpent !== amount) {
-      throw new Error('Order spend breakdown is invalid.');
-    }
-    withdrawableRefund = withdrawableSpent;
-  }
+  // Refund sesuai breakdown spend
+  const withdrawableSpent = Number(order.withdrawable_spent || 0);
+  const referralSpent = Number(order.referral_spent || 0);
+  const bonusSpent = Number(order.bonus_spent || 0);
+
+  const withdrawableRefund = withdrawableSpent + referralSpent;
 
   setBalanceBuckets(
     user,
     current.balance + amount,
     current.withdrawableBalance + withdrawableRefund
   );
+
+  // Kembalikan referral_balance
+  if (referralSpent > 0) {
+    user.referral_balance = (current.referralBalance || 0) + referralSpent;
+  }
+
   user.order_refunds[orderId] = Date.now();
   return true;
 }
@@ -143,6 +171,7 @@ module.exports = {
   getBalanceBuckets,
   addDepositCredit,
   addWithdrawableCredit,
+  addReferralCredit,
   spendBalance,
   refundOrderBalance,
   adjustBalance,

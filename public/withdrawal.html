@@ -40,10 +40,14 @@
     /* Hero balance */
     .balance-hero{padding:8px 18px 20px}
     .bal-label{font-size:.5625rem;font-weight:700;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
-    .bal-amount{font-family:var(--mono);font-size:2rem;font-weight:700;color:var(--text);letter-spacing:-.05em;line-height:1}
-    .bal-amount span{color:var(--g-text)}
+    .bal-amount{font-family:var(--mono);font-size:2rem;font-weight:700;color:var(--text);letter-spacing:-.05em;line-height:1;display:flex;align-items:baseline;gap:5px}
+    .bal-currency{color:var(--g-text);font-size:1.1rem;font-weight:600}
+    .bal-breakdown{display:flex;gap:6px;margin-top:10px}
+    .bal-breakdown-item{flex:1;min-width:0;padding:7px 10px;border-radius:9px;background:var(--s2);border:1px solid var(--line)}
+    .bal-breakdown-label{font-size:.5rem;font-weight:700;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+    .bal-breakdown-value{font-family:var(--mono);font-size:.8125rem;font-weight:700;color:var(--text);letter-spacing:-.03em;white-space:nowrap;display:flex;align-items:baseline;gap:3px}
+    .bal-breakdown-value .rp{color:var(--g-text);font-size:.625rem;font-weight:700}
     .bal-meta{margin-top:8px;display:flex;align-items:center;gap:8px}
-    .bal-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:20px;background:var(--g-dim);border:1px solid var(--g-bdr);color:var(--g-text);font-size:.6875rem;font-weight:700}
 
     /* Divider */
     .h-line{height:1px;background:var(--line);margin:0 0 18px}
@@ -194,8 +198,18 @@
 
     <!-- Hero balance -->
     <div class="balance-hero">
-      <div class="bal-label">Saldo tersedia</div>
-      <div id="available-balance" class="bal-amount"><span>Rp</span> —</div>
+      <div class="bal-label">Saldo Bisa Ditarik</div>
+      <div class="bal-amount"><span class="bal-currency">Rp</span> <span id="available-balance">—</span></div>
+      <div class="bal-breakdown">
+        <div class="bal-breakdown-item">
+          <div class="bal-breakdown-label"><i class="fa-solid fa-wallet" style="font-size:8px;margin-right:3px"></i>Total Saldo</div>
+          <div class="bal-breakdown-value"><span class="rp">Rp</span><span id="balance-total-wd">—</span></div>
+        </div>
+        <div class="bal-breakdown-item">
+          <div class="bal-breakdown-label"><i class="fa-solid fa-gift" style="font-size:8px;margin-right:3px"></i>Bonus</div>
+          <div class="bal-breakdown-value"><span class="rp">Rp</span><span id="balance-referral-wd">—</span></div>
+        </div>
+      </div>
       <div class="bal-meta">
         <span class="bal-pill"><i class="fa-solid fa-bolt" style="font-size:9px"></i> Gratis biaya admin</span>
         <span style="font-size:.6875rem;color:var(--text3)">Min. Rp 15.000</span>
@@ -333,7 +347,6 @@ const Dialog = (() => {
 window.Dialog = Dialog;
 </script>
 
-  <script src="/js/page-loading.js?v=1"></script>
   <script src="/js/withdrawal.js?v=1796124707"></script>
 
 <!-- Dialog overlay -->

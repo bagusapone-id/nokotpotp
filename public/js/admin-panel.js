@@ -1261,6 +1261,23 @@ window.refreshAdminUsers = function() {
   return loadUsers();
 };
 
+window.resetDepositBonus = async function() {
+  const ok = await Dialog.confirmDanger(
+    'Reset Bonus Deposit?',
+    'Semua user akan bisa mendapat bonus deposit pertama lagi. Deposit lama diabaikan untuk pengecekan bonus. Aksi ini tidak bisa dibatalkan.',
+    'Ya, Reset Semua'
+  );
+  if (!ok) return;
+  try {
+    const res = await apiFetch('/api/admin/reset-deposit-bonus', { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'Gagal reset bonus.');
+    await Dialog.alert('success', 'Reset Berhasil', `${data.affected} user berhasil di-reset. Mereka bisa dapat bonus deposit pertama lagi.`);
+  } catch (err) {
+    await Dialog.alert('error', 'Gagal', err.message || 'Terjadi kesalahan.');
+  }
+};
+
 window.loadUsersPrevious = function() {
   if (!usersPagination.has_prev) return;
   return loadUsers({

@@ -81,7 +81,7 @@
     },
 
     "phone_stock_counts": {
-      ".read": "false",
+      ".read": "auth !== null",
       ".write": "false"
     },
 

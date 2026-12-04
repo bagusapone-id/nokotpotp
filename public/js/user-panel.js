@@ -905,14 +905,36 @@ function setupConnectionListener() {
 // ---- Balance ----
 async function setupBalanceListener() {
   if (!currentUser) return;
+  const uid = currentUser.uid;
   const refreshBalance = async () => {
     if (document.visibilityState === "hidden") return;
     try {
-      const snap = await firebaseDB.ref("users/" + currentUser.uid + "/balance").once("value");
-      document.getElementById("balance-display").textContent = Number(snap.val() || 0).toLocaleString("id-ID");
-      document.getElementById("balance-stale").classList.add("hidden");
+      const [balSnap, wdSnap, refSnap] = await Promise.all([
+        firebaseDB.ref("users/" + uid + "/balance").once("value"),
+        firebaseDB.ref("users/" + uid + "/withdrawable_balance").once("value"),
+        firebaseDB.ref("users/" + uid + "/referral_balance").once("value"),
+      ]);
+      const total = Number(balSnap.val() || 0);
+      const wdRaw = wdSnap.val();
+      const withdrawable = wdRaw === null || wdRaw === undefined ? total : Number(wdRaw);
+      const referral = Number(refSnap.val() || 0);
+      // Bisa ditarik = saldo utama + referral
+      const canWithdraw = withdrawable + referral;
+      // Bonus = semua yang tidak bisa ditarik (bonus deposit) + referral
+      const bonusDeposit = Math.max(0, total - withdrawable - referral);
+      const bonusTotal = bonusDeposit + referral;
+
+      const fmt = v => v.toLocaleString("id-ID");
+      const el   = document.getElementById("balance-display");
+      const elW  = document.getElementById("balance-withdrawable");
+      const elR  = document.getElementById("balance-referral");
+
+      if (el)  el.textContent  = fmt(total);
+      if (elW) elW.textContent = fmt(canWithdraw);
+      if (elR) elR.textContent = fmt(bonusTotal);
+      document.getElementById("balance-stale")?.classList.add("hidden");
     } catch (error) {
-      document.getElementById("balance-stale").classList.remove("hidden");
+      document.getElementById("balance-stale")?.classList.remove("hidden");
       console.warn("[balance] refresh failed:", error.message);
     }
   };
@@ -1129,7 +1151,7 @@ window.buyNokos = async function(countryKey, countryName, price) {
       }
       return;
     }
-    addActiveOrderCard(data.order_id, data.phone_number, data.expires_at, countryName, undefined, price);
+    addActiveOrderCard(data.order_id, data.phone_number, data.expires_at, countryName, undefined, price, { created_at: Date.now() });
     setupBalanceListener();
     loadStockCounts(); // update indicator stok langsung
   } catch (err) {
@@ -1166,11 +1188,6 @@ async function loadActiveOrders() {
     const activeIds = new Set();
     Object.entries(data.orders || {}).forEach(([orderId, o]) => {
       if (["WAITING_OTP", "OTP_REQUESTED"].includes(o.status)) {
-        // Kalau expires_at sudah lewat, skip — jangan tampilkan card
-        if (o.expires_at && Date.now() > o.expires_at) {
-          removeOrderCard(orderId);
-          return;
-        }
         activeIds.add(orderId);
         addActiveOrderCard(orderId, o.phone_number, o.expires_at, o.country_name, o.status, o.price, o);
         applyOrderSnapshot(orderId, o);
@@ -1296,20 +1313,27 @@ function addActiveOrderCard(orderId, phoneNumber, expiresAt, countryName, initia
       if (btn) btn.disabled = false;
     }
   } else {
-    // Hanya jalankan auto countdown kalau order belum expired
+    // Hitung sisa countdown 30s dari created_at — persist saat refresh
     const reqBtn = document.getElementById("req-btn-" + orderId);
     if (expiresAt && Date.now() >= expiresAt) {
-      // Sudah expired — tampilkan tombol cancel, disable req btn
+      // Sudah expired saat render — sembunyikan req btn, langsung tampil cancel
       if (reqBtn) { reqBtn.disabled = true; reqBtn.style.display = "none"; }
       const cancelBtn = document.getElementById("cancel-btn-" + orderId);
       if (cancelBtn) {
         cancelBtn.style.display = "flex";
         cancelBtn.disabled = false;
         cancelBtn.innerHTML = '<i class="fa-solid fa-rotate-left" style="font-size:10px"></i> Waktu Habis — Batalkan & Refund';
+        cancelBtn.style.background = "rgba(244,63,94,.15)";
+        cancelBtn.style.border = "1px solid rgba(244,63,94,.3)";
       }
     } else {
       if (reqBtn) reqBtn.style.display = "flex";
-      startAutoOtpCountdown(orderId);
+      // Hitung sisa 30s dari created_at
+      const AUTO_OTP_MS = 30000;
+      const createdAt = Number((orderData && orderData.created_at) || 0);
+      const elapsed = createdAt ? Date.now() - createdAt : AUTO_OTP_MS;
+      const remaining = Math.max(0, Math.floor((AUTO_OTP_MS - elapsed) / 1000));
+      startAutoOtpCountdown(orderId, remaining);
     }
   }
 }
@@ -1390,17 +1414,28 @@ function startOrderTimer(orderId, expiresAt) {
 }
 
 // ---- Auto OTP countdown per order ----
-function startAutoOtpCountdown(orderId) {
+function startAutoOtpCountdown(orderId, remaining) {
   const s = orderStates[orderId];
   if (!s) return;
   const btn = document.getElementById("req-btn-" + orderId);
   if (!btn) return;
-  let cd = 30;
+
+  // Kalau sudah lewat 30s — langsung enable tanpa countdown
+  if (remaining <= 0) {
+    btn.innerHTML = '<i class="fa-solid fa-paper-plane" style="font-size:11px"></i> Request OTP';
+    return;
+  }
+
+  let cd = remaining;
   btn.innerHTML = '<i class="fa-solid fa-paper-plane" style="font-size:11px"></i> Request OTP (' + cd + 's)';
   const cdInt = setInterval(() => {
     cd--;
-    if (cd <= 0) { clearInterval(cdInt); btn.innerHTML = '<i class="fa-solid fa-paper-plane" style="font-size:11px"></i> Request OTP'; }
-    else btn.innerHTML = '<i class="fa-solid fa-paper-plane" style="font-size:11px"></i> Request OTP (' + cd + 's)';
+    if (cd <= 0) {
+      clearInterval(cdInt);
+      btn.innerHTML = '<i class="fa-solid fa-paper-plane" style="font-size:11px"></i> Request OTP';
+    } else {
+      btn.innerHTML = '<i class="fa-solid fa-paper-plane" style="font-size:11px"></i> Request OTP (' + cd + 's)';
+    }
   }, 1000);
   btn.addEventListener("click", () => {
     clearInterval(cdInt);
@@ -1410,7 +1445,7 @@ function startAutoOtpCountdown(orderId) {
     clearInterval(cdInt);
     btn.innerHTML = '<i class="fa-solid fa-paper-plane" style="font-size:11px"></i> Request OTP';
     doRequestOtpFor(orderId);
-  }, 30000);
+  }, remaining * 1000);
 }
 
 // ---- Request OTP per order ----
@@ -1565,9 +1600,20 @@ function applyOrderSnapshot(orderId, o) {
     showSuccessModal("Nomor " + o.phone_number + " berhasil! Selamat menggunakan WhatsApp baru.");
     renderCountryList();
   }
-  if (o.status === "EXPIRED" || o.status === "CANCELLED") {
+  if (o.status === "CANCELLED") {
     removeOrderCard(orderId);
     renderCountryList();
+  }
+  if (o.status === "EXPIRED") {
+    // Jangan hapus card — biarkan user klik batalkan & refund
+    const cancelBtn = document.getElementById("cancel-btn-" + orderId);
+    if (cancelBtn && state && !state.hasOtp) {
+      cancelBtn.style.display = "flex";
+      cancelBtn.disabled = false;
+      cancelBtn.innerHTML = '<i class="fa-solid fa-rotate-left" style="font-size:10px"></i> Waktu Habis — Batalkan & Refund';
+      cancelBtn.style.background = "rgba(244,63,94,.15)";
+      cancelBtn.style.border = "1px solid rgba(244,63,94,.3)";
+    }
   }
 }
 

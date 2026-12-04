@@ -9,10 +9,15 @@ async function hasSuccessfulDeposit(uid) {
   return hasSuccessfulDepositMatching(uid, () => true, null);
 }
 
-async function hasSuccessfulDepositAtOrAbove(uid, minimumAmount, excludeDepositId = null) {
+async function hasSuccessfulDepositAtOrAbove(uid, minimumAmount, excludeDepositId) {
+  // Cek reset bonus — deposit sebelum reset_at diabaikan untuk pengecekan bonus
+  const resetSnap = await db.ref(`users/${uid}/deposit_bonus_reset_at`).once('value');
+  const resetAt = Number(resetSnap.val() || 0);
+
   return hasSuccessfulDepositMatching(
     uid,
-    deposit => Number.isSafeInteger(deposit.amount) && deposit.amount >= minimumAmount,
+    deposit => Number.isSafeInteger(deposit.amount) && deposit.amount >= minimumAmount
+      && (!resetAt || Number(deposit.created_at || 0) > resetAt),
     excludeDepositId
   );
 }
@@ -25,7 +30,8 @@ async function hasSuccessfulDepositMatching(uid, matches, excludeDepositId) {
 
   return Object.entries(depositsSnap.val() || {})
     .some(([depositId, deposit]) =>
-      depositId !== excludeDepositId && deposit && deposit.status === 'SUCCESS' && matches(deposit));
+      depositId !== excludeDepositId && deposit && deposit.status === 'SUCCESS' && matches(deposit)
+    );
 }
 
 module.exports = {
