@@ -250,23 +250,18 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const email    = document.getElementById("login-email").value.trim();
   const password = document.getElementById("login-password").value;
-  const errEl    = document.getElementById("auth-error");
-  errEl.classList.add("hidden");
   if (!email || !password) {
-    errEl.textContent = "Email dan password wajib diisi.";
-    errEl.classList.remove("hidden");
+    await Dialog.alert("error", "Form Belum Lengkap", "Email dan password wajib diisi.");
     return;
   }
   if (!loginHumanCheck.checked) {
-    errEl.textContent = "Centang verifikasi Saya bukan robot terlebih dahulu.";
-    errEl.classList.remove("hidden");
+    await Dialog.alert("warn", "Verifikasi Diperlukan", "Centang verifikasi Saya bukan robot terlebih dahulu.");
     return;
   }
   try {
     await firebaseAuth.signInWithEmailAndPassword(email, password);
   } catch (err) {
-    errEl.textContent = "Login gagal: " + mapAuthError(err.code);
-    errEl.classList.remove("hidden");
+    await Dialog.alert("error", "Login Gagal", mapAuthError(err.code));
     loginHumanCheck.checked = false;
     updateLoginSubmitState();
   }
@@ -279,43 +274,36 @@ document.getElementById("register-form").addEventListener("submit", async (e) =>
   const referralCode = document.getElementById("reg-referral-code").value.trim().toUpperCase();
   const email = document.getElementById("reg-email").value.trim();
   const password = document.getElementById("reg-password").value;
-  const errEl = document.getElementById("auth-error");
   const successEl = document.getElementById("auth-success");
-  errEl.classList.add("hidden");
   successEl.classList.add("hidden");
 
   if (referralCode && referralValidationStatus !== "valid") {
-    errEl.textContent = referralValidationStatus === "checking"
-      ? "Tunggu sampai kode referral selesai diperiksa."
-      : "Kode referral tidak valid. Hapus atau ganti kode untuk melanjutkan.";
-    errEl.classList.remove("hidden");
+    await Dialog.alert("error", "Kode Referral Tidak Valid",
+      referralValidationStatus === "checking"
+        ? "Tunggu sampai kode referral selesai diperiksa."
+        : "Kode referral tidak valid. Hapus atau ganti kode untuk melanjutkan."
+    );
     window.validateReferralCodeInput();
     return;
   }
-
   if (!username) {
-    errEl.textContent = "Username tidak boleh kosong.";
-    errEl.classList.remove("hidden");
+    await Dialog.alert("error", "Username Kosong", "Username tidak boleh kosong.");
     return;
   }
   if (username.length < 3) {
-    errEl.textContent = "Username minimal 3 karakter.";
-    errEl.classList.remove("hidden");
+    await Dialog.alert("error", "Username Terlalu Pendek", "Username minimal 3 karakter.");
     return;
   }
   if (!/^[\p{L}\p{N} ]+$/u.test(username)) {
-    errEl.textContent = "Username hanya boleh berisi huruf, angka, dan spasi.";
-    errEl.classList.remove("hidden");
+    await Dialog.alert("error", "Username Tidak Valid", "Username hanya boleh berisi huruf, angka, dan spasi.");
     return;
   }
   if (!/^[^\s@]+@gmail\.com$/i.test(email)) {
-    errEl.textContent = "Gunakan alamat email dengan domain @gmail.com.";
-    errEl.classList.remove("hidden");
+    await Dialog.alert("error", "Email Tidak Valid", "Gunakan alamat email dengan domain @gmail.com.");
     return;
   }
   if (!registerHumanCheck.checked) {
-    errEl.textContent = "Centang verifikasi Saya bukan robot terlebih dahulu.";
-    errEl.classList.remove("hidden");
+    await Dialog.alert("warn", "Verifikasi Diperlukan", "Centang verifikasi Saya bukan robot terlebih dahulu.");
     return;
   }
 
@@ -325,35 +313,24 @@ document.getElementById("register-form").addEventListener("submit", async (e) =>
   submitBtn.textContent = "Mendaftar...";
 
   try {
-    // 1. Create Firebase Auth account
     const cred = await firebaseAuth.createUserWithEmailAndPassword(email, password);
     await cred.user.updateProfile({ displayName: username });
-
-    // 2. Get ID token
     const token = await cred.user.getIdToken();
-
-    // 3. Create user record via backend (bypasses DB rules)
     const res = await fetch("/api/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ idToken: token, username: username, referralCode: referralCode }),
     });
-
     const data = await safeJson(res);
     if (!res.ok) {
-      errEl.textContent = "Daftar gagal: " + (data.message || "Kesalahan server.");
-      errEl.classList.remove("hidden");
-      // Rollback: delete the auth account
+      await Dialog.alert("error", "Daftar Gagal", data.message || "Kesalahan server.");
       await cred.user.delete();
       return;
     }
-
     successEl.textContent = "Akun berhasil dibuat! Selamat datang, " + username + ".";
     successEl.classList.remove("hidden");
-    // onAuthStateChanged will handle the app display
   } catch (err) {
-    errEl.textContent = "Daftar gagal: " + mapAuthError(err.code);
-    errEl.classList.remove("hidden");
+    await Dialog.alert("error", "Daftar Gagal", mapAuthError(err.code));
   } finally {
     registrationInProgress = false;
     registerHumanCheck.checked = false;
