@@ -1680,7 +1680,7 @@ window.copyPhoneNumber = function() {
 let currentDeposit = null;
 let depositCheckInterval = null;
 const MIN_DEPOSIT_AMOUNT = 5000;
-const MAX_DEPOSIT_AMOUNT = 10000000;
+const MAX_DEPOSIT_AMOUNT = 500000;
 const DELIVERY_DETAILS_THRESHOLD = 1000000;
 
 function getJakartaDate() {
@@ -1850,7 +1850,7 @@ window.proceedToMethod = async function() {
       ? 'Masukkan nominal deposit.'
       : amount < MIN_DEPOSIT_AMOUNT
         ? 'Minimal deposit adalah Rp 5.000.'
-        : 'Maksimal deposit adalah Rp 10.000.000.';
+        : 'Maksimal deposit adalah Rp 500.000.';
     await Dialog.alert('error', 'Nominal Tidak Valid', msg);
     document.getElementById('deposit-amount-input').focus();
     return;

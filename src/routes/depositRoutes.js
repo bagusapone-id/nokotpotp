@@ -19,7 +19,7 @@ const { depositCreateLimiter, depositMethodsLimiter } = require('../middleware/r
 const kaseraPay = require('../services/kaseraPay');
 
 const MIN_DEPOSIT_AMOUNT = 5000;
-const MAX_DEPOSIT_AMOUNT = 10000000;
+const MAX_DEPOSIT_AMOUNT = 500000;
 const DELIVERY_DETAILS_THRESHOLD = 1000000;
 
 function normalizeCustomerName(username, userId) {
