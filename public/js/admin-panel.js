@@ -604,27 +604,29 @@ function renderCountriesList() {
       ? '<span style="background:rgba(244,63,94,.12);color:#fb7185;border:1px solid rgba(244,63,94,.2);font-size:.625rem;font-weight:600;padding:1px 6px;border-radius:20px"><i class="fa-solid fa-power-off" style="font-size:9px;margin-right:2px"></i>Offline</span>'
       : '';
     const toggleBtn = isOffline
-      ? '<button onclick="event.stopPropagation();toggleCountryOffline('+htmlJsArg(k)+',false)" style="background:rgba(219,39,119,.1);border:1px solid rgba(219,39,119,.2);color:#f472b6;border-radius:7px;height:28px;padding:0 10px;font-size:.6875rem;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0" title="Online-kan"><i class="fa-solid fa-power-off" style="font-size:9px;margin-right:3px"></i>Online-kan</button>'
-      : '<button onclick="event.stopPropagation();toggleCountryOffline('+htmlJsArg(k)+',true)" style="background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.18);color:#fb7185;border-radius:7px;height:28px;padding:0 10px;font-size:.6875rem;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0" title="Offline-kan"><i class="fa-solid fa-power-off" style="font-size:9px;margin-right:3px"></i>Offline-kan</button>';
-    return '<div id="ci-'+escapeHtml(k)+'" onmousedown="startLongPress(\'country\','+htmlJsArg(k)+')" onmouseup="cancelLongPress()" onmouseleave="cancelLongPress()" ontouchstart="startLongPress(\'country\','+htmlJsArg(k)+')" ontouchend="cancelLongPress()" ontouchcancel="cancelLongPress()" style="display:flex;align-items:center;justify-content:space-between;background:'+(isOffline?'rgba(244,63,94,.05)':'rgba(2,6,23,.55)')+';border:1px solid '+(isOffline?'rgba(244,63,94,.15)':'rgba(255,255,255,.05)')+';border-radius:10px;padding:10px 12px;gap:10px;cursor:pointer;user-select:none;-webkit-user-select:none;position:relative;overflow:hidden">' +
+      ? '<button onclick="event.stopPropagation();toggleCountryOffline('+htmlJsArg(k)+',false)" style="flex:1;background:rgba(219,39,119,.1);border:1px solid rgba(219,39,119,.2);color:#f472b6;border-radius:7px;height:30px;padding:0 10px;font-size:.6875rem;font-weight:700;cursor:pointer" title="Online-kan"><i class="fa-solid fa-power-off" style="font-size:9px;margin-right:3px"></i>Online-kan</button>'
+      : '<button onclick="event.stopPropagation();toggleCountryOffline('+htmlJsArg(k)+',true)" style="flex:1;background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.18);color:#fb7185;border-radius:7px;height:30px;padding:0 10px;font-size:.6875rem;font-weight:700;cursor:pointer" title="Offline-kan"><i class="fa-solid fa-power-off" style="font-size:9px;margin-right:3px"></i>Offline-kan</button>';
+    return '<div id="ci-'+escapeHtml(k)+'" onmousedown="startLongPress(\'country\','+htmlJsArg(k)+')" onmouseup="cancelLongPress()" onmouseleave="cancelLongPress()" ontouchstart="startLongPress(\'country\','+htmlJsArg(k)+')" ontouchend="cancelLongPress()" ontouchcancel="cancelLongPress()" style="display:flex;flex-direction:column;background:'+(isOffline?'rgba(244,63,94,.05)':'rgba(2,6,23,.55)')+';border:1px solid '+(isOffline?'rgba(244,63,94,.15)':'rgba(255,255,255,.05)')+';border-radius:10px;padding:10px 12px;gap:0;cursor:pointer;user-select:none;-webkit-user-select:none;position:relative;overflow:hidden">' +
     '<div id="lp-'+escapeHtml(k)+'" style="position:absolute;left:0;top:0;height:100%;width:0;background:rgba(244,63,94,.12);transition:width 0.5s linear;pointer-events:none"></div>' +
-      '<div style="display:flex;align-items:center;gap:10px;min-width:0;position:relative">' +
-        '<span style="font-size:1.375rem;line-height:1;flex-shrink:0;opacity:'+(isOffline?'.4':'1')+'">'+escapeHtml(v.flag||"")+'</span>' +
-        '<div style="min-width:0">' +
-          '<div style="display:flex;align-items:center;gap:5px;margin-bottom:2px;flex-wrap:wrap">' +
-            '<span style="font-size:.875rem;font-weight:700;color:'+(isOffline?'#64748b':'#e2e8f0')+';overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escapeHtml(v.country_name)+'</span>'+tb+offlineBadge+
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative">' +
+        '<div style="display:flex;align-items:center;gap:10px;min-width:0">' +
+          '<span style="font-size:1.375rem;line-height:1;flex-shrink:0;opacity:'+(isOffline?'.4':'1')+'">'+escapeHtml(v.flag||"")+'</span>' +
+          '<div style="min-width:0">' +
+            '<div style="display:flex;align-items:center;gap:5px;margin-bottom:2px;flex-wrap:wrap">' +
+              '<span style="font-size:.875rem;font-weight:700;color:'+(isOffline?'#64748b':'#e2e8f0')+';overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escapeHtml(v.country_name)+'</span>'+tb+offlineBadge+
+            '</div>' +
+            '<span style="font-family:\'Outfit\',sans-serif;font-size:.625rem;color:#334155">'+escapeHtml(k)+'</span>' +
+            (isOffline && v.offline_reason ? '<div style="font-size:.625rem;color:#ef4444;margin-top:2px"><i class="fa-solid fa-circle-info" style="font-size:9px;margin-right:2px"></i>'+escapeHtml(v.offline_reason)+'</div>' : '') +
           '</div>' +
-          '<span style="font-family:\'Outfit\',sans-serif;font-size:.625rem;color:#334155">'+escapeHtml(k)+'</span>' +
-          (isOffline && v.offline_reason ? '<div style="font-size:.625rem;color:#ef4444;margin-top:2px"><i class="fa-solid fa-circle-info" style="font-size:9px;margin-right:2px"></i>'+escapeHtml(v.offline_reason)+'</div>' : '') +
         '</div>' +
-      '</div>' +
-      '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;position:relative">' +
-        '<div style="text-align:right">' +
+        '<div style="text-align:right;flex-shrink:0">' +
           '<div style="font-family:\'Outfit\',sans-serif;font-weight:700;font-size:.875rem;color:#f472b6">'+formatRupiah(v.price)+'</div>' +
           '<div style="font-size:.6875rem;color:#334155;margin-top:1px"><i class="fa-solid fa-layer-group" style="font-size:10px;margin-right:2px"></i>'+avail+' tersedia</div>' +
         '</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.05)">' +
         toggleBtn +
-        '<button onclick="event.stopPropagation();clearCountryStock('+htmlJsArg(k)+')" style="background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.18);color:#fb7185;border-radius:7px;height:28px;padding:0 10px;font-size:.6875rem;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0" title="Hapus semua stok negara ini"><i class="fa-solid fa-trash" style="font-size:9px;margin-right:3px"></i>Hapus Stok</button>' +
+        '<button onclick="event.stopPropagation();clearCountryStock('+htmlJsArg(k)+')" style="flex:1;background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.18);color:#fb7185;border-radius:7px;height:30px;padding:0 10px;font-size:.6875rem;font-weight:700;cursor:pointer" title="Hapus semua stok negara ini"><i class="fa-solid fa-trash" style="font-size:9px;margin-right:3px"></i>Hapus Stok</button>' +
       '</div>' +
     '</div>';
   }).join("");

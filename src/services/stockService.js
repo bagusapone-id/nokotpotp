@@ -7,12 +7,16 @@ async function adjustAvailableCount(countryKey, delta) {
   if (!delta) return;
   const countRef = db.ref(`phone_stock_counts/${countryKey}`);
   const result = await countRef.transaction(current => {
-    const count = Number.isSafeInteger(current) && current >= 0 ? current : 0;
+    if (current === null && delta < 0) return null; // sudah 0, tidak perlu dikurangi
+    const count = (Number.isSafeInteger(current) && current >= 0) ? current : 0;
     const next = count + delta;
-    if (next < 0) return;
+    if (next < 0) return null; // set null = hapus node kalau 0
     return next || null;
   });
   if (!result.committed) {
+    // Kalau tidak committed tapi count sudah 0 atau null, itu ok
+    const val = result.snapshot.val();
+    if (val === null || val === 0) return;
     throw new Error(`Could not update available stock count for ${countryKey}`);
   }
 }
@@ -203,23 +207,25 @@ async function burnStock(stockId) {
 
 async function removeStock(stockId) {
   const stockRef = db.ref(`phone_stocks/${stockId}`);
-  let removedStock = null;
-  const result = await stockRef.transaction(stock => {
-    if (stock === null) return; // Firebase first-pass — retry
-    if (stock.status === 'LOCKED') return; // abort — sedang dipakai order
-    removedStock = stock;
-    return null;
-  });
-  if (!result.committed || !removedStock) return null;
 
-  const numberKey = phoneNumberIndexKey(removedStock.number);
+  // Cek status dulu sebelum hapus
+  const snap = await stockRef.once('value');
+  if (!snap.exists()) return null;
+  const stock = snap.val();
+  if (stock.status === 'LOCKED') return null;
+
+  // Hapus langsung — tidak pakai transaction karena Firebase RTDB
+  // transaction(return null) tidak commit kalau node sudah ada
+  await stockRef.remove();
+
+  const numberKey = phoneNumberIndexKey(stock.number);
   await db.ref(`phone_stock_numbers/${numberKey}`).transaction(current =>
     current === stockId ? null : undefined
   );
-  if (removedStock.status === 'AVAILABLE') {
-    await adjustAvailableCount(removedStock.country_key, -1);
+  if (stock.status === 'AVAILABLE') {
+    await adjustAvailableCount(stock.country_key, -1);
   }
-  return removedStock;
+  return stock;
 }
 
 async function getAvailableStockCounts() {
