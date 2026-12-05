@@ -2160,6 +2160,15 @@ function finishDepositSuccess(depositId, deposit) {
   if (!currentDeposit || currentDeposit.deposit_id !== depositId) return;
   closeDepositModal();
   setupBalanceListener();
+  // Invalidate bonus eligibility cache — user mungkin sudah pakai bonus
+  window._depositBonusEligible = null;
+  // Re-fetch di background agar modal berikutnya langsung akurat
+  apiFetch('/api/deposit/bonus-eligibility')
+    .then(async res => {
+      const data = await safeJson(res);
+      window._depositBonusEligible = res.ok && data.eligible === true;
+    })
+    .catch(() => { window._depositBonusEligible = false; });
   const historySection = document.getElementById("history-section");
   if (historySection && !historySection.hidden) loadUserHistory();
   const amount = Number(deposit.amount) || 0;
