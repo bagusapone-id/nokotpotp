@@ -101,6 +101,11 @@
       ".write": "false"
     },
 
+    "account_ids": {
+      ".read": "false",
+      ".write": "false"
+    },
+
     "referral_attributions": {
       "$uid": {
         ".read": "auth !== null && auth.uid === $uid",

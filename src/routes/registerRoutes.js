@@ -6,6 +6,21 @@ const { registerLimiter } = require('../middleware/rateLimits');
 const { isValidUsernameFormat } = require('../utils/usernameValidation');
 const { isGmailAddress } = require('../utils/emailValidation');
 
+// Generate unique 10-digit numeric account ID
+async function generateUniqueAccountId(maxAttempts = 10) {
+  for (let i = 0; i < maxAttempts; i++) {
+    // 10 digit: 1000000000 - 9999999999
+    const id = String(Math.floor(1000000000 + Math.random() * 9000000000));
+    const ref = db.ref(`account_ids/${id}`);
+    const result = await ref.transaction(current => {
+      if (current === null) return '__reserved__';
+      return; // abort — already taken
+    });
+    if (result.committed) return id;
+  }
+  throw new Error('Gagal generate account ID unik setelah beberapa percobaan.');
+}
+
 router.post('/validate-referral-code', async (req, res) => {
   const referralCode = typeof req.body.referralCode === 'string'
     ? req.body.referralCode.trim().toUpperCase()
@@ -100,6 +115,10 @@ router.post('/', registerLimiter, async (req, res) => {
     }
 
     const ownReferralCode = await createUniqueReferralCode(uid);
+
+    // Generate unique 10-digit numeric account ID
+    const accountId = await generateUniqueAccountId();
+
     const updates = {
       [`users/${uid}`]: {
         username: cleanUsername,
@@ -108,7 +127,9 @@ router.post('/', registerLimiter, async (req, res) => {
         balance: 0,
         withdrawable_balance: 0,
         referral_code: ownReferralCode,
+        account_id: accountId,
       },
+      [`account_ids/${accountId}`]: uid,
     };
 
     if (referrerId) {
@@ -121,6 +142,9 @@ router.post('/', registerLimiter, async (req, res) => {
     }
 
     await db.ref('/').update(updates);
+
+    // Update account_id index dari reserved ke uid
+    await db.ref(`account_ids/${accountId}`).set(uid);
 
     return res.status(201).json({ success: true });
   } catch (err) {

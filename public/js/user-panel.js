@@ -777,7 +777,7 @@ function loadUserProfile() {
       document.getElementById("profile-email").textContent = profile.email || "Email tidak tersedia";
       document.getElementById("profile-avatar").textContent =
         (username || profile.email || "R").trim().charAt(0).toUpperCase() || "R";
-      document.getElementById("profile-uid").textContent = profile.uid || "-";
+      document.getElementById("profile-uid").textContent = profile.account_id || profile.uid || "-";
       document.getElementById("profile-referral-code").textContent = profile.referral_code || "Belum tersedia";
       document.getElementById("profile-created-at").textContent = profile.created_at
         ? formatHistoryTimestamp(profile.created_at)
