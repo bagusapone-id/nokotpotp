@@ -464,6 +464,8 @@ function showApp() {
   window.history.replaceState(null, "", canonicalPath + (isAuthPath ? "" : window.location.search));
 
   initApp();
+  // Selalu reset ke shop dulu, lalu switch kalau perlu
+  switchUserSection("shop", false);
   if (initialSection !== "shop") switchUserSection(initialSection, false);
   openFeaturePromoModal();
   window.setTimeout(() => window.hidePageLoader?.(), 300);
