@@ -1,5 +1,19 @@
 'use strict';
 // ── Theme Manager — load di <head> sebelum CSS ──
+
+// Global fallback: kalau ada script error (mis. Firebase SDK gagal load),
+// tunggu sebentar lalu tampilkan load-error-modal
+window.addEventListener('error', function(e) {
+  if (e.target && e.target.tagName === 'SCRIPT') {
+    setTimeout(function() {
+      var modal = document.getElementById('load-error-modal');
+      var splash = document.querySelector('[data-page-loader]');
+      if (modal) modal.style.display = 'flex';
+      if (splash) splash.hidden = true;
+    }, 500);
+  }
+}, true);
+
 var ThemeManager = (function() {
   var LIGHT = {
     '--bg': '#fafafa', '--s1': '#ffffff', '--s2': '#f3f4f6', '--s3': '#e9eaec',
