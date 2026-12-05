@@ -2199,10 +2199,6 @@ function renderNotifCarousel() {
     updateScrollPadding();
     return;
   }
-    if (container) container.innerHTML = "";
-    updateScrollPadding();
-    return;
-  }
   const n   = _notifItems[_notifIndex];
   const cfg = _notifTypeCfg[n.type] || _notifTypeCfg.info;
   const dots = _notifItems.length > 1
