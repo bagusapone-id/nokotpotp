@@ -86,6 +86,7 @@ router.post('/:id/auto-cancel', authUser, async (req, res) => {
     const snap = await db.ref(`orders/${orderId}`).once('value');
     if (!snap.exists()) return res.status(404).json({ error: 'NOT_FOUND' });
     const order = snap.val();
+    const orderRef = db.ref(`orders/${orderId}`);
 
     if (order.user_id !== uid) return res.status(403).json({ error: 'FORBIDDEN' });
     if (['COMPLETED', 'CANCELLED'].includes(order.status) || order.is_refunded) {

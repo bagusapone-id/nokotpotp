@@ -910,6 +910,7 @@ window.toggleCountryOffline = async function(key, goOffline) {
       const res = await adminFetch('/api/admin/country/'+encodeURIComponent(key)+'/offline', { method:'POST', body:JSON.stringify({ offline:false }) });
       const data = await safeJson(res);
       if (!res.ok) await Dialog.alert('error','Gagal', data.message||'Gagal online-kan negara.');
+      else await listenCountries();
     } catch { await Dialog.alert('error','Koneksi Bermasalah','Periksa koneksi internet.'); }
   }
 };
@@ -1269,7 +1270,7 @@ window.resetDepositBonus = async function() {
   );
   if (!ok) return;
   try {
-    const res = await apiFetch('/api/admin/reset-deposit-bonus', { method: 'POST' });
+    const res = await adminFetch('/api/admin/reset-deposit-bonus', { method: 'POST' });
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || 'Gagal reset bonus.');
     await Dialog.alert('success', 'Reset Berhasil', `${data.affected} user berhasil di-reset. Mereka bisa dapat bonus deposit pertama lagi.`);
