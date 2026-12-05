@@ -85,6 +85,7 @@ router.get('/profile', authUser, async (req, res) => {
         email: typeof req.user.email === 'string' ? req.user.email : '',
         account_id: accountId,
         referral_code: typeof user.referral_code === 'string' ? user.referral_code : '',
+        has_deposit: await hasSuccessfulDeposit(uid),
         created_at: typeof user.created_at === 'number' || typeof user.created_at === 'string'
           ? user.created_at
           : null,

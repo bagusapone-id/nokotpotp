@@ -788,6 +788,22 @@ function loadUserProfile() {
         (username || profile.email || "R").trim().charAt(0).toUpperCase() || "R";
       document.getElementById("profile-uid").textContent = profile.account_id || profile.uid || "-";
       document.getElementById("profile-referral-code").textContent = profile.referral_code || "Belum tersedia";
+      // Blur kode referral jika belum deposit
+      const refEl = document.getElementById("profile-referral-code");
+      if (!profile.has_deposit) {
+        refEl.style.filter = "blur(5px)";
+        refEl.style.userSelect = "none";
+        refEl.title = "Lakukan deposit pertama untuk membuka kode referral";
+        // Tambah label kunci
+        const lockEl = document.getElementById("profile-referral-lock");
+        if (lockEl) lockEl.style.display = "inline";
+      } else {
+        refEl.style.filter = "";
+        refEl.style.userSelect = "";
+        refEl.title = "";
+        const lockEl = document.getElementById("profile-referral-lock");
+        if (lockEl) lockEl.style.display = "none";
+      }
       document.getElementById("profile-created-at").textContent = profile.created_at
         ? formatHistoryTimestamp(profile.created_at)
         : "Tidak tersedia";
