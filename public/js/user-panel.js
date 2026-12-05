@@ -406,11 +406,7 @@ window.refreshAllData = async function() {
   const icon = document.getElementById('refresh-icon');
   const btn = document.getElementById('refresh-btn');
   if (btn) btn.disabled = true;
-  if (icon) {
-    icon.style.animation = 'spin .6s linear infinite';
-    icon.style.cssText += ';animation:spin .6s linear infinite';
-  }
-  // Inject spin keyframe sekali
+  if (icon) icon.style.animation = 'spin .6s linear infinite';
   if (!document.getElementById('refresh-spin-style')) {
     const s = document.createElement('style');
     s.id = 'refresh-spin-style';
@@ -418,11 +414,7 @@ window.refreshAllData = async function() {
     document.head.appendChild(s);
   }
   try {
-    await Promise.all([
-      setupBalanceListener(),
-      loadStockCounts(),
-      loadActiveOrders(),
-    ]);
+    await setupBalanceListener();
   } catch(e) {
     console.warn('[refresh] error:', e.message);
   } finally {
