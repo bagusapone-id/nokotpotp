@@ -382,6 +382,8 @@ window.logoutUser = async function() {
     "Ya, Keluar"
   );
   if (!ok) return;
+  // Reset URL ke beranda sebelum logout agar saat login lagi tampil beranda
+  window.history.replaceState(null, "", "/beranda");
   cleanupListeners();
   await firebaseAuth.signOut();
 };
@@ -454,11 +456,9 @@ function showApp() {
 
   // Kalau path adalah halaman auth (login/daftar/register) atau root,
   // atau path tidak dikenal → default ke shop
-  const isAuthPath = ["/login", "/daftar", "/register", "/"].includes(currentPath);
+  const isAuthPath = ["/login", "/daftar", "/register", "/", "/beranda"].includes(currentPath);
   const sectionFromPath = isAuthPath ? null : getUserSectionFromPath(currentPath);
-  const initialSection = sectionFromPath ||
-    (currentPath === "/" && window.location.hash === "#history" ? "history" :
-      currentPath === "/" && window.location.hash === "#profile" ? "profile" : "shop");
+  const initialSection = sectionFromPath || "shop";
 
   const canonicalPath = USER_SECTION_PATHS[initialSection];
   window.history.replaceState(null, "", canonicalPath + (isAuthPath ? "" : window.location.search));
