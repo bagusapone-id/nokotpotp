@@ -6,7 +6,7 @@
     },
 
     "users": {
-      ".indexOn": ["created_at", "username_lower"],
+      ".indexOn": ["created_at"],
       "$uid": {
         ".read": "auth !== null && auth.uid === $uid",
         ".write": "false"
@@ -23,27 +23,15 @@
 
     "orders": {
       ".read": "auth !== null && auth.token.admin === true",
-      ".indexOn": ["user_id", "status", "created_at", "expires_at"],
+      ".indexOn": ["user_id", "status"],
       "$orderId": {
         ".read": "auth !== null && data.child('user_id').val() === auth.uid",
         ".write": "false"
       }
     },
 
-    "order_expirations": {
-      ".indexOn": ["expires_at"],
-      ".read": "false",
-      ".write": "false"
-    },
-
-    "purchase_requests": {
-      ".indexOn": ["status", "completed_at"],
-      ".read": "false",
-      ".write": "false"
-    },
-
     "deposits": {
-      ".indexOn": ["user_id", "order_id", "created_at", "status"],
+      ".indexOn": ["user_id", "order_id"],
       "$depositId": {
         ".read": "auth !== null && data.child('user_id').val() === auth.uid",
         ".write": "false"
@@ -68,16 +56,9 @@
     },
 
     "phone_stocks": {
-      ".indexOn": ["country_key", "number", "status", "locked_purchase_id"],
+      ".indexOn": ["country_key", "status"],
       ".read": "false",
       ".write": "false"
-    },
-
-    "phone_stock_available": {
-      "$countryKey": {
-        ".read": "false",
-        ".write": "false"
-      }
     },
 
     "phone_stock_counts": {
@@ -88,6 +69,13 @@
     "phone_stock_numbers": {
       ".read": "false",
       ".write": "false"
+    },
+
+    "phone_stock_available": {
+      "$countryKey": {
+        ".read": "false",
+        ".write": "false"
+      }
     },
 
     "withdrawal_admin_index": {
