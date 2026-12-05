@@ -555,6 +555,13 @@ function initApp() {
   setupCountriesAndStockListener();
   setupNotificationsListener();
   checkForActiveOrder();
+  // Pre-fetch bonus eligibility saat halaman dibuka agar modal langsung tampil hasilnya
+  apiFetch('/api/deposit/bonus-eligibility')
+    .then(async res => {
+      const data = await safeJson(res);
+      window._depositBonusEligible = res.ok && data.eligible === true;
+    })
+    .catch(() => { window._depositBonusEligible = false; });
   // Listen only to this user's ban flag; this is a tiny, security-scoped account event.
   if (currentUser) {
     banListenerRef = firebaseDB.ref('users/' + currentUser.uid + '/banned');
@@ -1704,8 +1711,17 @@ window.openDepositModal = function() {
   document.getElementById('deposit-amount-input').value = '';
   selectDepositAmount(null);
   updateDepositPreview(0);
-  window._depositBonusEligible = null;
   window._depositBonusEligibilityError = false;
+
+  // Kalau cache sudah ada, langsung tampil
+  if (window._depositBonusEligible !== null && window._depositBonusEligible !== undefined) {
+    updateDepositBonusIndicators();
+    updateDepositPreview(0);
+    return;
+  }
+
+  // Belum ada cache — fetch sekarang
+  window._depositBonusEligible = null;
   updateDepositBonusIndicators();
   apiFetch('/api/deposit/bonus-eligibility')
     .then(async response => {
