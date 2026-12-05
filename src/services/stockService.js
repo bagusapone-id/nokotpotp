@@ -205,14 +205,14 @@ async function removeStock(stockId) {
   const stockRef = db.ref(`phone_stocks/${stockId}`);
   let removedStock = null;
   const result = await stockRef.transaction(stock => {
-    if (!stock || stock.status === 'LOCKED') return;
+    if (stock === null) return; // Firebase first-pass — retry
+    if (stock.status === 'LOCKED') return; // abort — sedang dipakai order
     removedStock = stock;
     return null;
   });
   if (!result.committed || !removedStock) return null;
 
   const numberKey = phoneNumberIndexKey(removedStock.number);
-  await db.ref(`phone_stock_available/${removedStock.country_key}/${stockId}`).remove();
   await db.ref(`phone_stock_numbers/${numberKey}`).transaction(current =>
     current === stockId ? null : undefined
   );
