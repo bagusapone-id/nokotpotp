@@ -375,8 +375,6 @@ firebaseAuth.onIdTokenChanged(async (user) => {
   if (user) idToken = await user.getIdToken();
 });
 
-document.getElementById("logout-btn").addEventListener("click", () => window.logoutUser());
-
 window.logoutUser = async function() {
   const ok = await Dialog.confirmDanger(
     "Keluar?",
@@ -387,6 +385,8 @@ window.logoutUser = async function() {
   cleanupListeners();
   await firebaseAuth.signOut();
 };
+
+document.getElementById("logout-btn").addEventListener("click", () => window.logoutUser());
 
 // ---- Screens ----
 window.logoutBanned = async function() {
