@@ -706,7 +706,7 @@ function renderHistoryList(container, items, type) {
     const totalLabel = Number.isFinite(total) && total > Number(item.amount)
       ? "Total bayar " + formatRupiah(total)
       : "";
-    const details = [item.deposit_id, method, totalLabel, formatHistoryTimestamp(item.created_at)]
+    const details = [item.order_id || item.deposit_id, method, totalLabel, formatHistoryTimestamp(item.created_at)]
       .filter(Boolean)
       .join(" · ");
     const entry = createHistoryEntry(
