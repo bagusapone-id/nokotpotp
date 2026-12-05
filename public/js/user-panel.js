@@ -816,6 +816,9 @@ function switchUserSection(section, updateUrl = true) {
     document.title = USER_SECTION_TITLES[section];
   }
 
+  // Sembunyikan/tampilkan notif — hanya di beranda
+  renderNotifCarousel();
+
   Object.keys(sections).forEach(key => {
     sections[key].hidden = key !== section;
   });
@@ -2184,6 +2187,18 @@ const _notifTypeCfg = {
 function renderNotifCarousel() {
   const container = document.getElementById("notif-banners");
   if (!container || !_notifItems.length) {
+    if (container) container.innerHTML = '';
+    updateScrollPadding();
+    return;
+  }
+  // Hanya tampil di section beranda (shop)
+  const activeSection = document.querySelector('[data-user-section].active');
+  const isShop = !activeSection || activeSection.dataset.userSection === 'shop';
+  if (!isShop) {
+    container.innerHTML = '';
+    updateScrollPadding();
+    return;
+  }
     if (container) container.innerHTML = "";
     updateScrollPadding();
     return;
