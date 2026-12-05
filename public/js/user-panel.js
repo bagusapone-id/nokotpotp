@@ -823,9 +823,6 @@ function switchUserSection(section, updateUrl = true) {
     document.title = USER_SECTION_TITLES[section];
   }
 
-  // Sembunyikan/tampilkan notif — hanya di beranda
-  renderNotifCarousel();
-
   Object.keys(sections).forEach(key => {
     sections[key].hidden = key !== section;
   });
@@ -835,6 +832,9 @@ function switchUserSection(section, updateUrl = true) {
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
+
+  // Sembunyikan/tampilkan notif setelah class active di-update
+  renderNotifCarousel();
   const scrollArea = document.getElementById("app-scroll-area");
   if (scrollArea) scrollArea.scrollTop = 0;
 
