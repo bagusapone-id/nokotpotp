@@ -6,11 +6,12 @@ const { registerLimiter } = require('../middleware/rateLimits');
 const { isValidUsernameFormat } = require('../utils/usernameValidation');
 const { isGmailAddress } = require('../utils/emailValidation');
 
-// Generate unique 10-digit numeric account ID
+// Generate unique account ID: RATUID + 8 digit angka
 async function generateUniqueAccountId(maxAttempts = 10) {
   for (let i = 0; i < maxAttempts; i++) {
-    // 10 digit: 1000000000 - 9999999999
-    const id = String(Math.floor(1000000000 + Math.random() * 9000000000));
+    // 8 digit: 10000000 - 99999999
+    const digits = String(Math.floor(10000000 + Math.random() * 90000000));
+    const id = 'RATUID' + digits;
     const ref = db.ref(`account_ids/${id}`);
     const result = await ref.transaction(current => {
       if (current === null) return '__reserved__';
