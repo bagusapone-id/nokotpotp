@@ -358,16 +358,43 @@ function mapAuthError(code) {
 }
 
 // ---- Auth state ----
+// Watchdog: kalau auth tidak resolve dalam 10 detik, tampilkan error load
+let _authResolved = false;
+const _authWatchdog = setTimeout(() => {
+  if (!_authResolved) {
+    // Sembunyikan splash, tampilkan error modal
+    window.hidePageLoader?.();
+    const modal = document.getElementById('load-error-modal');
+    if (modal) modal.style.display = 'flex';
+  }
+}, 10000);
+
 firebaseAuth.onAuthStateChanged(async (user) => {
-  if (user) {
-    currentUser = user;
-    idToken = await user.getIdToken();
-    showApp();
-  } else {
-    cleanupListeners();
-    currentUser = null;
-    idToken = null;
-    showLoginScreen();
+  _authResolved = true;
+  clearTimeout(_authWatchdog);
+  // Sembunyikan error modal kalau sempat tampil
+  const errModal = document.getElementById('load-error-modal');
+  if (errModal) errModal.style.display = 'none';
+
+  try {
+    if (user) {
+      currentUser = user;
+      try {
+        idToken = await user.getIdToken();
+      } catch (tokenErr) {
+        console.warn('[auth] getIdToken failed, proceeding without fresh token:', tokenErr.message);
+        // Tetap lanjut — apiFetch akan retry getIdToken
+      }
+      showApp();
+    } else {
+      cleanupListeners();
+      currentUser = null;
+      idToken = null;
+      showLoginScreen();
+    }
+  } catch (err) {
+    console.error('[auth] onAuthStateChanged error:', err.message);
+    window.hidePageLoader?.();
   }
 });
 

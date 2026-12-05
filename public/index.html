@@ -791,6 +791,18 @@
 </div>
 
 
+<!-- ══ LOAD ERROR MODAL ══ -->
+<div id="load-error-modal" style="display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;background:var(--bg);flex-direction:column;gap:14px;padding:24px">
+  <div style="width:52px;height:52px;border-radius:14px;background:var(--rose-dim);border:1px solid var(--rose-bdr);display:flex;align-items:center;justify-content:center;margin-bottom:4px">
+    <i class="fa-solid fa-wifi" style="color:var(--rose);font-size:20px"></i>
+  </div>
+  <div style="font-size:1rem;font-weight:800;color:var(--text);letter-spacing:-.02em;text-align:center">Koneksi Bermasalah</div>
+  <div style="font-size:.8125rem;color:var(--text2);text-align:center;line-height:1.6;max-width:280px">Gagal terhubung ke server. Periksa koneksi internet kamu lalu coba lagi.</div>
+  <button onclick="window.location.reload()" style="margin-top:4px;height:42px;padding:0 24px;border:none;border-radius:9px;background:var(--g-text);color:#fff;font:700 .875rem 'Outfit',sans-serif;cursor:pointer;display:flex;align-items:center;gap:7px">
+    <i class="fa-solid fa-rotate-right" style="font-size:12px"></i> Muat Ulang
+  </button>
+</div>
+
 <!-- ══ TIMEOUT MODAL ══ -->
 <div id="timeout-modal" style="display:none;position:fixed;inset:0;z-index:50;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)">
   <div class="card fu" style="width:100%;max-width:400px;border-radius:16px 16px 0 0;border-bottom:none;padding:20px 20px 32px">
