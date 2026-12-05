@@ -6,8 +6,8 @@ const OG_IMAGE_URL = `${SITE_URL}/og-image.svg`;
 const PAGE_METADATA = Object.freeze({
   '/': {
     title: 'Ratu Nokos - Beli Nokos WhatsApp dan Verifikasi OTP Instan',
-    description: 'Ratu Nokos - beli Nokos WhatsApp murah untuk verifikasi OTP Instan. Lebih dari 5.000 pengguna dan 10.000+ verifikasi OTP Instan. Nokos Indonesia & luar negeri, proses cepat, refund 100%, mulai Rp 1.200.',
-    keywords: 'beli Nokos WhatsApp, Nokos OTP Instan, verifikasi OTP Instan, Nokos murah, Nokos WhatsApp murah, Nokos sementara, OTP WhatsApp Indonesia, Ratu Nokos, beli Nokos WA, Nokos Indonesia, nomor kosong WhatsApp, nomor kosong OTP, beli nomor kosong, Nokos nomor kosong, nomor kosong verifikasi, Nokos murah Indonesia',
+    description: 'Ratu Nokos (ratunokos) - beli Nokos WhatsApp murah untuk verifikasi OTP Instan. Lebih dari 5.000 pengguna dan 10.000+ verifikasi OTP Instan. Nokos Indonesia & luar negeri, proses cepat, refund 100%, mulai Rp 1.200.',
+    keywords: 'ratunokos, ratunokos.site, ratu nokos, nokos, beli Nokos WhatsApp, Nokos OTP Instan, verifikasi OTP Instan, Nokos murah, Nokos WhatsApp murah, Nokos sementara, OTP WhatsApp Indonesia, Ratu Nokos, beli Nokos WA, Nokos Indonesia, nomor kosong WhatsApp, nomor kosong OTP, beli nomor kosong, Nokos nomor kosong, nomor kosong verifikasi, Nokos murah Indonesia, ratunokos otp, ratunokos wa, beli nokos murah, nokos wa murah',
     name: 'Beranda',
     indexable: true,
   },
@@ -139,6 +139,7 @@ function createStructuredData(page) {
         '@type': 'Organization',
         '@id': `${SITE_URL}/#organization`,
         name: 'Ratu Nokos',
+        alternateName: ['ratunokos', 'Nokos', 'RatuNokos', 'ratunokos.site'],
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png`,
         description: 'Layanan beli Nokos WhatsApp untuk verifikasi OTP Instan. Murah, cepat, refund 100%.',
