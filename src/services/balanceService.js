@@ -62,14 +62,16 @@ function addWithdrawableCredit(user, amount) {
   setBalanceBuckets(user, current.balance + amount, current.withdrawableBalance + amount);
 }
 
-// Kredit komisi referral — masuk ke balance + withdrawable + referral_balance terpisah
+// Kredit komisi referral — masuk ke balance + referral_balance (TIDAK ke withdrawable_balance)
 function addReferralCredit(user, amount) {
   if (!Number.isSafeInteger(amount) || amount < 0) {
     throw new Error('Referral credit amount is invalid.');
   }
 
   const current = getBalanceBuckets(user);
-  setBalanceBuckets(user, current.balance + amount, current.withdrawableBalance + amount);
+  // Tambah balance total tapi TIDAK tambah withdrawable_balance
+  // referral_balance adalah bucket tersendiri
+  setBalanceBuckets(user, current.balance + amount, current.withdrawableBalance);
   user.referral_balance = (current.referralBalance || 0) + amount;
 }
 
