@@ -527,9 +527,7 @@
       </div>
     </div>
     <div class="app-topbar-right">
-      <button id="logout-btn" class="btn btn-sm btn-ghost" aria-label="Keluar">
-        Keluar
-      </button>
+      <span style="font-size:.75rem;font-weight:600;color:var(--text3);letter-spacing:.01em">ratunokos.site</span>
     </div>
   </div>
 
@@ -665,6 +663,12 @@
             style="width:48px;height:28px;border-radius:14px;border:none;cursor:pointer;position:relative;transition:background .2s;background:var(--line2);display:flex;align-items:center;padding:3px"
             aria-label="Toggle tema">
             <span style="width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s;display:block;transform:translateX(0)" id="theme-toggle-knob"></span>
+          </button>
+        </div>
+        <!-- Keluar -->
+        <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+          <button id="logout-btn" onclick="logoutUser()" class="btn btn-full" style="height:40px;background:var(--rose-dim);border:1px solid var(--rose-bdr);color:var(--rose);font-size:.875rem;font-weight:700;border-radius:9px">
+            <i class="fa-solid fa-right-from-bracket" style="font-size:12px"></i> Keluar
           </button>
         </div>
       </div>

@@ -375,7 +375,9 @@ firebaseAuth.onIdTokenChanged(async (user) => {
   if (user) idToken = await user.getIdToken();
 });
 
-document.getElementById("logout-btn").addEventListener("click", async () => {
+document.getElementById("logout-btn").addEventListener("click", () => window.logoutUser());
+
+window.logoutUser = async function() {
   const ok = await Dialog.confirmDanger(
     "Keluar?",
     "Anda akan keluar dari akun ini.",
@@ -384,7 +386,7 @@ document.getElementById("logout-btn").addEventListener("click", async () => {
   if (!ok) return;
   cleanupListeners();
   await firebaseAuth.signOut();
-});
+};
 
 // ---- Screens ----
 window.logoutBanned = async function() {
