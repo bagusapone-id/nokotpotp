@@ -402,6 +402,35 @@ firebaseAuth.onIdTokenChanged(async (user) => {
   if (user) idToken = await user.getIdToken();
 });
 
+window.refreshAllData = async function() {
+  const icon = document.getElementById('refresh-icon');
+  const btn = document.getElementById('refresh-btn');
+  if (btn) btn.disabled = true;
+  if (icon) {
+    icon.style.animation = 'spin .6s linear infinite';
+    icon.style.cssText += ';animation:spin .6s linear infinite';
+  }
+  // Inject spin keyframe sekali
+  if (!document.getElementById('refresh-spin-style')) {
+    const s = document.createElement('style');
+    s.id = 'refresh-spin-style';
+    s.textContent = '@keyframes spin{to{transform:rotate(360deg)}}';
+    document.head.appendChild(s);
+  }
+  try {
+    await Promise.all([
+      setupBalanceListener(),
+      loadStockCounts(),
+      loadActiveOrders(),
+    ]);
+  } catch(e) {
+    console.warn('[refresh] error:', e.message);
+  } finally {
+    if (icon) icon.style.animation = '';
+    if (btn) btn.disabled = false;
+  }
+};
+
 window.logoutUser = async function() {
   const ok = await Dialog.confirmDanger(
     "Keluar?",
