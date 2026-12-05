@@ -1,0 +1,94 @@
+{
+  "rules": {
+    "$root": {
+      ".read": "false",
+      ".write": "false"
+    },
+
+    "users": {
+      ".indexOn": ["created_at", "username_lower"],
+      "$uid": {
+        ".read": "auth !== null && auth.uid === $uid",
+        ".write": "false"
+      }
+    },
+
+    "admin_audit_logs": {
+      ".indexOn": ["created_at"]
+    },
+
+    "admin_appeals": {
+      ".indexOn": ["appeal_at"]
+    },
+
+    "orders": {
+      ".read": "auth !== null && auth.token.admin === true",
+      ".indexOn": ["user_id", "status", "created_at"],
+      "$orderId": {
+        ".read": "auth !== null && data.child('user_id').val() === auth.uid",
+        ".write": "false"
+      }
+    },
+
+    "deposits": {
+      ".indexOn": ["user_id", "order_id", "created_at", "status"],
+      "$depositId": {
+        ".read": "auth !== null && data.child('user_id').val() === auth.uid",
+        ".write": "false"
+      }
+    },
+
+    "withdrawal_requests": {
+      "$uid": {
+        ".read": "auth !== null && auth.uid === $uid",
+        ".write": "false"
+      }
+    },
+
+    "countries": {
+      ".read": "auth !== null",
+      ".write": "false"
+    },
+
+    "tabs": {
+      ".read": "auth !== null",
+      ".write": "false"
+    },
+
+    "phone_stocks": {
+      ".indexOn": ["country_key", "number", "status"],
+      ".read": "false",
+      ".write": "false"
+    },
+
+    "referral_codes": {
+      ".read": "false",
+      ".write": "false"
+    },
+
+    "referral_attributions": {
+      "$uid": {
+        ".read": "auth !== null && auth.uid === $uid",
+        ".write": "false"
+      }
+    },
+
+    "referrals": {
+      "$referrerId": {
+        ".read": "auth !== null && auth.uid === $referrerId",
+        ".write": "false"
+      }
+    },
+
+    "notifications": {
+      ".indexOn": ["created_at"],
+      ".read": "auth !== null",
+      ".write": "false"
+    },
+
+    "events": {
+      ".read": "auth !== null",
+      ".write": "false"
+    }
+  }
+}

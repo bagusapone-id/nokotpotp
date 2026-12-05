@@ -1,0 +1,678 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <!-- SEO_METADATA -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html{font-size:15px}
+    body{margin:0;background:#020617;color:#94a3b8;font-family:'Geist',system-ui,sans-serif;min-height:100dvh;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+    .hidden{display:none!important}
+    ::-webkit-scrollbar{width:3px;height:3px}
+    ::-webkit-scrollbar-thumb{background:#1e293b;border-radius:4px}
+    :root{
+      --card:rgba(15,23,42,0.75);
+      --border:rgba(255,255,255,0.07);
+      --inset:rgba(2,6,23,0.55);
+      --purple-dim:rgba(168,85,247,0.1);
+      --purple-bdr:rgba(168,85,247,0.2);
+      --green-dim:rgba(16,185,129,0.1);
+      --green-bdr:rgba(16,185,129,0.18);
+      --amber-dim:rgba(245,158,11,0.1);
+      --amber-bdr:rgba(245,158,11,0.2);
+      --rose-dim:rgba(244,63,94,0.1);
+      --rose-bdr:rgba(244,63,94,0.2);
+      --sky-dim:rgba(14,165,233,0.1);
+      --sky-bdr:rgba(14,165,233,0.2);
+    }
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+    .inset{background:var(--inset);border:1px solid rgba(255,255,255,.05);border-radius:10px}
+    /* Typography */
+    .tt1{font-size:1.125rem;font-weight:800;color:#f1f5f9;letter-spacing:-.02em;line-height:1.2}
+    .tt2{font-size:.9375rem;font-weight:700;color:#e2e8f0;line-height:1.3}
+    .tt3{font-size:.875rem;font-weight:600;color:#cbd5e1}
+    .tb {font-size:.8125rem;font-weight:400;color:#64748b;line-height:1.5}
+    .tl {font-size:.625rem;font-weight:600;color:#475569;letter-spacing:.07em;text-transform:uppercase}
+    .tm {font-family:'Geist Mono',monospace;font-weight:700;color:#f1f5f9}
+    /* Buttons */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:10px;font-family:'Inter',sans-serif;font-size:.8125rem;font-weight:700;cursor:pointer;transition:transform .12s,opacity .12s;-webkit-user-select:none;user-select:none;white-space:nowrap}
+    .btn:active{transform:scale(.96);opacity:.85}
+    .btn:disabled{opacity:.3;pointer-events:none}
+    .btn-full{width:100%}
+    .btn-h{height:44px;padding:0 16px}
+    .btn-sm{height:30px;padding:0 10px;font-size:.75rem;border-radius:8px}
+    .btn-icon{width:34px;height:34px;padding:0;border-radius:9px;flex-shrink:0}
+    .btn-primary{background:linear-gradient(135deg,#10b981,#059669);color:#fff}
+    .btn-purple{background:var(--purple-dim);border:1px solid var(--purple-bdr);color:#c084fc}
+    .btn-sky   {background:var(--sky-dim);border:1px solid var(--sky-bdr);color:#38bdf8}
+    .btn-amber {background:var(--amber-dim);border:1px solid var(--amber-bdr);color:#fbbf24}
+    .btn-rose  {background:var(--rose-dim);border:1px solid var(--rose-bdr);color:#fb7185}
+    .btn-ghost {background:rgba(255,255,255,.05);border:1px solid var(--border);color:#64748b}
+    /* Input */
+    .inp{width:100%;background:rgba(2,6,23,.8);border:1px solid rgba(255,255,255,.09);border-radius:10px;color:#e2e8f0;font-family:'Inter',sans-serif;font-size:.875rem;height:44px;padding:0 12px 0 36px;outline:none;transition:border-color .15s}
+    .inp-no-icon{padding-left:12px}
+    .inp::placeholder{color:#1e293b}
+    .inp:focus{border-color:rgba(168,85,247,.4)}
+    textarea.inp{height:auto;padding:10px 12px;resize:vertical;line-height:1.6;font-family:'Geist Mono',monospace;font-size:.8125rem}
+    select.inp{appearance:none;cursor:pointer}
+    .inp-wrap{position:relative}
+    .inp-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#334155;font-size:12px;pointer-events:none}
+    /* Alert */
+    .alert{display:flex;align-items:flex-start;gap:8px;border-radius:10px;padding:10px 12px;font-size:.8125rem;font-weight:500;line-height:1.4}
+    .alert-r{background:var(--rose-dim);border:1px solid var(--rose-bdr);color:#fda4af}
+    .alert-g{background:var(--green-dim);border:1px solid var(--green-bdr);color:#6ee7b7}
+    .alert i{flex-shrink:0;margin-top:1px;font-size:12px}
+    /* Nav tab */
+    .nav-tab{display:inline-flex;flex:0 0 auto;align-items:center;gap:6px;padding:7px 12px;border-radius:9px;font-size:.8125rem;font-weight:600;cursor:pointer;border:1px solid transparent;transition:all .15s;color:#475569}
+    .nav-tab.active{background:var(--purple-dim);border-color:var(--purple-bdr);color:#c084fc}
+    .nav-tab:hover:not(.active){color:#94a3b8;background:rgba(255,255,255,.04)}
+    /* Status badge */
+    .s-avail{background:rgba(16,185,129,.1);color:#34d399;border:1px solid rgba(16,185,129,.2)}
+    .s-lock {background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2)}
+    .s-burn {background:rgba(239,68,68,.1);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+    .s-exp  {background:rgba(100,116,139,.1);color:#94a3b8;border:1px solid rgba(100,116,139,.2)}
+    /* Stock tab toggle */
+    .stab{flex:1;height:36px;border-radius:8px;font-size:.8125rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:all .15s;border:1px solid transparent;color:#475569;background:transparent}
+    .stab.active{background:var(--green-dim);border-color:var(--green-bdr);color:#34d399}
+    /* Animations */
+    @keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .fu{animation:fu .2s cubic-bezier(.4,0,.2,1) both}
+    @keyframes sk{from{background-position:-400px 0}to{background-position:400px 0}}
+    .sk{background:linear-gradient(90deg,rgba(255,255,255,.03) 25%,rgba(255,255,255,.06) 50%,rgba(255,255,255,.03) 75%);background-size:800px 100%;animation:sk 1.4s infinite;border-radius:10px}
+  </style>
+</head>
+<body>
+
+<!-- Loading splash -->
+<div id="splash-screen" style="position:fixed;inset:0;z-index:999;background:#020617;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px">
+  <div style="font-size:1.125rem;font-weight:800;color:#f1f5f9;letter-spacing:-.02em">Admin Panel</div>
+  <div style="display:flex;gap:5px">
+    <span style="width:6px;height:6px;border-radius:50%;background:#a855f7;animation:sp .9s ease-in-out infinite"></span>
+    <span style="width:6px;height:6px;border-radius:50%;background:#a855f7;animation:sp .9s ease-in-out .2s infinite"></span>
+    <span style="width:6px;height:6px;border-radius:50%;background:#a855f7;animation:sp .9s ease-in-out .4s infinite"></span>
+  </div>
+</div>
+<style>@keyframes sp{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}</style>
+
+<!-- â•â• LOGIN â•â• -->
+<div id="login-screen" style="min-height:100dvh;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px 36px">
+  <div style="text-align:center;margin-bottom:28px" class="fu">
+    <img src="/logo.svg" alt="" width="42" height="42" style="margin-bottom:10px"/>
+    <div class="tt1">Admin Panel</div>
+    <div class="tb" style="margin-top:4px">Nokos OTP â€” Operator Access</div>
+  </div>
+  <div class="card" style="width:100%;max-width:360px;padding:20px">
+    <div id="login-error" class="alert alert-r hidden" style="margin-bottom:12px">
+      <i class="fa-solid fa-circle-exclamation"></i><span id="login-error-text"></span>
+    </div>
+    <form id="login-form" style="display:flex;flex-direction:column;gap:10px">
+      <div class="inp-wrap"><i class="inp-ico fa-solid fa-envelope"></i><input class="inp" type="email" id="login-email" required placeholder="Email admin"/></div>
+      <div class="inp-wrap"><i class="inp-ico fa-solid fa-lock"></i><input class="inp" type="password" id="login-password" required placeholder="Password"/></div>
+      <button type="submit" class="btn btn-purple btn-full btn-h" style="margin-top:2px">
+        <i class="fa-solid fa-right-to-bracket" style="font-size:12px"></i> Masuk
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- â•â• ACCESS DENIED â•â• -->
+<div id="access-denied" style="display:none;min-height:100dvh;align-items:center;justify-content:center;padding:24px">
+  <div class="card" style="max-width:320px;width:100%;padding:24px;text-align:center">
+    <div style="width:44px;height:44px;border-radius:12px;background:var(--rose-dim);border:1px solid var(--rose-bdr);display:flex;align-items:center;justify-content:center;margin:0 auto 12px">
+      <i class="fa-solid fa-ban" style="color:#fb7185;font-size:18px"></i>
+    </div>
+    <div class="tt2" style="margin-bottom:6px">Akses Ditolak</div>
+    <div id="access-denied-message" class="tb" style="margin-bottom:16px">Anda tidak memiliki hak akses admin.</div>
+    <button id="access-denied-logout-btn" class="btn btn-ghost btn-full btn-h" style="margin-bottom:8px">
+      <i class="fa-solid fa-right-from-bracket" style="font-size:12px"></i> Keluar dari akun ini
+    </button>
+    <button onclick="window.location.href='/'" class="btn btn-ghost btn-full btn-h">
+      <i class="fa-solid fa-arrow-left" style="font-size:12px"></i> Ke Panel User
+    </button>
+  </div>
+</div>
+
+<!-- â•â• MAIN APP â•â• -->
+<div id="app-screen" style="display:none;min-height:100dvh;flex-direction:column">
+
+  <!-- Header -->
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;background:rgba(2,6,23,.92);backdrop-filter:blur(12px)">
+    <div style="display:flex;align-items:center;gap:8px">
+      <img src="/logo.svg" alt="" width="28" height="28"/>
+      <div>
+        <div style="font-size:.9375rem;font-weight:800;color:#f1f5f9;letter-spacing:-.02em;line-height:1">Admin Panel</div>
+        <div style="font-size:.625rem;color:#334155;font-weight:500;margin-top:1px">Nokos OTP</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="admin-username" style="font-size:.6875rem;color:#334155"></span>
+      <button id="logout-btn" class="btn btn-icon btn-ghost">
+        <i class="fa-solid fa-right-from-bracket" style="font-size:12px;color:#64748b"></i>
+      </button>
+    </div>
+  </header>
+
+  <div id="admin-audit-warning" role="alert" style="display:none;padding:10px 18px;background:rgba(245,158,11,.1);border-bottom:1px solid rgba(245,158,11,.2);color:#fbbf24;font-size:.75rem">
+    Aksi admin berhasil, tetapi audit log gagal disimpan. Coba lagi setelah koneksi pulih dan periksa log server.
+  </div>
+
+  <!-- Nav tabs -->
+  <div style="padding:8px 18px;border-bottom:1px solid rgba(255,255,255,.04);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none">
+    <button onclick="showAdminTab('orders')" id="nav-orders" class="nav-tab active">
+      <i class="fa-solid fa-list-check" style="font-size:12px"></i> Order
+      <span id="order-count" style="background:rgba(168,85,247,.2);color:#c084fc;font-size:.625rem;font-weight:700;padding:1px 6px;border-radius:20px">0</span>
+    </button>
+    <button onclick="showAdminTab('stock')" id="nav-stock" class="nav-tab">
+      <i class="fa-solid fa-boxes-stacked" style="font-size:12px"></i> Stok
+    </button>
+    <button onclick="showAdminTab('countries')" id="nav-countries" class="nav-tab">
+      <i class="fa-solid fa-earth-asia" style="font-size:12px"></i> Negara
+    </button>
+    <button onclick="showAdminTab('notifications')" id="nav-notifications" class="nav-tab">
+      <i class="fa-solid fa-bell" style="font-size:12px"></i> Notif
+    </button>
+    <button onclick="showAdminTab('withdrawals')" id="nav-withdrawals" class="nav-tab">
+      <i class="fa-solid fa-wallet" style="font-size:12px"></i> Tarik
+      <span id="withdrawal-count" style="background:rgba(245,158,11,.16);color:#fbbf24;font-size:.625rem;font-weight:700;padding:1px 6px;border-radius:20px">0</span>
+    </button>
+    <button onclick="showAdminTab('users')" id="nav-users" class="nav-tab">
+      <i class="fa-solid fa-users" style="font-size:12px"></i> Users
+    </button>
+    <button onclick="showAdminTab('audit')" id="nav-audit" class="nav-tab">
+      <i class="fa-solid fa-clipboard-list" style="font-size:12px"></i> Audit
+    </button>
+  </div>
+
+  <!-- Content -->
+  <main style="flex:1;overflow-y:auto;padding:14px 18px 28px">
+
+    <!-- â”€â”€ TAB ORDERS â”€â”€ -->
+    <div id="tab-orders">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin-bottom:12px;background:rgba(244,63,94,.06);border:1px solid rgba(244,63,94,.16);border-radius:12px">
+        <div style="font-size:.75rem;color:#94a3b8;line-height:1.5">Batalkan dan refund semua order aktif yang menunggu OTP atau sedang meminta OTP.</div>
+        <button id="cancel-all-active-btn" onclick="adminCancelAllActiveOrders()" disabled style="flex-shrink:0;background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.28);color:#fb7185;border-radius:9px;min-height:38px;padding:0 12px;font-size:.75rem;font-weight:700;cursor:pointer;opacity:.5">
+          <i class="fa-solid fa-rotate-left" style="font-size:11px;margin-right:4px"></i>Refund Semua (<span id="active-order-count">0</span>)
+        </button>
+      </div>
+      <div class="inp-wrap" style="margin-bottom:10px">
+        <i class="inp-ico fa-solid fa-magnifying-glass"></i>
+        <input id="order-search" class="inp" type="search" placeholder="Cari username, nomor HP, negara, order ID..." autocomplete="off" oninput="renderOrders()" aria-label="Cari order"/>
+      </div>
+      <div id="order-list" style="display:flex;flex-direction:column;gap:10px">
+        <div style="text-align:center;padding:48px 0;color:#1e293b">
+          <i class="fa-solid fa-inbox" style="font-size:1.75rem;display:block;margin-bottom:10px;color:#0f172a"></i>
+          <span class="tb">Belum ada order aktif.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- â”€â”€ TAB STOCK â”€â”€ -->
+    <div id="tab-stock" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr;gap:14px">
+
+        <!-- Form tambah stok -->
+        <div class="card" style="padding:16px">
+          <div class="tt3" style="margin-bottom:14px;display:flex;align-items:center;gap:7px">
+            <i class="fa-solid fa-plus" style="color:#a855f7;font-size:12px"></i> Tambah Stok Nomor
+          </div>
+
+          <div id="stock-error" class="alert alert-r hidden" style="margin-bottom:12px">
+            <i class="fa-solid fa-circle-exclamation"></i><span id="stock-error-text"></span>
+          </div>
+          <div id="stock-success" class="alert alert-g hidden" style="margin-bottom:12px">
+            <i class="fa-solid fa-circle-check"></i><span id="stock-success-text"></span>
+          </div>
+
+          <form id="stock-form" style="display:flex;flex-direction:column;gap:12px">
+            <!-- Step 1 -->
+            <div>
+              <div class="tl" style="margin-bottom:6px">
+                <span style="background:var(--purple-dim);color:#c084fc;border-radius:4px;padding:1px 5px;margin-right:5px">1</span>Kategori
+              </div>
+              <div id="stock-tab-buttons" style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" id="stock-tab-indo" onclick="selectStockTab('indo')" class="stab active">
+                  &#127470;&#127465; Nokos Indo
+                </button>
+                <button type="button" id="stock-tab-luar" onclick="selectStockTab('luar')" class="stab">
+                  <i class="fa-solid fa-earth-americas" style="font-size:12px"></i> Nokos Luar
+                </button>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div>
+              <div class="tl" style="margin-bottom:6px">
+                <span style="background:var(--purple-dim);color:#c084fc;border-radius:4px;padding:1px 5px;margin-right:5px">2</span>Negara / Layanan
+              </div>
+              <div class="inp-wrap">
+                <i class="inp-ico fa-solid fa-earth-asia"></i>
+                <select id="stock-country" required class="inp" style="padding-left:32px">
+                  <option value="">Pilih negara...</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+                <div class="tl">
+                  <span style="background:var(--purple-dim);color:#c084fc;border-radius:4px;padding:1px 5px;margin-right:5px">3</span>Daftar Nomor
+                </div>
+                <span id="stock-preview-count" class="tl" style="text-transform:none;letter-spacing:0;color:#334155">0 nomor</span>
+              </div>
+              <textarea id="stock-numbers" class="inp inp-no-icon" rows="6" required
+                placeholder="6281234567890&#10;6281298765432&#10;6281311122233"></textarea>
+              <div class="tb" style="margin-top:5px;font-size:.6875rem">Satu nomor per baris</div>
+            </div>
+
+            <button type="submit" class="btn btn-purple btn-full btn-h">
+              <i class="fa-solid fa-floppy-disk" style="font-size:12px"></i> Simpan Stok
+            </button>
+          </form>
+        </div>
+
+        <!-- Daftar stok -->
+        <div class="card" style="padding:16px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div class="tt3" style="display:flex;align-items:center;gap:7px">
+              <i class="fa-solid fa-boxes-stacked" style="color:#a855f7;font-size:12px"></i> Daftar Stok
+            </div>
+            <div style="display:flex;gap:5px">
+              <span class="s-avail" style="font-size:.6875rem;font-weight:600;padding:2px 8px;border-radius:20px">
+                <span id="stock-available-count">0</span> tersedia
+              </span>
+              <span class="s-lock" style="font-size:.6875rem;font-weight:600;padding:2px 8px;border-radius:20px">
+                <span id="stock-locked-count">0</span> terkunci
+              </span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <select id="stock-filter-country" onchange="renderStockList()" class="inp inp-no-icon" style="flex:1;height:36px;font-size:.75rem;border-radius:8px;padding:0 10px"></select>
+            <select id="stock-filter-status"  onchange="renderStockList()" class="inp inp-no-icon" style="height:36px;font-size:.75rem;border-radius:8px;padding:0 10px;width:auto">
+              <option value="">Semua</option>
+              <option value="AVAILABLE">Tersedia</option>
+              <option value="LOCKED">Terkunci</option>
+              <option value="BURNED">Hangus</option>
+            </select>
+          </div>
+          <div id="stock-list" style="display:flex;flex-direction:column;gap:5px;max-height:380px;overflow-y:auto">
+            <div class="sk" style="height:36px"></div>
+            <div class="sk" style="height:36px"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- â”€â”€ TAB COUNTRIES â”€â”€ -->
+    <div id="tab-countries" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr;gap:14px">
+
+        <!-- Kelola Tab -->
+        <div class="card" style="padding:16px">
+          <div class="tt3" style="margin-bottom:14px;display:flex;align-items:center;gap:7px">
+            <i class="fa-solid fa-layer-group" style="color:#a855f7;font-size:12px"></i> Kelola Tab
+          </div>
+          <div id="tab-error" class="alert alert-r hidden" style="margin-bottom:12px">
+            <i class="fa-solid fa-circle-exclamation"></i><span id="tab-error-text"></span>
+          </div>
+          <div id="tab-success" class="alert alert-g hidden" style="margin-bottom:12px">
+            <i class="fa-solid fa-circle-check"></i><span id="tab-success-text"></span>
+          </div>
+          <form id="tab-form" style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:grid;grid-template-columns:80px 1fr;gap:8px;align-items:end">
+              <div>
+                <div class="tl" style="margin-bottom:5px">Emoji</div>
+                <input class="inp inp-no-icon" type="text" id="t-emoji" placeholder="ðŸŒ" maxlength="4" style="text-align:center;font-size:1.25rem"/>
+              </div>
+              <div>
+                <div class="tl" style="margin-bottom:5px">ID Tab</div>
+                <div class="inp-wrap"><i class="inp-ico fa-solid fa-key"></i>
+                  <input class="inp" type="text" id="t-id" required placeholder="cth: asia" style="font-family:'Geist Mono',monospace;font-size:.8125rem"/>
+                </div>
+              </div>
+            </div>
+            <div class="tb" style="margin-top:-4px;font-size:.6875rem">ID Tab: huruf kecil, angka, underscore, min 2 maks 20 karakter</div>
+            <div>
+              <div class="tl" style="margin-bottom:5px">Nama Tab</div>
+              <div class="inp-wrap"><i class="inp-ico fa-solid fa-tag"></i>
+                <input class="inp" type="text" id="t-name" required placeholder="cth: Nokos Asia"/>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-purple btn-full btn-h">
+              <i class="fa-solid fa-floppy-disk" style="font-size:12px"></i> Tambah Tab
+            </button>
+          </form>
+          <div id="tabs-list" style="margin-top:14px;display:flex;flex-direction:column;gap:7px">
+            <div class="sk" style="height:40px"></div>
+          </div>
+        </div>
+
+        <!-- Form tambah negara -->
+        <div class="card" style="padding:16px">
+          <div class="tt3" style="margin-bottom:14px;display:flex;align-items:center;gap:7px">
+            <i class="fa-solid fa-plus" style="color:#a855f7;font-size:12px"></i> Tambah Negara / Layanan
+          </div>
+          <div id="country-error" class="alert alert-r hidden" style="margin-bottom:12px">
+            <i class="fa-solid fa-circle-exclamation"></i><span id="country-error-text"></span>
+          </div>
+          <div id="country-success" class="alert alert-g hidden" style="margin-bottom:12px">
+            <i class="fa-solid fa-circle-check"></i><span id="country-success-text"></span>
+          </div>
+          <form id="country-form" style="display:flex;flex-direction:column;gap:10px">
+            <div>
+              <div class="tl" style="margin-bottom:5px">Tab</div>
+              <select id="c-tab" required class="inp inp-no-icon" style="padding-left:12px">
+                <option value="">Memuat tab...</option>
+              </select>
+            </div>
+            <div>
+              <div class="tl" style="margin-bottom:5px">Nama Negara / Layanan</div>
+              <div class="inp-wrap"><i class="inp-ico fa-solid fa-earth-asia"></i>
+                <input class="inp" type="text" id="c-name" required placeholder="cth: Indonesia - WA Reguler"/>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:80px 1fr;gap:8px;align-items:end">
+              <div>
+                <div class="tl" style="margin-bottom:5px">Bendera</div>
+                <input class="inp inp-no-icon" type="text" id="c-flag" placeholder="&#127470;&#127465;" maxlength="4" style="text-align:center;font-size:1.25rem"/>
+              </div>
+              <div>
+                <div class="tl" style="margin-bottom:5px">ID Key</div>
+                <div class="inp-wrap"><i class="inp-ico fa-solid fa-key"></i>
+                  <input class="inp" type="text" id="c-key" required placeholder="cth: indonesia_reguler" style="font-family:'Geist Mono',monospace;font-size:.8125rem"/>
+                </div>
+              </div>
+            </div>
+            <div class="tb" style="margin-top:-4px;font-size:.6875rem">ID Key: huruf kecil, angka, underscore</div>
+            <div>
+              <div class="tl" style="margin-bottom:5px">Harga (Rp)</div>
+              <div class="inp-wrap"><i class="inp-ico fa-solid fa-tag"></i>
+                <input class="inp" type="number" id="c-price" required placeholder="5000" min="0"/>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-purple btn-full btn-h" style="margin-top:2px">
+              <i class="fa-solid fa-floppy-disk" style="font-size:12px"></i> Simpan Negara
+            </button>
+          </form>
+        </div>
+
+        <!-- Daftar negara -->
+        <div class="card" style="padding:16px">
+          <div class="tt3" style="margin-bottom:12px;display:flex;align-items:center;gap:7px">
+            <i class="fa-solid fa-earth-asia" style="color:#a855f7;font-size:12px"></i> Daftar Negara
+          </div>
+          <div class="inp-wrap" style="margin-bottom:10px">
+            <i class="inp-ico fa-solid fa-magnifying-glass"></i>
+            <input id="country-search-admin" class="inp" type="search" placeholder="Cari negara atau kode..." autocomplete="off" oninput="searchCountriesAdmin(this.value)" aria-label="Cari negara atau kode"/>
+          </div>
+          <div id="countries-list" style="display:flex;flex-direction:column;gap:6px;max-height:400px;overflow-y:auto">
+            <div class="sk" style="height:52px"></div>
+            <div class="sk" style="height:52px"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- â”€â”€ TAB NOTIFICATIONS â”€â”€ -->
+    <div id="tab-notifications" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr;gap:14px">
+
+        <!-- Event Deposit Double -->
+        <div class="card" style="padding:16px">
+          <div class="tt3" style="margin-bottom:14px;display:flex;align-items:center;gap:7px">
+            <i class="fa-solid fa-bolt" style="color:#fbbf24;font-size:12px"></i> Event Deposit 2x
+          </div>
+          <div style="background:rgba(2,6,23,.55);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <div>
+                <div style="font-size:.875rem;font-weight:700;color:#e2e8f0">Status Event</div>
+                <div id="event-status-text" style="font-size:.75rem;color:#334155;margin-top:2px">Memuat...</div>
+              </div>
+              <div id="event-status-badge" style="padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:700">-</div>
+            </div>
+            <div style="font-size:.75rem;color:#64748b;line-height:1.5;margin-bottom:12px">
+              Deposit â‰¥ Rp 25.000 â†’ saldo 2x (1x per user). Contoh: deposit 25k â†’ dapat 50k, deposit 100k â†’ dapat 200k.
+            </div>
+            <div style="display:flex;gap:8px">
+              <button onclick="toggleEvent(true)" class="btn btn-primary" style="flex:1;height:38px;font-size:.8125rem">
+                <i class="fa-solid fa-bolt" style="font-size:11px"></i> Aktifkan
+              </button>
+              <button onclick="toggleEvent(false)" class="btn btn-ghost" style="flex:1;height:38px;font-size:.8125rem;color:#fb7185">
+                <i class="fa-solid fa-stop" style="font-size:11px"></i> Nonaktifkan
+              </button>
+            </div>
+            <button onclick="resetEventUsers()" class="btn btn-ghost btn-full" style="height:34px;font-size:.75rem;margin-top:8px;color:#fbbf24">
+              <i class="fa-solid fa-rotate-left" style="font-size:10px"></i> Reset (mulai event baru)
+            </button>
+          </div>
+        </div>
+
+        <!-- Form kirim notifikasi -->
+        <div class="card" style="padding:16px">
+          <div class="tt3" style="margin-bottom:14px;display:flex;align-items:center;gap:7px">
+            <i class="fa-solid fa-paper-plane" style="color:#a855f7;font-size:12px"></i> Kirim Notifikasi
+          </div>
+          <form id="notif-form" style="display:flex;flex-direction:column;gap:10px">
+            <div>
+              <div class="tl" style="margin-bottom:5px">Tipe</div>
+              <select id="notif-type" class="inp inp-no-icon" style="padding-left:12px">
+                <option value="info">â„¹ï¸ Info</option>
+                <option value="success">âœ… Sukses</option>
+                <option value="warning">âš ï¸ Peringatan</option>
+              </select>
+            </div>
+            <div>
+              <div class="tl" style="margin-bottom:5px">Judul</div>
+              <div class="inp-wrap"><i class="inp-ico fa-solid fa-heading"></i>
+                <input class="inp" type="text" id="notif-title" required placeholder="cth: Maintenance Malam Ini"/>
+              </div>
+            </div>
+            <div>
+              <div class="tl" style="margin-bottom:5px">Pesan</div>
+              <textarea id="notif-message" class="inp inp-no-icon" rows="3" required placeholder="Tulis pesan notifikasi..." style="padding:10px 12px;resize:none"></textarea>
+            </div>
+            <div id="notif-error" class="alert alert-r hidden" style="margin-bottom:0">
+              <i class="fa-solid fa-circle-exclamation"></i><span id="notif-error-text"></span>
+            </div>
+            <button type="submit" class="btn btn-purple btn-full btn-h">
+              <i class="fa-solid fa-bell" style="font-size:12px"></i> Broadcast ke Semua User
+            </button>
+          </form>
+        </div>
+
+        <!-- Daftar notifikasi aktif -->
+        <div class="card" style="padding:16px">
+          <div class="tt3" style="margin-bottom:12px;display:flex;align-items:center;gap:7px">
+            <i class="fa-solid fa-list" style="color:#a855f7;font-size:12px"></i> Notifikasi Aktif
+          </div>
+          <div id="notif-list" style="display:flex;flex-direction:column;gap:7px">
+            <div class="sk" style="height:52px"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- â”€â”€ TAB WITHDRAWALS â”€â”€ -->
+    <div id="tab-withdrawals" style="display:none">
+      <div style="padding:12px;margin-bottom:12px;background:rgba(14,165,233,.06);border:1px solid rgba(14,165,233,.16);border-radius:12px">
+        <div style="font-size:.75rem;color:#94a3b8;line-height:1.5">Riwayat penarikan disimpan sebagai catatan operasional dan tidak dapat dihapus massal dari panel ini.</div>
+      </div>
+      <div class="inp-wrap" style="margin-bottom:10px">
+        <i class="inp-ico fa-solid fa-magnifying-glass"></i>
+        <input id="withdrawal-search" class="inp" type="search" placeholder="Cari username, nominal, bank, nomor rekening..." autocomplete="off" oninput="filterWithdrawals()" aria-label="Cari penarikan"/>
+      </div>
+      <div id="withdrawal-list" style="display:flex;flex-direction:column;gap:10px">
+        <div class="sk" style="height:100px"></div>
+      </div>
+    </div>
+
+    <!-- â”€â”€ TAB USERS â”€â”€ -->
+    <div id="tab-users" style="display:none">
+      <div class="card" style="padding:16px">
+        <!-- Appeal requests -->
+        <div id="appeals-section" style="margin-bottom:16px;display:none">
+          <div class="tt3" style="margin-bottom:10px;display:flex;align-items:center;gap:7px">
+            <i class="fa-solid fa-flag" style="color:#fbbf24;font-size:12px"></i> Permintaan Banding
+            <span id="appeal-count" style="background:rgba(245,158,11,.2);color:#fbbf24;font-size:.625rem;font-weight:700;padding:1px 6px;border-radius:20px">0</span>
+          </div>
+          <div id="appeals-list" style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px"></div>
+        </div>
+        <div style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div class="tt3" style="display:flex;align-items:center;gap:7px">
+            <i class="fa-solid fa-users" style="color:#a855f7;font-size:12px"></i> Semua User
+          </div>
+          <button onclick="refreshAdminUsers()" class="btn btn-ghost btn-sm" aria-label="Muat ulang daftar user">
+            <i class="fa-solid fa-rotate-right"></i> Refresh
+          </button>
+        </div>
+        <div class="inp-wrap" style="margin-bottom:10px">
+          <i class="inp-ico fa-solid fa-magnifying-glass"></i>
+          <input id="user-search" class="inp" type="search" placeholder="Awalan username, UID lengkap, atau kode referral lengkap" aria-label="Cari user"/>
+        </div>
+        <div id="users-list" style="display:flex;flex-direction:column;gap:7px">
+          <div class="sk" style="height:52px"></div>
+          <div class="sk" style="height:52px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-audit" style="display:none">
+      <div class="card" style="padding:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+          <div class="tt3" style="display:flex;align-items:center;gap:7px">
+            <i class="fa-solid fa-clipboard-list" style="color:#a855f7;font-size:12px"></i> Aktivitas Admin
+          </div>
+          <button onclick="loadAdminAuditLogs()" class="btn btn-ghost btn-sm" aria-label="Muat ulang audit log">
+            <i class="fa-solid fa-rotate-right"></i> Refresh
+          </button>
+        </div>
+        <div class="tb" style="margin-bottom:10px">100 perubahan admin terbaru, termasuk hasil aksi dan target.</div>
+        <div id="admin-audit-list" style="display:flex;flex-direction:column;gap:7px">
+          <div class="sk" style="height:52px"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- â•â• CUSTOM DIALOG â•â• -->
+<div id="dialog-overlay" style="display:none;position:fixed;inset:0;z-index:99;align-items:flex-end;justify-content:center;background:rgba(2,6,23,.92);backdrop-filter:blur(6px)">
+  <div class="card fu" style="width:100%;max-width:400px;border-radius:18px 18px 0 0;border-bottom:none;padding:18px 18px 28px">
+    <div style="width:30px;height:3px;border-radius:3px;background:#1e293b;margin:0 auto 16px"></div>
+    <div id="dialog-icon-wrap" style="margin:0 auto 10px;width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center"></div>
+    <div id="dialog-title" style="font-size:.9375rem;font-weight:700;color:#f1f5f9;text-align:center;margin-bottom:5px"></div>
+    <div id="dialog-body" style="font-size:.8125rem;color:#64748b;text-align:center;margin-bottom:16px;line-height:1.55"></div>
+    <div id="dialog-btns" style="display:flex;flex-direction:column;gap:7px"></div>
+  </div>
+</div>
+
+<script src="/js/firebase-config.js?v=1796117741"></script>
+<script src="/js/admin-panel.js?v=1796117741"></script>
+
+<script>
+// â”€â”€ Patch textContent for two-part alert elements â”€â”€
+(function() {
+  function patch(id, textId) {
+    const el = document.getElementById(id), tx = document.getElementById(textId);
+    if (!el || !tx) return;
+    Object.defineProperty(el, 'textContent', { set(v){tx.textContent=v}, get(){return tx.textContent} });
+  }
+  patch('login-error',    'login-error-text');
+  patch('stock-error',    'stock-error-text');
+  patch('stock-success',  'stock-success-text');
+  patch('country-error',  'country-error-text');
+  patch('country-success','country-success-text');
+  patch('notif-error',    'notif-error-text');
+
+  // Bridge classList hidden <-> display for screens
+  function bridgeDisplay(id, show, hiddenFirst) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const oa = el.classList.add.bind(el.classList);
+    const or = el.classList.remove.bind(el.classList);
+    el.classList.add    = function(...a){ if(a.includes('hidden')){el.style.display='none';return} oa(...a) };
+    el.classList.remove = function(...a){ if(a.includes('hidden')){el.style.display=show;return} or(...a) };
+    el.style.display = hiddenFirst ? 'none' : show;
+  }
+  bridgeDisplay('login-screen',   'flex',  true);
+  bridgeDisplay('access-denied',  'flex',  true);
+  bridgeDisplay('app-screen',     'flex',  true);
+  bridgeDisplay('tab-stock',      'block', true);
+  bridgeDisplay('tab-countries',  'block', true);
+  bridgeDisplay('login-error',    'flex',  true);
+  bridgeDisplay('stock-error',    'flex',  true);
+  bridgeDisplay('stock-success',  'flex',  true);
+  bridgeDisplay('country-success','flex',  true);
+  bridgeDisplay('country-error',  'flex',  true);
+})();
+
+// â”€â”€ Dialog System â”€â”€
+const Dialog = (() => {
+  let _resolve = null;
+
+  const _cfg = {
+    confirm:{ icon:'fa-solid fa-circle-question',    bg:'rgba(14,165,233,.12)', bdr:'rgba(14,165,233,.2)',  c:'#38bdf8' },
+    warn:   { icon:'fa-solid fa-triangle-exclamation',bg:'rgba(245,158,11,.12)',bdr:'rgba(245,158,11,.2)', c:'#fbbf24' },
+    success:{ icon:'fa-solid fa-circle-check',       bg:'rgba(16,185,129,.12)', bdr:'rgba(16,185,129,.2)', c:'#34d399' },
+    error:  { icon:'fa-solid fa-circle-exclamation', bg:'rgba(244,63,94,.12)',  bdr:'rgba(244,63,94,.2)',  c:'#fb7185' },
+  };
+
+  function _close() {
+    document.getElementById('dialog-overlay').style.display = 'none';
+    _resolve = null;
+  }
+
+  function _show(type, title, body, btns) {
+    const cfg = _cfg[type] || _cfg.confirm;
+    const iw = document.getElementById('dialog-icon-wrap');
+    iw.style.cssText = 'margin:0 auto 10px;width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:'+cfg.bg+';border:1px solid '+cfg.bdr;
+    iw.innerHTML = '<i class="'+cfg.icon+'" style="color:'+cfg.c+';font-size:17px"></i>';
+    document.getElementById('dialog-title').textContent = title;
+    document.getElementById('dialog-body').innerHTML = body;
+    const be = document.getElementById('dialog-btns');
+    be.innerHTML = '';
+    btns.forEach(b => {
+      const btn = document.createElement('button');
+      btn.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:42px;border:none;border-radius:10px;font-family:inherit;font-size:.875rem;font-weight:700;cursor:pointer;'+b.s;
+      btn.innerHTML = b.l;
+      btn.onclick = () => {
+        const r = _resolve;
+        _close();
+        if (r) r(b.v);
+      };
+      be.appendChild(btn);
+    });
+    document.getElementById('dialog-overlay').style.display = 'flex';
+    return new Promise(r => { _resolve = r; });
+  }
+
+  return {
+    confirm: (t,b) => _show('confirm', t, b, [
+      {l:'Ya, Lanjutkan', s:'background:linear-gradient(135deg,#10b981,#059669);color:#fff', v:true},
+      {l:'Batal', s:'background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#64748b', v:false},
+    ]),
+    confirmDanger: (t,b,ok) => _show('warn', t, b, [
+      {l:ok||'Ya', s:'background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.25);color:#fb7185', v:true},
+      {l:'Batal', s:'background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#64748b', v:false},
+    ]),
+    alert: (type,t,b) => _show(type, t, b, [
+      {l:'OK', s:'background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#64748b', v:true},
+    ]),
+  };
+})();
+window.Dialog = Dialog;
+</script>
+</body>
+</html>

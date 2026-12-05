@@ -1,0 +1,19 @@
+{
+  "name": "Nokos OTP",
+  "short_name": "Nokos OTP",
+  "description": "Layanan nomor WhatsApp dan verifikasi OTP Nokos OTP.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#06090f",
+  "background_color": "#06090f",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

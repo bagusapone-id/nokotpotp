@@ -1,0 +1,42 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "server.js",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": "public/**"
+      }
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/cleanup",
+      "schedule": "0 0 * * *"
+    }
+  ],
+  "routes": [
+    { "src": "/robots.txt",             "dest": "server.js" },
+    { "src": "/sitemap.xml",            "dest": "server.js" },
+    { "src": "/",                       "dest": "server.js" },
+    { "src": "/login",                  "dest": "server.js" },
+    { "src": "/register",               "dest": "server.js" },
+    { "src": "/daftar",                 "dest": "server.js" },
+    { "src": "/beranda",                "dest": "server.js" },
+    { "src": "/riwayat",                "dest": "server.js" },
+    { "src": "/withdrawal",             "dest": "server.js" },
+    { "src": "/referral",               "dest": "server.js" },
+    { "src": "/admin",                  "dest": "server.js" },
+    { "src": "/admin/(.*)",             "dest": "server.js" },
+    { "src": "/exam.html",             "dest": "server.js" },
+    { "src": "/dynamicui.html",         "dest": "server.js" },
+    { "src": "/index.html",             "dest": "server.js" },
+    { "src": "/withdrawal.html",        "dest": "server.js" },
+    { "src": "/referral.html",          "dest": "server.js" },
+    { "src": "/admin.html",             "dest": "server.js" },
+    { "src": "/healthz",                "dest": "server.js" },
+    { "src": "/public/(.*)",            "dest": "/public/$1" },
+    { "src": "/api/(.*)",               "dest": "server.js" },
+    { "src": "/(.*)",                   "dest": "server.js" }
+  ]
+}
