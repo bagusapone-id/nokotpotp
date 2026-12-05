@@ -11,6 +11,20 @@ const {
 const isAdminUser = require('../utils/isAdminUser');
 
 const STOCK_COUNTS_CACHE_MS = 300000; // 5 menit
+
+async function generateUniqueAccountId(maxAttempts = 10) {
+  for (let i = 0; i < maxAttempts; i++) {
+    const digits = String(Math.floor(10000000 + Math.random() * 90000000));
+    const id = 'RATUID' + digits;
+    const ref = db.ref(`account_ids/${id}`);
+    const result = await ref.transaction(current => {
+      if (current === null) return '__reserved__';
+      return;
+    });
+    if (result.committed) return id;
+  }
+  throw new Error('Gagal generate account ID unik.');
+}
 let stockCountsCache = null;
 let stockCountsCacheAt = 0;
 let stockCountsLoad = null;
@@ -45,19 +59,31 @@ async function getAvailableStockCounts() {
 
 router.get('/profile', authUser, async (req, res) => {
   try {
-    const userSnap = await db.ref(`users/${req.user.uid}`).once('value');
+    const uid = req.user.uid;
+    const userSnap = await db.ref(`users/${uid}`).once('value');
     if (!userSnap.exists()) {
       return res.status(404).json({ error: 'NOT_FOUND', message: 'Akun tidak ditemukan.' });
     }
 
     const user = userSnap.val() || {};
+
+    // Auto-generate account_id untuk user lama yang belum punya
+    let accountId = typeof user.account_id === 'string' ? user.account_id : null;
+    if (!accountId) {
+      accountId = await generateUniqueAccountId();
+      await db.ref('/').update({
+        [`users/${uid}/account_id`]: accountId,
+        [`account_ids/${accountId}`]: uid,
+      });
+    }
+
     return res.status(200).json({
       success: true,
       profile: {
-        uid: req.user.uid,
+        uid,
         username: typeof user.username === 'string' ? user.username : '',
         email: typeof req.user.email === 'string' ? req.user.email : '',
-        account_id: typeof user.account_id === 'string' ? user.account_id : null,
+        account_id: accountId,
         referral_code: typeof user.referral_code === 'string' ? user.referral_code : '',
         created_at: typeof user.created_at === 'number' || typeof user.created_at === 'string'
           ? user.created_at
