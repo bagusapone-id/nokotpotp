@@ -451,16 +451,18 @@ function showApp() {
   document.getElementById("login-screen").classList.add("hidden");
   document.getElementById("app-screen").classList.remove("hidden");
   const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
-  const initialSection = getUserSectionFromPath(currentPath) ||
+
+  // Kalau path adalah halaman auth (login/daftar/register) atau root,
+  // atau path tidak dikenal → default ke shop
+  const isAuthPath = ["/login", "/daftar", "/register", "/"].includes(currentPath);
+  const sectionFromPath = isAuthPath ? null : getUserSectionFromPath(currentPath);
+  const initialSection = sectionFromPath ||
     (currentPath === "/" && window.location.hash === "#history" ? "history" :
       currentPath === "/" && window.location.hash === "#profile" ? "profile" : "shop");
+
   const canonicalPath = USER_SECTION_PATHS[initialSection];
-  if (window.location.pathname !== canonicalPath || window.location.hash) {
-    const search = currentPath === "/login" || currentPath === "/daftar" || currentPath === "/register"
-      ? ""
-      : window.location.search;
-    window.history.replaceState(null, "", canonicalPath + search);
-  }
+  window.history.replaceState(null, "", canonicalPath + (isAuthPath ? "" : window.location.search));
+
   initApp();
   if (initialSection !== "shop") switchUserSection(initialSection, false);
   openFeaturePromoModal();
