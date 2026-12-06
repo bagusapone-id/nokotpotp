@@ -14,7 +14,5 @@ Disallow: /deposit
 Disallow: /dashboard
 Disallow: /auth/callback
 Disallow: /__/auth/handler
-Disallow: /exam.html
-Disallow: /dynamicui.html
 
 Sitemap: https://ratunokos.site/sitemap.xml

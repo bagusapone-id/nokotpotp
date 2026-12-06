@@ -59,18 +59,6 @@ const PAGE_METADATA = Object.freeze({
     keywords: 'administrasi Ratu Nokos',
     name: 'Administrasi',
   },
-  '/exam.html': {
-    title: 'Pengelola URL Internal - Ratu Nokos',
-    description: 'Halaman utilitas internal Ratu Nokos.',
-    keywords: 'utilitas internal Ratu Nokos',
-    name: 'Utilitas',
-  },
-  '/dynamicui.html': {
-    title: 'Pratinjau WebView Internal - Ratu Nokos',
-    description: 'Halaman pratinjau WebView internal Ratu Nokos.',
-    keywords: 'pratinjau WebView Ratu Nokos',
-    name: 'Pratinjau',
-  },
 });
 
 function getPageMetadata(pathname) {

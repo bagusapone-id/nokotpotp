@@ -24,3 +24,9 @@ yarn-error.log*
 Thumbs.db
 .vercel
 .env*
+
+# Migration files (besar, sensitif, lokal saja)
+migration-output/
+backup-before-migration.json
+temp-og-old.jpg
+nokotpotp-default-rtdb-export*.json
