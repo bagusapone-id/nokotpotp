@@ -1,62 +1,62 @@
-﻿'use strict';
+'use strict';
 
-const SITE_URL = 'https://ratunokos.site';
+const SITE_URL = 'https://notp.ratunokos.site';
 const OG_IMAGE_URL = `${SITE_URL}/og-image.svg`;
 
 const PAGE_METADATA = Object.freeze({
   '/': {
-    title: 'Ratu Nokos - Beli Nokos WhatsApp dan Verifikasi OTP Instan',
-    description: 'Ratu Nokos (ratunokos) - beli Nokos WhatsApp murah untuk verifikasi OTP Instan. Lebih dari 5.000 pengguna dan 10.000+ verifikasi OTP Instan. Nokos Indonesia & luar negeri, proses cepat, refund 100%, mulai Rp 1.200.',
-    keywords: 'ratunokos, ratunokos.site, ratu nokos, nokos, beli Nokos WhatsApp, Nokos OTP Instan, verifikasi OTP Instan, Nokos murah, Nokos WhatsApp murah, Nokos sementara, OTP WhatsApp Indonesia, Ratu Nokos, beli Nokos WA, Nokos Indonesia, nomor kosong WhatsApp, nomor kosong OTP, beli nomor kosong, Nokos nomor kosong, nomor kosong verifikasi, Nokos murah Indonesia, ratunokos otp, ratunokos wa, beli nokos murah, nokos wa murah',
+    title: 'Nokos OTP - Beli Nokos WhatsApp dan Verifikasi OTP Instan',
+    description: 'Nokos OTP (notp.ratunokos.site) - beli Nokos WhatsApp murah untuk verifikasi OTP Instan. Lebih dari 5.000 pengguna dan 10.000+ verifikasi OTP Instan. Nokos Indonesia & luar negeri, proses cepat, refund 100%, mulai Rp 1.200.',
+    keywords: 'nokosotp, notp.ratunokos.site, nokos otp, nokos, beli Nokos WhatsApp, Nokos OTP Instan, verifikasi OTP Instan, Nokos murah, Nokos WhatsApp murah, Nokos sementara, OTP WhatsApp Indonesia, Nokos OTP, beli Nokos WA, Nokos Indonesia, nomor kosong WhatsApp, nomor kosong OTP, beli nomor kosong, Nokos nomor kosong, nomor kosong verifikasi, Nokos murah Indonesia, nokos otp instan, beli nokos wa, beli nokos murah, nokos wa murah',
     name: 'Beranda',
     indexable: true,
   },
   '/login': {
-    title: 'Masuk Akun - Ratu Nokos',
-    description: 'Masuk ke akun Ratu Nokos untuk membeli Nokos WhatsApp dan verifikasi OTP Instan.',
-    keywords: 'login Ratu Nokos, masuk akun Ratu Nokos, beli Nokos OTP Instan',
+    title: 'Masuk Akun - Nokos OTP',
+    description: 'Masuk ke akun Nokos OTP untuk membeli Nokos WhatsApp dan verifikasi OTP Instan.',
+    keywords: 'login Nokos OTP, masuk akun Nokos OTP, beli Nokos OTP Instan',
     name: 'Masuk',
   },
   '/register': {
-    title: 'Daftar Gratis - Ratu Nokos',
-    description: 'Daftar akun Ratu Nokos gratis dan mulai beli Nokos WhatsApp untuk verifikasi OTP Instan.',
-    keywords: 'daftar Ratu Nokos, registrasi Ratu Nokos, daftar beli Nokos OTP Instan, daftar gratis',
+    title: 'Daftar Gratis - Nokos OTP',
+    description: 'Daftar akun Nokos OTP gratis dan mulai beli Nokos WhatsApp untuk verifikasi OTP Instan.',
+    keywords: 'daftar Nokos OTP, registrasi Nokos OTP, daftar beli Nokos OTP Instan, daftar gratis',
     name: 'Daftar',
   },
   '/beranda': {
-    title: 'Beli Nokos WhatsApp dan OTP Instan - Ratu Nokos',
+    title: 'Beli Nokos WhatsApp dan OTP Instan - Nokos OTP',
     description: 'Pilih Nokos WhatsApp Indonesia atau luar negeri untuk verifikasi OTP Instan. Stok selalu tersedia, proses otomatis.',
-    keywords: 'beli Nokos WhatsApp dan OTP Instan, Nokos WA murah, OTP Instan murah, Ratu Nokos beranda',
+    keywords: 'beli Nokos WhatsApp dan OTP Instan, Nokos WA murah, OTP Instan murah, Nokos OTP beranda',
     name: 'Beranda',
   },
   '/riwayat': {
-    title: 'Riwayat Transaksi - Ratu Nokos',
-    description: 'Lihat riwayat order Nokos WhatsApp dan deposit pada akun Ratu Nokos.',
-    keywords: 'riwayat order Ratu Nokos, riwayat deposit, histori transaksi OTP Instan',
+    title: 'Riwayat Transaksi - Nokos OTP',
+    description: 'Lihat riwayat order Nokos WhatsApp dan deposit pada akun Nokos OTP.',
+    keywords: 'riwayat order Nokos OTP, riwayat deposit, histori transaksi OTP Instan',
     name: 'Riwayat',
   },
   '/profil': {
-    title: 'Profil Akun - Ratu Nokos',
-    description: 'Lihat informasi profil dan detail akun Ratu Nokos.',
-    keywords: 'profil akun Ratu Nokos, informasi akun',
+    title: 'Profil Akun - Nokos OTP',
+    description: 'Lihat informasi profil dan detail akun Nokos OTP.',
+    keywords: 'profil akun Nokos OTP, informasi akun',
     name: 'Profil',
   },
   '/referral': {
-    title: 'Program Referral - Ratu Nokos',
-    description: 'Undang teman ke Ratu Nokos dan dapatkan komisi dari setiap deposit mereka. Program referral tanpa batas.',
-    keywords: 'referral Ratu Nokos, kode undangan, komisi referral, penghasilan referral Nokos OTP Instan',
+    title: 'Program Referral - Nokos OTP',
+    description: 'Undang teman ke Nokos OTP dan dapatkan komisi dari setiap deposit mereka. Program referral tanpa batas.',
+    keywords: 'referral Nokos OTP, kode undangan, komisi referral, penghasilan referral Nokos OTP Instan',
     name: 'Referral',
   },
   '/withdrawal': {
-    title: 'Tarik Saldo - Ratu Nokos',
-    description: 'Tarik saldo Ratu Nokos ke DANA, GoPay, atau SeaBank. Gratis biaya admin, minimal Rp 15.000.',
-    keywords: 'tarik saldo Ratu Nokos, withdraw saldo, cairkan saldo Nokos OTP Instan',
+    title: 'Tarik Saldo - Nokos OTP',
+    description: 'Tarik saldo Nokos OTP ke DANA, GoPay, atau SeaBank. Gratis biaya admin, minimal Rp 15.000.',
+    keywords: 'tarik saldo Nokos OTP, withdraw saldo, cairkan saldo Nokos OTP Instan',
     name: 'Penarikan',
   },
   '/admin': {
-    title: 'Administrasi - Ratu Nokos',
-    description: 'Halaman administrasi internal Ratu Nokos.',
-    keywords: 'administrasi Ratu Nokos',
+    title: 'Administrasi - Nokos OTP',
+    description: 'Halaman administrasi internal Nokos OTP.',
+    keywords: 'administrasi Nokos OTP',
     name: 'Administrasi',
   },
 });
@@ -77,11 +77,11 @@ function getErrorMetadata(statusCode, pathname) {
   const isNotFound = statusCode === 404;
   return {
     pathname,
-    title: isNotFound ? 'Halaman Tidak Ditemukan - Ratu Nokos' : 'Gangguan Server - Ratu Nokos',
+    title: isNotFound ? 'Halaman Tidak Ditemukan - Nokos OTP' : 'Gangguan Server - Nokos OTP',
     description: isNotFound
-      ? 'Halaman yang kamu cari tidak ditemukan di Ratu Nokos.'
-      : 'Terjadi gangguan saat memproses permintaan di Ratu Nokos.',
-    keywords: 'Ratu Nokos',
+      ? 'Halaman yang kamu cari tidak ditemukan di Nokos OTP.'
+      : 'Terjadi gangguan saat memproses permintaan di Nokos OTP.',
+    keywords: 'Nokos OTP',
     name: isNotFound ? 'Halaman tidak ditemukan' : 'Gangguan server',
     indexable: false,
     robots: 'noindex, nofollow',
@@ -126,8 +126,8 @@ function createStructuredData(page) {
       {
         '@type': 'Organization',
         '@id': `${SITE_URL}/#organization`,
-        name: 'Ratu Nokos',
-        alternateName: ['ratunokos', 'Nokos', 'RatuNokos', 'ratunokos.site'],
+        name: 'Nokos OTP',
+        alternateName: ['notp', 'Nokos', 'NokosOTP', 'notp.ratunokos.site'],
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png`,
         description: 'Layanan beli Nokos WhatsApp untuk verifikasi OTP Instan. Murah, cepat, refund 100%.',
@@ -135,7 +135,7 @@ function createStructuredData(page) {
       {
         '@type': 'WebSite',
         '@id': `${SITE_URL}/#website`,
-        name: 'Ratu Nokos',
+        name: 'Nokos OTP',
         url: SITE_URL,
         inLanguage: 'id-ID',
         publisher: { '@id': `${SITE_URL}/#organization` },
@@ -181,7 +181,7 @@ function buildSeoMarkup(pageOrPathname) {
     `<meta name="keywords" content="${keywords}">`,
     `<meta name="robots" content="${page.robots}">`,
     `<meta name="googlebot" content="${page.robots}">`,
-    '<meta name="theme-color" content="#fafafa">',
+    '<meta name="theme-color" content="#06090f">',
     `<link rel="canonical" href="${canonicalUrl}">`,
     '<link rel="icon" href="/favicon.ico" sizes="any">',
     '<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">',
@@ -195,7 +195,7 @@ function buildSeoMarkup(pageOrPathname) {
     `<meta property="og:description" content="${description}">`,
     `<meta property="og:url" content="${canonicalUrl}">`,
     `<meta property="og:type" content="website">`,
-    '<meta property="og:site_name" content="Ratu Nokos">',
+    '<meta property="og:site_name" content="Nokos OTP">',
     '<meta property="og:locale" content="id_ID">',
     `<meta property="og:image" content="${OG_IMAGE_URL}">`,
     '<meta property="og:image:type" content="image/svg+xml">',

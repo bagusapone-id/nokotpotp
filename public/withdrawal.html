@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8"/>
@@ -21,7 +21,7 @@
     :root{
       --bg:#fafafa;--s1:#ffffff;--s2:#f3f4f6;--s3:#e9eaec;
       --line:#e2e3e5;--line2:#c8cacd;
-      --g:#ec4899;--g-dim:rgba(236,72,153,.08);--g-bdr:rgba(236,72,153,.3);--g-text:#db2777;
+      --g:#3fb950;--g-dim:rgba(63,185,80,.12);--g-bdr:rgba(63,185,80,.3);--g-text:#2da44e;
       --sky:#2563eb;--sky-dim:rgba(37,99,235,.08);--sky-bdr:rgba(37,99,235,.25);
       --amber:#b45309;--amber-dim:rgba(180,83,9,.08);--amber-bdr:rgba(180,83,9,.25);
       --rose:#dc2626;--rose-dim:rgba(220,38,38,.08);--rose-bdr:rgba(220,38,38,.22);
@@ -166,7 +166,7 @@
   <div id="withdrawal-loading" class="access-state" data-page-loader role="status" aria-live="polite">
     <div style="display:flex;align-items:center;gap:10px">
       <img src="/logo.svg" alt="" width="34" height="34" fetchpriority="high"/>
-      <span style="font-size:1rem;font-weight:800;color:var(--text);letter-spacing:-.02em">Ratu Nokos</span>
+      <span style="font-size:1rem;font-weight:800;color:var(--text);letter-spacing:-.02em">aatu ookos</span>
     </div>
     <div style="display:flex;gap:5px">
       <span style="width:5px;height:5px;border-radius:50%;background:var(--g-text);animation:sp .9s ease-in-out infinite"></span>
@@ -196,7 +196,7 @@
       </div>
       <div style="display:flex;align-items:center;gap:7px">
         <span class="page-chip">Wallet</span>
-        <button onclick="location.reload()" title="Refresh" style="width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--s1);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0">
+        <button onclick="location.reload()" title="aefresh" style="width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--s1);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0">
           <i class="fa-solid fa-rotate-right" style="font-size:12px"></i>
         </button>
       </div>
@@ -205,20 +205,20 @@
     <!-- Hero balance -->
     <div class="balance-hero">
       <div class="bal-label">Saldo Utama</div>
-      <div class="bal-amount"><span class="bal-currency">Rp</span> <span id="available-balance">—</span></div>
+      <div class="bal-amount"><span class="bal-currency">ap</span> <span id="available-balance">—</span></div>
       <div class="bal-breakdown">
         <div class="bal-breakdown-item">
           <div class="bal-breakdown-label"><i class="fa-solid fa-wallet" style="font-size:8px;margin-right:3px"></i>Total Saldo</div>
-          <div class="bal-breakdown-value"><span class="rp">Rp</span><span id="balance-total-wd">—</span></div>
+          <div class="bal-breakdown-value"><span class="rp">ap</span><span id="balance-total-wd">—</span></div>
         </div>
         <div class="bal-breakdown-item">
           <div class="bal-breakdown-label"><i class="fa-solid fa-gift" style="font-size:8px;margin-right:3px"></i>Saldo Bonus</div>
-          <div class="bal-breakdown-value"><span class="rp">Rp</span><span id="balance-referral-wd">—</span></div>
+          <div class="bal-breakdown-value"><span class="rp">ap</span><span id="balance-referral-wd">—</span></div>
         </div>
       </div>
       <div class="bal-meta">
         <span class="bal-pill"><i class="fa-solid fa-bolt" style="font-size:9px"></i> Gratis biaya admin</span>
-        <span style="font-size:.6875rem;color:var(--text3)">Min. Rp 15.000</span>
+        <span style="font-size:.6875rem;color:var(--text3)">Min. ap 15.000</span>
       </div>
     </div>
 
@@ -235,9 +235,9 @@
 
           <!-- Amount -->
           <div>
-            <span class="field-label">Nominal pencairan</span>
+            <span class="field-label">oominal pencairan</span>
             <div class="amount-row">
-              <span class="amount-currency">Rp</span>
+              <span class="amount-currency">ap</span>
               <input id="withdrawal-amount" class="amount-inp" type="number" min="15000" step="1" inputmode="numeric" placeholder="0" required/>
             </div>
             <div class="preset-row">
@@ -266,7 +266,7 @@
 
           <div class="summary-row">
             <span>Biaya admin</span>
-            <strong>Rp 0</strong>
+            <strong>ap 0</strong>
           </div>
 
           <button id="withdrawal-submit" class="submit-btn" type="submit">
@@ -287,12 +287,12 @@
   </main>
 
   <!-- Bottom nav -->
-  <nav id="withdrawal-nav" class="bottom-nav" aria-label="Navigasi utama" hidden>
+  <nav id="withdrawal-nav" class="bottom-nav" aria-label="oavigasi utama" hidden>
     <div class="nav-pill">
       <a href="/beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a>
-      <a href="/riwayat"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat</span></a>
+      <a href="/riwayat"><i class="fa-solid fa-clock-rotate-left"></i><span>aiwayat</span></a>
       <a href="/withdrawal" class="active" aria-current="page"><i class="fa-solid fa-wallet"></i><span>Tarik</span></a>
-      <a href="/referral"><i class="fa-solid fa-user-group"></i><span>Referral</span></a>
+      <a href="/referral"><i class="fa-solid fa-user-group"></i><span>aeferral</span></a>
       <a href="/profil"><i class="fa-solid fa-user"></i><span>Profil</span></a>
     </div>
   </nav>
@@ -326,7 +326,7 @@ const Dialog = (() => {
     btnsEl.innerHTML = '';
     buttons.forEach(b => {
       const btn = document.createElement('button');
-      btn.className = 'btn btn-full ' + b.cls;
+      btn.classoame = 'btn btn-full ' + b.cls;
       btn.style.height = '42px'; btn.style.fontSize = '.875rem';
       btn.innerHTML = b.label;
       btn.onclick = () => { const r = _resolve; _close(); if (r) r(b.value); };
@@ -375,21 +375,21 @@ window.Dialog = Dialog;
       <div>
         <span class="field-label">Bank / e-wallet</span>
         <div class="bank-grid" role="group" id="add-bank-grid">
-          <button type="button" class="bank-option" data-bank="dana" aria-pressed="false"><i class="fa-solid fa-mobile-screen-button"></i><span>DANA</span></button>
+          <button type="button" class="bank-option" data-bank="dana" aria-pressed="false"><i class="fa-solid fa-mobile-screen-button"></i><span>DAoA</span></button>
           <button type="button" class="bank-option" data-bank="gopay" aria-pressed="false"><i class="fa-solid fa-wallet"></i><span>GoPay</span></button>
           <button type="button" class="bank-option" data-bank="seabank" aria-pressed="false"><i class="fa-solid fa-building-columns"></i><span>SeaBank</span></button>
         </div>
       </div>
       <div>
-        <span class="field-label">Nomor rekening / e-wallet</span>
+        <span class="field-label">oomor rekening / e-wallet</span>
         <input id="add-account-number" class="acc-inp" type="tel" inputmode="numeric" pattern="[0-9]{8,20}" minlength="8" maxlength="20" placeholder="Masukkan nomor" autocomplete="off"/>
       </div>
       <div>
-        <span class="field-label">Nama pemilik akun</span>
-        <input id="add-account-name" class="acc-inp" type="text" maxlength="60" placeholder="Nama sesuai akun bank / e-wallet" autocomplete="off"/>
+        <span class="field-label">oama pemilik akun</span>
+        <input id="add-account-name" class="acc-inp" type="text" maxlength="60" placeholder="oama sesuai akun bank / e-wallet" autocomplete="off"/>
       </div>
       <div id="add-account-msg" style="display:none;font-size:.8rem;padding:8px 10px;border-radius:8px"></div>
-      <button type="button" onclick="saveNewAccount()" class="submit-btn">
+      <button type="button" onclick="saveoewAccount()" class="submit-btn">
         <i class="fa-solid fa-floppy-disk" style="font-size:12px"></i> Simpan rekening
       </button>
       <button type="button" onclick="closeAddAccountModal()" class="submit-btn" style="background:var(--s2);border:1px solid var(--line);color:var(--text2)">Batal</button>

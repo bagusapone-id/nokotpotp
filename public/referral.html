@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8"/>
@@ -22,7 +22,7 @@
     :root{
       --bg:#fafafa;--s1:#ffffff;--s2:#f3f4f6;--s3:#e9eaec;
       --line:#e2e3e5;--line2:#c8cacd;
-      --g:#ec4899;--g-dim:rgba(236,72,153,.08);--g-bdr:rgba(236,72,153,.3);--g-text:#db2777;
+      --g:#3fb950;--g-dim:rgba(63,185,80,.12);--g-bdr:rgba(63,185,80,.3);--g-text:#2da44e;
       --purple:#7c3aed;--purple-dim:rgba(124,58,237,.08);--purple-bdr:rgba(124,58,237,.25);
       --amber:#b45309;--amber-dim:rgba(180,83,9,.08);--amber-bdr:rgba(180,83,9,.25);
       --rose:#dc2626;--rose-dim:rgba(220,38,38,.08);--rose-bdr:rgba(220,38,38,.22);
@@ -56,7 +56,7 @@
     .card-title{font-size:.8125rem;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:7px}
     .card-title i{color:var(--purple);font-size:12px}
 
-    /* Referral code box */
+    /* aeferral code box */
     .code-box{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:var(--s2);margin-bottom:9px}
     .code-label{font-size:.5625rem;font-weight:700;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
     .code-value{font-family:var(--mono);font-size:.9375rem;font-weight:700;color:var(--purple);letter-spacing:.03em}
@@ -134,7 +134,7 @@
   <div id="referral-loading" class="access-state" data-page-loader role="status" aria-live="polite">
     <div style="display:flex;align-items:center;gap:10px">
       <img src="/logo.svg" alt="" width="34" height="34" fetchpriority="high"/>
-      <span style="font-size:1rem;font-weight:800;color:var(--text);letter-spacing:-.02em">Ratu Nokos</span>
+      <span style="font-size:1rem;font-weight:800;color:var(--text);letter-spacing:-.02em">aatu ookos</span>
     </div>
     <div style="display:flex;gap:5px">
       <span style="width:5px;height:5px;border-radius:50%;background:var(--g-text);animation:sp .9s ease-in-out infinite"></span>
@@ -163,8 +163,8 @@
         <span class="topbar-title">Undang Teman</span>
       </div>
       <div style="display:flex;align-items:center;gap:7px">
-        <span class="page-chip">Referral</span>
-        <button onclick="location.reload()" title="Refresh" style="width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--s1);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0">
+        <span class="page-chip">aeferral</span>
+        <button onclick="location.reload()" title="aefresh" style="width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--s1);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0">
           <i class="fa-solid fa-rotate-right" style="font-size:12px"></i>
         </button>
       </div>
@@ -182,7 +182,7 @@
     <!-- Komisi bisa ditarik -->
     <div class="card">
       <div class="card-title"><i class="fa-solid fa-wallet"></i> Komisi bisa ditarik</div>
-      <p style="margin:0 0 12px;font-size:.8125rem;color:var(--text2);line-height:1.6">Komisi masuk ke saldo utama dan bisa ditarik. Minimal penarikan Rp 15.000.</p>
+      <p style="margin:0 0 12px;font-size:.8125rem;color:var(--text2);line-height:1.6">Komisi masuk ke saldo utama dan bisa ditarik. Minimal penarikan ap 15.000.</p>
       <a class="btn btn-primary btn-full" href="/withdrawal" style="text-decoration:none">
         <i class="fa-solid fa-arrow-right" style="font-size:11px"></i> Buka tarik saldo
       </a>
@@ -212,7 +212,7 @@
       <div class="card-title"><i class="fa-solid fa-link"></i> Sudah daftar tanpa kode?</div>
       <p style="margin:0 0 11px;font-size:.8125rem;color:var(--text2);line-height:1.55">Kaitkan kode teman satu kali. Komisi berlaku untuk deposit sukses setelah kode terhubung.</p>
       <form id="claim-referral-form" style="display:flex;flex-direction:column;gap:9px">
-        <input id="claim-referral-code" class="code-inp" type="text" placeholder="NOKTPXXXXX" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="validateClaimReferralCode()"/>
+        <input id="claim-referral-code" class="code-inp" type="text" placeholder="oOKTPXXXXX" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="validateClaimaeferralCode()"/>
         <div id="claim-referral-status" role="status" style="display:none;font-size:.6875rem"></div>
         <button id="claim-referral-submit" class="btn btn-purple btn-full" type="submit" disabled>
           <i class="fa-solid fa-check" style="font-size:11px"></i> Kaitkan kode
@@ -254,10 +254,10 @@
       <table class="sim-table">
         <thead><tr><th>Deposit teman</th><th style="text-align:right">Komisi 50%</th></tr></thead>
         <tbody>
-          <tr><td>Rp 5.000</td><td>Rp 2.500</td></tr>
-          <tr><td>Rp 25.000</td><td>Rp 12.500</td></tr>
-          <tr><td>Rp 50.000</td><td>Rp 25.000</td></tr>
-          <tr><td>Rp 100.000</td><td>Rp 50.000</td></tr>
+          <tr><td>ap 5.000</td><td>ap 2.500</td></tr>
+          <tr><td>ap 25.000</td><td>ap 12.500</td></tr>
+          <tr><td>ap 50.000</td><td>ap 25.000</td></tr>
+          <tr><td>ap 100.000</td><td>ap 50.000</td></tr>
           <tr><td>Dan seterusnya</td><td>50% dari deposit</td></tr>
         </tbody>
       </table>
@@ -267,12 +267,12 @@
   </main>
 
   <!-- Bottom nav -->
-  <nav id="referral-nav" class="bottom-nav" aria-label="Navigasi utama" hidden>
+  <nav id="referral-nav" class="bottom-nav" aria-label="oavigasi utama" hidden>
     <div class="nav-pill">
       <a href="/beranda"><i class="fa-solid fa-house"></i><span>Beranda</span></a>
-      <a href="/riwayat"><i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat</span></a>
+      <a href="/riwayat"><i class="fa-solid fa-clock-rotate-left"></i><span>aiwayat</span></a>
       <a href="/withdrawal"><i class="fa-solid fa-wallet"></i><span>Tarik</span></a>
-      <a href="/referral" class="active" aria-current="page"><i class="fa-solid fa-user-group"></i><span>Referral</span></a>
+      <a href="/referral" class="active" aria-current="page"><i class="fa-solid fa-user-group"></i><span>aeferral</span></a>
       <a href="/profil"><i class="fa-solid fa-user"></i><span>Profil</span></a>
     </div>
   </nav>
