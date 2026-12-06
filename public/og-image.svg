@@ -22,33 +22,33 @@
   
   <!-- Decorative dots pattern -->
   <g opacity="0.08">
-    <circle cx="150" cy="80" r="3" fill="#f472b6"/>
-    <circle cx="180" cy="80" r="3" fill="#f472b6"/>
-    <circle cx="210" cy="80" r="3" fill="#f472b6"/>
-    <circle cx="150" cy="110" r="3" fill="#f472b6"/>
-    <circle cx="180" cy="110" r="3" fill="#f472b6"/>
-    <circle cx="210" cy="110" r="3" fill="#f472b6"/>
+    <circle cx="150" cy="80" r="3" fill="#3fb950"/>
+    <circle cx="180" cy="80" r="3" fill="#3fb950"/>
+    <circle cx="210" cy="80" r="3" fill="#3fb950"/>
+    <circle cx="150" cy="110" r="3" fill="#3fb950"/>
+    <circle cx="180" cy="110" r="3" fill="#3fb950"/>
+    <circle cx="210" cy="110" r="3" fill="#3fb950"/>
     
-    <circle cx="990" cy="520" r="3" fill="#f472b6"/>
-    <circle cx="1020" cy="520" r="3" fill="#f472b6"/>
-    <circle cx="1050" cy="520" r="3" fill="#f472b6"/>
-    <circle cx="990" cy="550" r="3" fill="#f472b6"/>
-    <circle cx="1020" cy="550" r="3" fill="#f472b6"/>
-    <circle cx="1050" cy="550" r="3" fill="#f472b6"/>
+    <circle cx="990" cy="520" r="3" fill="#3fb950"/>
+    <circle cx="1020" cy="520" r="3" fill="#3fb950"/>
+    <circle cx="1050" cy="520" r="3" fill="#3fb950"/>
+    <circle cx="990" cy="550" r="3" fill="#3fb950"/>
+    <circle cx="1020" cy="550" r="3" fill="#3fb950"/>
+    <circle cx="1050" cy="550" r="3" fill="#3fb950"/>
   </g>
   
   <!-- Left decorative circle -->
-  <circle cx="120" cy="315" r="180" fill="none" stroke="rgba(244,114,182,0.08)" stroke-width="2"/>
-  <circle cx="120" cy="315" r="140" fill="none" stroke="rgba(244,114,182,0.05)" stroke-width="2"/>
+  <circle cx="120" cy="315" r="180" fill="none" stroke="rgba(63,185,80,0.08)" stroke-width="2"/>
+  <circle cx="120" cy="315" r="140" fill="none" stroke="rgba(63,185,80,0.05)" stroke-width="2"/>
   
   <!-- Right decorative circle -->
-  <circle cx="1080" cy="315" r="180" fill="none" stroke="rgba(236,72,153,0.08)" stroke-width="2"/>
-  <circle cx="1080" cy="315" r="140" fill="none" stroke="rgba(236,72,153,0.05)" stroke-width="2"/>
+  <circle cx="1080" cy="315" r="180" fill="none" stroke="rgba(63,185,80,0.08)" stroke-width="2"/>
+  <circle cx="1080" cy="315" r="140" fill="none" stroke="rgba(63,185,80,0.05)" stroke-width="2"/>
   
   <!-- Main Phone Mockup -->
   <g transform="translate(425, 100)">
     <!-- Phone body -->
-    <rect x="0" y="0" width="350" height="430" rx="32" fill="#0a0d13" stroke="rgba(244,114,182,0.3)" stroke-width="3"/>
+    <rect x="0" y="0" width="350" height="430" rx="32" fill="#0a0d13" stroke="rgba(63,185,80,0.3)" stroke-width="3"/>
     
     <!-- Screen -->
     <rect x="12" y="12" width="326" height="406" rx="24" fill="url(#phone-screen)"/>
@@ -59,13 +59,13 @@
       <g transform="translate(260, 2)">
         <rect x="0" y="3" width="18" height="10" rx="2" fill="none" stroke="#7d8590" stroke-width="1.5"/>
         <rect x="18" y="5" width="2" height="6" rx="1" fill="#7d8590"/>
-        <rect x="2" y="5" width="12" height="6" rx="1" fill="#f472b6"/>
+        <rect x="2" y="5" width="12" height="6" rx="1" fill="#3fb950"/>
       </g>
     </g>
     
     <!-- WhatsApp notification card -->
     <g transform="translate(24, 90)">
-      <rect x="0" y="0" width="302" height="120" rx="16" fill="rgba(22,27,34,0.95)" stroke="rgba(244,114,182,0.2)" stroke-width="1.5"/>
+      <rect x="0" y="0" width="302" height="120" rx="16" fill="rgba(22,27,34,0.95)" stroke="rgba(63,185,80,0.2)" stroke-width="1.5"/>
       
       <!-- WhatsApp icon -->
       <g transform="translate(16, 16)">
@@ -79,8 +79,8 @@
       
       <!-- OTP Code with glow -->
       <g filter="url(#glow)">
-        <rect x="66" y="62" width="220" height="42" rx="8" fill="rgba(236,72,153,0.15)" stroke="rgba(244,114,182,0.4)" stroke-width="2"/>
-        <text x="176" y="90" font-family="'SF Mono', 'JetBrains Mono', monospace" font-size="24" font-weight="700" fill="#f472b6" text-anchor="middle" letter-spacing="0.1em">543210</text>
+        <rect x="66" y="62" width="220" height="42" rx="8" fill="rgba(63,185,80,0.15)" stroke="rgba(63,185,80,0.4)" stroke-width="2"/>
+        <text x="176" y="90" font-family="'SF Mono', 'JetBrains Mono', monospace" font-size="24" font-weight="700" fill="#3fb950" text-anchor="middle" letter-spacing="0.1em">543210</text>
       </g>
     </g>
     
@@ -89,16 +89,16 @@
       <rect x="0" y="0" width="302" height="85" rx="14" fill="rgba(22,27,34,0.8)" stroke="rgba(125,133,144,0.15)" stroke-width="1.5"/>
       
       <g transform="translate(14, 14)">
-        <circle cx="16" cy="16" r="16" fill="#ec4899"/>
+        <circle cx="16" cy="16" r="16" fill="#3fb950"/>
         <text x="16" y="22" font-family="'SF Pro', system-ui, sans-serif" font-size="18" font-weight="800" fill="white" text-anchor="middle">R</text>
       </g>
       
-      <text x="54" y="27" font-family="'SF Pro', system-ui, sans-serif" font-size="14" font-weight="600" fill="#c9d1d9">Ratu Nokos</text>
+      <text x="54" y="27" font-family="'SF Pro', system-ui, sans-serif" font-size="14" font-weight="600" fill="#c9d1d9">Nokos OTP</text>
       <text x="54" y="45" font-family="'SF Pro', system-ui, sans-serif" font-size="12" font-weight="400" fill="#7d8590">Order #NK-8472 berhasil</text>
       <text x="54" y="62" font-family="'SF Mono', monospace" font-size="11" font-weight="600" fill="#484f58">+62 812-3456-7890</text>
     </g>
   </g>
   
   <!-- Bottom text -->
-  <text x="600" y="580" font-family="'Inter', system-ui, sans-serif" font-size="20" font-weight="600" fill="#484f58" text-anchor="middle" letter-spacing="-0.01em">ratunokos.site</text>
+  <text x="600" y="580" font-family="'Inter', system-ui, sans-serif" font-size="20" font-weight="600" fill="#484f58" text-anchor="middle" letter-spacing="-0.01em">notp.ratunokos.site</text>
 </svg>

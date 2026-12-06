@@ -213,7 +213,7 @@ window.validateReferralCodeInput = function() {
 
       referralValidationStatus = data.valid ? "valid" : "invalid";
       statusEl.textContent = data.message;
-      statusEl.style.color = data.valid ? "#f472b6" : "#fb7185";
+      statusEl.style.color = data.valid ? "#3fb950" : "#fb7185";
     } catch (error) {
       if (requestId !== referralValidationSequence) return;
       referralValidationStatus = "invalid";
@@ -2271,7 +2271,7 @@ let _notifTimer = null;
 
 const _notifTypeCfg = {
   info:    { icon:'fa-circle-info',          color:'#38bdf8', bg:'rgba(14,165,233,.1)',  bdr:'rgba(14,165,233,.2)'  },
-  success: { icon:'fa-circle-check',         color:'#f472b6', bg:'rgba(219,39,119,.1)',  bdr:'rgba(219,39,119,.2)'  },
+  success: { icon:'fa-circle-check',         color:'#3fb950', bg:'rgba(63,185,80,.1)',  bdr:'rgba(63,185,80,.2)'  },
   warning: { icon:'fa-triangle-exclamation', color:'#fbbf24', bg:'rgba(245,158,11,.1)',  bdr:'rgba(245,158,11,.2)'  },
 };
 
