@@ -26,9 +26,9 @@ const USER_SECTION_PATHS = {
   profile: "/profil",
 };
 const USER_SECTION_TITLES = {
-  shop: "Beranda Pengguna - Ratu Nokos",
-  history: "Riwayat Transaksi - Ratu Nokos",
-  profile: "Profil Akun - Ratu Nokos",
+  shop: "Beranda Pengguna - Nokos OTP",
+  history: "Riwayat Transaksi - Nokos OTP",
+  profile: "Profil Akun - Nokos OTP",
 };
 const referralCodeFromLink = new URLSearchParams(window.location.search).get("ref");
 let referralValidationStatus = "empty";
