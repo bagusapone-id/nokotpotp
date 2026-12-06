@@ -269,13 +269,27 @@ router.get('/status/:depositId', authUser, async (req, res) => {
           throw new Error('Kasera Pay transaction details do not match the deposit.');
         }
         if (detail.status === 'succeeded') {
-          const credit = await processSuccessfulDeposit(depositId, deposit, detail);
-          deposit.status       = 'SUCCESS';
-          deposit.completed_at = detail.paid_at;
-          deposit.credited = credit.credited;
-          deposit.first_deposit_bonus = credit.first_deposit_bonus;
-          deposit.first_deposit_bonus_applied = credit.first_deposit_bonus_applied;
-          deposit.first_deposit_bonus_rate = credit.first_deposit_bonus_rate;
+          try {
+            const credit = await processSuccessfulDeposit(depositId, deposit, detail);
+            deposit.status       = 'SUCCESS';
+            deposit.completed_at = detail.paid_at;
+            deposit.credited = credit.credited;
+            deposit.first_deposit_bonus = credit.first_deposit_bonus;
+            deposit.first_deposit_bonus_applied = credit.first_deposit_bonus_applied;
+            deposit.first_deposit_bonus_rate = credit.first_deposit_bonus_rate;
+          } catch (procErr) {
+            // Race condition: webhook mungkin sudah proses duluan
+            const freshSnap = await db.ref(`deposits/${depositId}`).once('value');
+            if (freshSnap.exists() && freshSnap.val().status === 'SUCCESS') {
+              // Sudah diproses webhook — anggap sukses
+              const fresh = freshSnap.val();
+              deposit.status       = 'SUCCESS';
+              deposit.completed_at = fresh.completed_at;
+              deposit.credited     = fresh.credited;
+            } else {
+              throw procErr;
+            }
+          }
         } else if (['expired', 'canceled', 'failed'].includes(detail.status)) {
           deposit.status = detail.status.toUpperCase();
           await db.ref(`deposits/${depositId}/status`).set(deposit.status);
@@ -311,6 +325,10 @@ router.get('/history', authUser, async (req, res) => {
 });
 
 router.post('/webhook', async (req, res) => {
+  // Startup warning — log sekali saat request pertama masuk
+  if (!process.env.KASERA_WEBHOOK_SECRET && !process.env.KASERA_PAY_WEBHOOK_SECRET) {
+    console.error('[depositRoutes] KASERA_WEBHOOK_SECRET is not set — all webhooks will be rejected');
+  }
   if (!Buffer.isBuffer(req.body)) {
     return res.status(400).json({ error: 'RAW_BODY_REQUIRED' });
   }
@@ -352,11 +370,20 @@ router.post('/webhook', async (req, res) => {
     snap.forEach(child => { depositId = child.key; deposit = child.val(); });
     if (deposit.gateway !== 'kasera' ||
         deposit.txn_id !== data.payment_request_id ||
-        (deposit.total_payment || deposit.amount) !== data.amount ||
-        ((deposit.fee_handling === 'grossed_up' || deposit.fee_bearer === 'customer') &&
-          data.net !== undefined && data.net !== deposit.amount)) {
+        (deposit.total_payment || deposit.amount) !== data.amount) {
       console.error('[depositRoutes] Kasera webhook details do not match deposit', data.external_id);
       return res.status(400).json({ error: 'VERIFICATION_FAILED' });
+    }
+    // Validasi net amount jika fee ditanggung customer
+    if (deposit.fee_handling === 'grossed_up' || deposit.fee_bearer === 'customer') {
+      if (data.net === undefined || data.net === null) {
+        console.error('[depositRoutes] Kasera webhook missing net field for grossed_up deposit', data.external_id);
+        return res.status(400).json({ error: 'VERIFICATION_FAILED', message: 'net field required' });
+      }
+      if (data.net !== deposit.amount) {
+        console.error('[depositRoutes] Kasera webhook net mismatch', data.external_id, 'expected', deposit.amount, 'got', data.net);
+        return res.status(400).json({ error: 'VERIFICATION_FAILED' });
+      }
     }
     if (deposit.status === 'SUCCESS') {
       return res.status(200).json({ success: true, message: 'already processed' });
@@ -414,29 +441,9 @@ async function processSuccessfulDeposit(depositId, deposit, detail) {
   const credit = userResult.snapshot.child(`deposit_credits/${depositId}`).val();
   if (!credit) throw new Error(`Could not credit deposit ${depositId} to user ${deposit.user_id}`);
 
+  // Update deposit ke SUCCESS segera setelah saldo user berhasil di-credit
+  // Ini harus dilakukan SEBELUM proses referral agar deposit tidak stuck PENDING
   const referralCommission = Math.floor(amount / 2);
-  if (deposit.referrer_id && referralCommission > 0) {
-    const referrerRef = db.ref(`users/${deposit.referrer_id}`);
-    const referralResult = await referrerRef.transaction(user => {
-      if (user === null) return null;
-      if (!user || typeof user !== 'object' || Array.isArray(user)) return;
-      if (user.referral_earnings && user.referral_earnings[depositId]) return;
-
-      addReferralCredit(user, referralCommission);
-      user.referral_earnings = user.referral_earnings || {};
-      user.referral_earnings[depositId] = {
-        referred_user_id: deposit.user_id,
-        referred_username: deposit.username || deposit.user_id,
-        deposit_amount: amount,
-        commission: referralCommission,
-        created_at: referralCreatedAt,
-      };
-      return user;
-    });
-    const earning = referralResult.snapshot.child(`referral_earnings/${depositId}`).val();
-    if (!earning) throw new Error(`Could not credit referral commission for deposit ${depositId}`);
-  }
-
   await db.ref(`deposits/${depositId}`).update({
     status:        'SUCCESS',
     completed_at:  detail.paid_at || detail.completed_at || Date.now(),
@@ -446,6 +453,35 @@ async function processSuccessfulDeposit(depositId, deposit, detail) {
     first_deposit_bonus_rate: credit.first_deposit_bonus_rate,
     referral_commission: referralCommission,
   });
+
+  // Proses referral commission — best-effort, error tidak menggagalkan deposit
+  if (deposit.referrer_id && referralCommission > 0) {
+    try {
+      const referrerRef = db.ref(`users/${deposit.referrer_id}`);
+      const referralResult = await referrerRef.transaction(user => {
+        if (user === null) return null;
+        if (!user || typeof user !== 'object' || Array.isArray(user)) return;
+        if (user.referral_earnings && user.referral_earnings[depositId]) return;
+        addReferralCredit(user, referralCommission);
+        user.referral_earnings = user.referral_earnings || {};
+        user.referral_earnings[depositId] = {
+          referred_user_id: deposit.user_id,
+          referred_username: deposit.username || deposit.user_id,
+          deposit_amount: amount,
+          commission: referralCommission,
+          created_at: referralCreatedAt,
+        };
+        return user;
+      });
+      const earning = referralResult.snapshot.child(`referral_earnings/${depositId}`).val();
+      if (!earning) {
+        console.error(`[depositRoutes] Referral commission failed for deposit ${depositId} — will not retry automatically`);
+      }
+    } catch (refErr) {
+      console.error(`[depositRoutes] Referral commission error for deposit ${depositId}:`, refErr.message);
+      // Deposit sudah SUCCESS — referral failure tidak menggagalkan deposit
+    }
+  }
   console.log(
     `[depositRoutes] +Rp${credit.credited} (bonus Rp${credit.first_deposit_bonus || 0}) → user ${deposit.user_id}; ` +
     `referral +Rp${referralCommission} → ${deposit.referrer_id || 'none'}`

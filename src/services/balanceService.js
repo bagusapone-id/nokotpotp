@@ -149,23 +149,35 @@ function adjustBalance(user, type, amount) {
   const current = getBalanceBuckets(user);
   if (type === 'subtract' && current.balance < amount) return null;
 
-  const bonusDeducted = type === 'subtract' ? Math.min(current.bonusBalance, amount) : 0;
-  const withdrawableDelta = type === 'add'
-    ? amount
-    : -(amount - bonusDeducted);
-  const balanceAfter = type === 'add'
-    ? current.balance + amount
-    : current.balance - amount;
-  const withdrawableAfter = current.withdrawableBalance + withdrawableDelta;
-  setBalanceBuckets(user, balanceAfter, withdrawableAfter);
+  if (type === 'add') {
+    // Add: masuk ke withdrawable
+    setBalanceBuckets(user, current.balance + amount, current.withdrawableBalance + amount);
+  } else {
+    // Subtract: urutan bonus → referral → withdrawable
+    let remaining = amount;
+    const bonusDeducted = Math.min(current.bonusBalance, remaining);
+    remaining -= bonusDeducted;
+    const referralDeducted = Math.min(current.referralBalance, remaining);
+    remaining -= referralDeducted;
+    const withdrawableDeducted = remaining;
 
+    const newBalance = current.balance - amount;
+    const newWithdrawable = current.withdrawableBalance - referralDeducted - withdrawableDeducted;
+    setBalanceBuckets(user, newBalance, newWithdrawable);
+
+    if (referralDeducted > 0) {
+      user.referral_balance = Math.max(0, (current.referralBalance || 0) - referralDeducted);
+    }
+  }
+
+  const after = getBalanceBuckets(user);
   return {
     balance_before: current.balance,
-    balance_after: balanceAfter,
+    balance_after: after.balance,
     withdrawable_before: current.withdrawableBalance,
-    withdrawable_after: withdrawableAfter,
+    withdrawable_after: after.withdrawableBalance,
     bonus_before: current.bonusBalance,
-    bonus_after: balanceAfter - withdrawableAfter,
+    bonus_after: after.bonusBalance,
   };
 }
 
