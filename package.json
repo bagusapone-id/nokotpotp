@@ -6,7 +6,10 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "migrate:auth": "node scripts/import-auth.js",
+    "migrate:rtdb": "node scripts/import-rtdb.js",
+    "rollback:rtdb": "node scripts/rollback.js"
   },
   "keywords": [],
   "author": "",
@@ -18,5 +21,8 @@
     "firebase-admin": "^12.0.0",
     "node-fetch": "^2.7.0",
     "telegraf": "^4.16.3"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
   }
 }
