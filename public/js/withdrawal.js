@@ -312,6 +312,8 @@ function renderHistory(withdrawals) {
     COMPLETED: ['Selesai', 'status-completed'],
     REJECTING: ['Mengembalikan saldo', 'status-rejecting'],
     REJECTED: ['Ditolak', 'status-rejected'],
+    CANCELLED: ['Dibatalkan', 'status-rejected'],
+    FAILED: ['Gagal', 'status-rejected'],
   };
   container.replaceChildren(...withdrawals.map(withdrawal => {
     const item = document.createElement('div');
