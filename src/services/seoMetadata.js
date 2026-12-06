@@ -1,7 +1,7 @@
 'use strict';
 
 const SITE_URL = 'https://notp.ratunokos.site';
-const OG_IMAGE_URL = `${SITE_URL}/og-image.svg`;
+const OG_IMAGE_URL = `${SITE_URL}/og-image.png`;
 
 const PAGE_METADATA = Object.freeze({
   '/': {

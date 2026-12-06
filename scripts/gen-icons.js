@@ -1,12 +1,10 @@
 'use strict';
 const sharp = require('sharp');
-const path = require('path');
+const fs    = require('fs');
+const path  = require('path');
 
-const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <path d="M34 37 L34 91" fill="none" stroke="#f472b6" stroke-linecap="square" stroke-linejoin="miter" stroke-width="12"/>
-  <path d="M34 37 Q72 37 72 55 Q72 73 34 73" fill="none" stroke="#f472b6" stroke-linecap="square" stroke-linejoin="miter" stroke-width="12"/>
-  <path d="M46 73 L91 91" fill="none" stroke="#f472b6" stroke-linecap="square" stroke-linejoin="miter" stroke-width="12"/>
-</svg>`);
+// Baca langsung dari logo.svg agar selalu sinkron
+const svg = fs.readFileSync(path.join(__dirname, '../public/logo.svg'));
 
 async function main() {
   await sharp(svg).resize(192, 192).png().toFile(path.join(__dirname, '../public/icon-192.png'));
