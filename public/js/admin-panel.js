@@ -704,6 +704,8 @@ function renderWithdrawals(withdrawals) {
     COMPLETED: ["Selesai", "#f472b6"],
     REJECTING: ["Refund diproses", "#fbbf24"],
     REJECTED: ["Ditolak &amp; direfund", "#fb7185"],
+    CANCELLED: ["Dibatalkan", "#94a3b8"],
+    FAILED: ["Gagal", "#fb7185"],
   };
   container.innerHTML = withdrawals.map(item => {
     const [statusText, statusColor] = statusLabels[item.status] || ["Status tidak diketahui", "#94a3b8"];
