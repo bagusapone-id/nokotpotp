@@ -34,10 +34,10 @@ app.use((req, res, next) => {
     .split(',')[0]
     .trim()
     .toLowerCase();
-  if (host === 'www.ratunokos.site') {
+  if (host === 'notp.ratunokos.site') {
     return res.redirect(301, `${SITE_URL}${req.originalUrl}`);
   }
-  if (host === 'ratunokos.site' && forwardedProto !== 'https') {
+  if (host === 'notp.ratunokos.site' && forwardedProto !== 'https') {
     return res.redirect(301, `${SITE_URL}${req.originalUrl}`);
   }
   return next();
