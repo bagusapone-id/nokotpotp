@@ -205,7 +205,7 @@ function listenOrders() {
       const el  = document.getElementById("timer-" + id);
       if (el) {
         el.textContent = m + ":" + s;
-        el.style.color = rem <= 60 ? "#fb7185" : rem <= 120 ? "#fbbf24" : "#f472b6";
+        el.style.color = rem <= 60 ? "#fb7185" : rem <= 120 ? "#fbbf24" : "#3fb950";
       }
     });
   }, 1000);
@@ -266,7 +266,7 @@ function renderOrders() {
     const s     = String(rem % 60).padStart(2, "0");
     const isOtp    = o.status === "OTP_REQUESTED";
     const isResend = isOtp && (o.resend_count || 0) > 0 && !o.otp_code;
-    const tClr     = rem <= 60 ? "#fb7185" : rem <= 120 ? "#fbbf24" : "#f472b6";
+    const tClr     = rem <= 60 ? "#fb7185" : rem <= 120 ? "#fbbf24" : "#3fb950";
 
     const badge = isResend
       ? '<span style="background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.3);color:#fb7185;font-size:.6875rem;font-weight:600;padding:2px 8px;border-radius:20px"><i class="fa-solid fa-rotate-right" style="font-size:10px;margin-right:3px"></i>Resend Diminta!</span>'
@@ -288,9 +288,9 @@ function renderOrders() {
             '<i class="fa-solid fa-paper-plane" style="font-size:11px"></i>Kirim' +
           '</button>' +
         '</div>' +
-        (o.otp_code ? '<div style="font-size:.75rem;color:#f472b6;display:flex;align-items:center;gap:5px"><i class="fa-solid fa-circle-check" style="font-size:11px"></i>OTP terkirim: <strong style="font-family:\'Outfit\',sans-serif;letter-spacing:.1em">'+escapeHtml(o.otp_code)+'</strong></div>' : '') +
+        (o.otp_code ? '<div style="font-size:.75rem;color:#3fb950;display:flex;align-items:center;gap:5px"><i class="fa-solid fa-circle-check" style="font-size:11px"></i>OTP terkirim: <strong style="font-family:\'Outfit\',sans-serif;letter-spacing:.1em">'+escapeHtml(o.otp_code)+'</strong></div>' : '') +
         '<button onclick="completeOrder('+htmlJsArg(id)+')"' +
-          ' style="background:rgba(219,39,119,.1);border:1px solid rgba(219,39,119,.2);color:#f472b6;border-radius:9px;height:38px;font-size:.8125rem;font-weight:700;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:6px">' +
+          ' style="background:rgba(63,185,80,.1);border:1px solid rgba(63,185,80,.2);color:#3fb950;border-radius:9px;height:38px;font-size:.8125rem;font-weight:700;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:6px">' +
           '<i class="fa-solid fa-circle-check" style="font-size:12px"></i> Done / Selesai' +
         '</button>' +
         '<button onclick="adminCancelOrder('+htmlJsArg(id)+')"' +
@@ -356,7 +356,7 @@ window.submitOtp = async function(orderId) {
 window.completeOrder = async function(orderId) {
   const ok = await Dialog.confirmDanger(
     "Tandai Selesai?",
-    "Order <strong style='color:#e2e8f0'>"+orderId+"</strong> akan ditandai <strong style='color:#f472b6'>COMPLETED</strong>. Pastikan login WhatsApp sudah berhasil.",
+    "Order <strong style='color:#e2e8f0'>"+orderId+"</strong> akan ditandai <strong style='color:#3fb950'>COMPLETED</strong>. Pastikan login WhatsApp sudah berhasil.",
     "Ya, Selesai"
   );
   if (!ok) return;
@@ -595,8 +595,8 @@ function renderCountriesList() {
       const tLabel = tObj ? escapeHtml((tObj.emoji ? tObj.emoji + ' ' : '') + tObj.name) : escapeHtml(v.tab || '');
       const isIndo = v.tab === 'indo';
       const isLuar = v.tab === 'luar';
-      const color = isIndo ? '#f472b6' : isLuar ? '#38bdf8' : '#c084fc';
-      const bg    = isIndo ? 'rgba(219,39,119,.1)'  : isLuar ? 'rgba(14,165,233,.1)'  : 'rgba(168,85,247,.1)';
+      const color = isIndo ? '#3fb950' : isLuar ? '#38bdf8' : '#c084fc';
+      const bg    = isIndo ? 'rgba(63,185,80,.1)'  : isLuar ? 'rgba(14,165,233,.1)'  : 'rgba(168,85,247,.1)';
       const bdr   = isIndo ? 'rgba(219,39,119,.18)' : isLuar ? 'rgba(14,165,233,.18)' : 'rgba(168,85,247,.2)';
       return '<span style="background:'+bg+';color:'+color+';border:1px solid '+bdr+';font-size:.625rem;font-weight:600;padding:1px 6px;border-radius:20px">'+tLabel+'</span>';
     })();
@@ -604,7 +604,7 @@ function renderCountriesList() {
       ? '<span style="background:rgba(244,63,94,.12);color:#fb7185;border:1px solid rgba(244,63,94,.2);font-size:.625rem;font-weight:600;padding:1px 6px;border-radius:20px"><i class="fa-solid fa-power-off" style="font-size:9px;margin-right:2px"></i>Offline</span>'
       : '';
     const toggleBtn = isOffline
-      ? '<button onclick="event.stopPropagation();toggleCountryOffline('+htmlJsArg(k)+',false)" style="flex:1;background:rgba(219,39,119,.1);border:1px solid rgba(219,39,119,.2);color:#f472b6;border-radius:7px;height:30px;padding:0 10px;font-size:.6875rem;font-weight:700;cursor:pointer" title="Online-kan"><i class="fa-solid fa-power-off" style="font-size:9px;margin-right:3px"></i>Online-kan</button>'
+      ? '<button onclick="event.stopPropagation();toggleCountryOffline('+htmlJsArg(k)+',false)" style="flex:1;background:rgba(63,185,80,.1);border:1px solid rgba(63,185,80,.2);color:#3fb950;border-radius:7px;height:30px;padding:0 10px;font-size:.6875rem;font-weight:700;cursor:pointer" title="Online-kan"><i class="fa-solid fa-power-off" style="font-size:9px;margin-right:3px"></i>Online-kan</button>'
       : '<button onclick="event.stopPropagation();toggleCountryOffline('+htmlJsArg(k)+',true)" style="flex:1;background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.18);color:#fb7185;border-radius:7px;height:30px;padding:0 10px;font-size:.6875rem;font-weight:700;cursor:pointer" title="Offline-kan"><i class="fa-solid fa-power-off" style="font-size:9px;margin-right:3px"></i>Offline-kan</button>';
     return '<div id="ci-'+escapeHtml(k)+'" onmousedown="startLongPress(\'country\','+htmlJsArg(k)+')" onmouseup="cancelLongPress()" onmouseleave="cancelLongPress()" ontouchstart="startLongPress(\'country\','+htmlJsArg(k)+')" ontouchend="cancelLongPress()" ontouchcancel="cancelLongPress()" style="display:flex;flex-direction:column;background:'+(isOffline?'rgba(244,63,94,.05)':'rgba(2,6,23,.55)')+';border:1px solid '+(isOffline?'rgba(244,63,94,.15)':'rgba(255,255,255,.05)')+';border-radius:10px;padding:10px 12px;gap:0;cursor:pointer;user-select:none;-webkit-user-select:none;position:relative;overflow:hidden">' +
     '<div id="lp-'+escapeHtml(k)+'" style="position:absolute;left:0;top:0;height:100%;width:0;background:rgba(244,63,94,.12);transition:width 0.5s linear;pointer-events:none"></div>' +
@@ -620,7 +620,7 @@ function renderCountriesList() {
           '</div>' +
         '</div>' +
         '<div style="text-align:right;flex-shrink:0">' +
-          '<div style="font-family:\'Outfit\',sans-serif;font-weight:700;font-size:.875rem;color:#f472b6">'+formatRupiah(v.price)+'</div>' +
+          '<div style="font-family:\'Outfit\',sans-serif;font-weight:700;font-size:.875rem;color:#3fb950">'+formatRupiah(v.price)+'</div>' +
           '<div style="font-size:.6875rem;color:#334155;margin-top:1px"><i class="fa-solid fa-layer-group" style="font-size:10px;margin-right:2px"></i>'+avail+' tersedia</div>' +
         '</div>' +
       '</div>' +
@@ -701,7 +701,7 @@ function renderWithdrawals(withdrawals) {
   const statusLabels = {
     PROCESSING: ["Memproses", "#fbbf24"],
     PENDING: ["Menunggu", "#fbbf24"],
-    COMPLETED: ["Selesai", "#f472b6"],
+    COMPLETED: ["Selesai", "#3fb950"],
     REJECTING: ["Refund diproses", "#fbbf24"],
     REJECTED: ["Ditolak &amp; direfund", "#fb7185"],
     CANCELLED: ["Dibatalkan", "#94a3b8"],
@@ -726,7 +726,7 @@ function renderWithdrawals(withdrawals) {
         '<span style="font-size:.6875rem;font-weight:700;color:' + statusColor + ';white-space:nowrap">' + statusText + '</span>' +
       '</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.75rem">' +
-        '<div><div style="color:#64748b">Nominal</div><strong style="color:#f472b6">' + escapeHtml(formatRupiah(item.amount)) + '</strong></div>' +
+        '<div><div style="color:#64748b">Nominal</div><strong style="color:#3fb950">' + escapeHtml(formatRupiah(item.amount)) + '</strong></div>' +
         '<div><div style="color:#64748b">Bank / e-wallet</div><strong style="color:#e2e8f0">' + escapeHtml(item.bank) + '</strong></div>' +
         '<div><div style="color:#64748b">Nomor rekening</div><strong style="color:#e2e8f0;font-family:Outfit,sans-serif">' + escapeHtml(item.account_number) + '</strong></div>' +
         '<div><div style="color:#64748b">Nama akun</div><strong style="color:#e2e8f0">' + escapeHtml(item.account_name || '-') + '</strong></div>' +
@@ -744,9 +744,9 @@ window.processWithdrawal = async function(uid, withdrawalId, action, amount) {
   const amountText = formatRupiah(amount);
   const complete = action === "complete";
   const confirmed = complete
-    ? await Dialog.confirm("Konfirmasi penarikan?", "Pastikan transfer sebesar <strong style=\"color:#f472b6\">" + amountText + "</strong> sudah dilakukan ke rekening tujuan.")
+    ? await Dialog.confirm("Konfirmasi penarikan?", "Pastikan transfer sebesar <strong style=\"color:#3fb950\">" + amountText + "</strong> sudah dilakukan ke rekening tujuan.")
     : await Dialog.confirmDanger("Tolak penarikan?",
-        "Saldo sebesar <strong style=\"color:#f472b6\">" + amountText + "</strong> akan dikembalikan ke akun user.<br/><br/>" +
+        "Saldo sebesar <strong style=\"color:#3fb950\">" + amountText + "</strong> akan dikembalikan ke akun user.<br/><br/>" +
         "<label style=\"display:block;text-align:left;font-size:.75rem;color:#94a3b8;margin-bottom:5px\">Alasan penolakan (opsional)</label>" +
         "<textarea id=\"reject-reason-input\" placeholder=\"cth: Nomor rekening tidak valid, nama tidak sesuai...\" style=\"width:100%;background:rgba(2,6,23,.8);border:1px solid rgba(255,255,255,.1);border-radius:9px;color:#e2e8f0;font-family:inherit;font-size:.8125rem;padding:9px 10px;resize:none;outline:none;height:68px;box-sizing:border-box\"></textarea>",
         "Ya, Tolak & Refund");
@@ -794,7 +794,7 @@ window.loadAdminAuditLogs = async function() {
       return '<div style="background:rgba(2,6,23,.55);border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:11px 12px">' +
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">' +
           '<div style="font-size:.8125rem;font-weight:700;color:#e2e8f0;overflow-wrap:anywhere">' + escapeHtml(log.action) + '</div>' +
-          '<span style="font-size:.625rem;font-weight:700;color:' + (succeeded ? '#f472b6' : '#fbbf24') + ';white-space:nowrap">' +
+          '<span style="font-size:.625rem;font-weight:700;color:' + (succeeded ? '#3fb950' : '#fbbf24') + ';white-space:nowrap">' +
             escapeHtml(log.outcome || "UNKNOWN") + ' · ' + escapeHtml(log.status_code) +
           '</span>' +
         '</div>' +
@@ -1129,7 +1129,7 @@ function renderNotifList() {
   }
   const typeCfg = {
     info:    { icon:'fa-circle-info',       color:'#38bdf8', bg:'rgba(14,165,233,.1)',  bdr:'rgba(14,165,233,.2)'  },
-    success: { icon:'fa-circle-check',      color:'#f472b6', bg:'rgba(219,39,119,.1)',  bdr:'rgba(219,39,119,.2)'  },
+    success: { icon:'fa-circle-check',      color:'#3fb950', bg:'rgba(63,185,80,.1)',  bdr:'rgba(63,185,80,.2)'  },
     warning: { icon:'fa-triangle-exclamation', color:'#fbbf24', bg:'rgba(245,158,11,.1)', bdr:'rgba(245,158,11,.2)' },
   };
   container.innerHTML = entries.map(([id, n]) => {
@@ -1346,7 +1346,7 @@ function renderAdminAppeals() {
         '<div style="font-size:.875rem;font-weight:700;color:#e2e8f0">' + escapeHtml(user.username || user.uid) + '</div>' +
         '<div style="font-size:.6875rem;color:#334155">Alasan ban: ' + escapeHtml(user.ban_reason || '-') + '</div>' +
       '</div>' +
-      '<button onclick="unbanUser(' + htmlJsArg(user.uid) + ')" style="background:rgba(219,39,119,.1);border:1px solid rgba(219,39,119,.2);color:#f472b6;border-radius:8px;height:32px;padding:0 12px;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px">' +
+      '<button onclick="unbanUser(' + htmlJsArg(user.uid) + ')" style="background:rgba(63,185,80,.1);border:1px solid rgba(63,185,80,.2);color:#3fb950;border-radius:8px;height:32px;padding:0 12px;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px">' +
         '<i class="fa-solid fa-unlock" style="font-size:10px"></i>Unbatasi' +
       '</button>' +
     '</div>'
@@ -1405,11 +1405,11 @@ function renderUsers() {
         '<div style="min-width:0;flex:1">' +
           '<div style="font-size:.875rem;font-weight:700;color:'+(isBanned?'#fb7185':'#e2e8f0')+'">'+escapeHtml(u.username||uid)+'</div>' +
           '<div style="font-size:.6875rem;color:#334155;margin-top:1px">' +
-            'Saldo: <span style="color:#f472b6;font-weight:600">'+formatRupiah(u.balance||0)+'</span>' +
+            'Saldo: <span style="color:#3fb950;font-weight:600">'+formatRupiah(u.balance||0)+'</span>' +
             (isBanned ? ' &nbsp;·&nbsp; <span style="color:#fb7185">Banned: '+escapeHtml(u.ban_reason||'-')+'</span>' : '') +
           '</div>' +
         '</div>' +
-        '<button onclick="'+(isBanned?'unbanUser':'banUser')+'('+htmlJsArg(uid)+')" style="background:'+(isBanned?'rgba(219,39,119,.1)':'rgba(244,63,94,.1)')+';border:1px solid '+(isBanned?'rgba(219,39,119,.2)':'rgba(244,63,94,.2)')+';color:'+(isBanned?'#f472b6':'#fb7185')+';border-radius:8px;height:32px;padding:0 12px;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px">' +
+        '<button onclick="'+(isBanned?'unbanUser':'banUser')+'('+htmlJsArg(uid)+')" style="background:'+(isBanned?'rgba(63,185,80,.1)':'rgba(244,63,94,.1)')+';border:1px solid '+(isBanned?'rgba(63,185,80,.2)':'rgba(244,63,94,.2)')+';color:'+(isBanned?'#3fb950':'#fb7185')+';border-radius:8px;height:32px;padding:0 12px;font-size:.75rem;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px">' +
           '<i class="fa-solid '+(isBanned?'fa-unlock':'fa-ban')+'" style="font-size:10px"></i>'+(isBanned?'Unban':'Ban')+
         '</button>' +
       '</div>' +
@@ -1431,7 +1431,7 @@ window.adjustUserBalance = async function(uid, type) {
   const currentBalance = Number(user.balance) || 0;
   const body =
     '<div style="margin-bottom:10px">User: <strong style="color:#e2e8f0">' + displayName + '</strong></div>' +
-    '<div style="margin-bottom:12px">Saldo saat ini: <strong style="color:#f472b6">' + escapeHtml(formatRupiah(currentBalance)) + '</strong></div>' +
+    '<div style="margin-bottom:12px">Saldo saat ini: <strong style="color:#3fb950">' + escapeHtml(formatRupiah(currentBalance)) + '</strong></div>' +
     '<label style="display:block;text-align:left;font-size:.75rem;color:#94a3b8;margin-bottom:5px">Nominal (Rp)</label>' +
     '<input id="balance-adjustment-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 25000" style="width:100%;height:42px;padding:0 10px;border:1px solid rgba(255,255,255,.1);border-radius:9px;background:rgba(2,6,23,.8);color:#e2e8f0;font:inherit;outline:none"/>' +
     '<label style="display:block;text-align:left;font-size:.75rem;color:#94a3b8;margin:10px 0 5px">Alasan</label>' +
