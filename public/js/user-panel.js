@@ -1033,11 +1033,11 @@ async function setupCountriesAndStockListener() {
     tabsData = tabsSnap.val() || {};
     countriesData = countriesSnap.val() || {};
     renderTabButtons();
-    renderCountryList();
   } catch (error) {
     showError("Gagal memuat katalog: " + error.message);
   }
   await loadStockCounts();
+  renderCountryList(); // render SETELAH stok counts loaded
   // Realtime listener di phone_stock_counts — update UI langsung saat stok berubah
   if (!window._stockCountsListener) {
     window._stockCountsListener = true;
