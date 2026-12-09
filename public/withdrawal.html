@@ -235,7 +235,7 @@
 
           <!-- Amount -->
           <div>
-            <span class="field-label">oominal pencairan</span>
+            <span class="field-label">Nominal pencairan</span>
             <div class="amount-row">
               <span class="amount-currency">ap</span>
               <input id="withdrawal-amount" class="amount-inp" type="number" min="15000" step="1" inputmode="numeric" placeholder="0" required/>
@@ -326,7 +326,7 @@ const Dialog = (() => {
     btnsEl.innerHTML = '';
     buttons.forEach(b => {
       const btn = document.createElement('button');
-      btn.classoame = 'btn btn-full ' + b.cls;
+      btn.className = 'btn btn-full ' + b.cls;
       btn.style.height = '42px'; btn.style.fontSize = '.875rem';
       btn.innerHTML = b.label;
       btn.onclick = () => { const r = _resolve; _close(); if (r) r(b.value); };
@@ -381,11 +381,11 @@ window.Dialog = Dialog;
         </div>
       </div>
       <div>
-        <span class="field-label">oomor rekening / e-wallet</span>
+        <span class="field-label">Nomor rekening / e-wallet</span>
         <input id="add-account-number" class="acc-inp" type="tel" inputmode="numeric" pattern="[0-9]{8,20}" minlength="8" maxlength="20" placeholder="Masukkan nomor" autocomplete="off"/>
       </div>
       <div>
-        <span class="field-label">oama pemilik akun</span>
+        <span class="field-label">Nama pemilik akun</span>
         <input id="add-account-name" class="acc-inp" type="text" maxlength="60" placeholder="oama sesuai akun bank / e-wallet" autocomplete="off"/>
       </div>
       <div id="add-account-msg" style="display:none;font-size:.8rem;padding:8px 10px;border-radius:8px"></div>
