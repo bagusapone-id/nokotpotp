@@ -88,7 +88,8 @@ app.get('/login', serveSeoPage('index.html', '/login'));
 app.get('/beranda', serveSeoPage('index.html', '/beranda'));
 app.get('/riwayat', serveSeoPage('index.html', '/riwayat'));
 app.get('/profil', serveSeoPage('index.html', '/profil'));
-app.get('/', serveSeoPage('index.html', '/'));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'landing.html')));
+app.get('/landing', (req, res) => res.sendFile(path.join(__dirname, 'public', 'landing.html')));
 app.get(['/withdrawal.html', '/public/withdrawal.html'], redirectToPath('/withdrawal'));
 app.get(['/referral.html', '/public/referral.html'], redirectToPath('/referral'));
 app.get(['/admin.html', '/public/admin.html'], redirectToPath('/admin'));
@@ -96,8 +97,8 @@ app.get('/withdrawal', serveSeoPage('withdrawal.html', '/withdrawal'));
 app.get('/referral', serveSeoPage('referral.html', '/referral'));
 app.get('/admin', serveSeoPage('admin.html', '/admin'));
 app.get('/admin/*', serveSeoPage('admin.html', '/admin'));
-app.get('/exam.html', serveSeoPage('exam.html', '/exam.html'));
-app.get('/dynamicui.html', serveSeoPage('dynamicui.html', '/dynamicui.html'));
+app.get('/landing', (req, res) => res.sendFile(path.join(__dirname, 'public', 'landing.html')));
+app.get('/pindah', (req, res) => res.sendFile(path.join(__dirname, 'public', 'pindah.html')));
 
 app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: '1d',
